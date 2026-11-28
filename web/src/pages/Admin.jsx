@@ -96,6 +96,21 @@ function GiveOnlySwitch() {
   )
 }
 
+function UpdateList() {
+  const [d, setD] = useState(null)
+  const [copied, setCopied] = useState(false)
+  useEffect(() => { supabase.rpc('admin_update_subscribers').then(({ data }) => setD(data)) }, [])
+  if (!d) return null
+  const copy = () => { navigator.clipboard?.writeText(d.emails.map((e) => e.email).join('\n')); setCopied(true); setTimeout(() => setCopied(false), 1500) }
+  return (
+    <div className="card space-y-2">
+      <p className="font-extrabold">Stay updated list: {d.count} {d.count === 1 ? 'person' : 'people'}</p>
+      <p className="muted text-sm">{d.last_7} new in the last 7 days. People who tapped "Stay updated" after scanning or giving. Paste the list into Brevo to email them.</p>
+      {d.count > 0 && <button className="btn-outline py-2" onClick={copy}>{copied ? 'Copied!' : 'Copy all emails'}</button>}
+    </div>
+  )
+}
+
 function RepeatCrowders() {
   const [rows, setRows] = useState([])
   useEffect(() => { supabase.rpc('admin_crowders').then(({ data }) => setRows(data || [])) }, [])
@@ -120,6 +135,7 @@ function Overview({ goTo }) {
       <NeedsYou goTo={goTo} />
       <GiveOnlySwitch />
       <RepeatCrowders />
+      <UpdateList />
       {!o ? <Spinner /> : <>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {box('Community Fund', money(o.fund_balance_cents))}

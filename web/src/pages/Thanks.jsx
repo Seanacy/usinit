@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import ImInClaim from '../components/ImInClaim'
+import StayUpdated from '../components/StayUpdated'
 
 export default function Thanks() {
   const [p] = useSearchParams()
@@ -21,6 +22,7 @@ export default function Thanks() {
       <h1 className="h1">{title}</h1>
       <p className="muted mt-3">A receipt is on its way to your email.</p>
       {['tip', 'gift', 'supporter', 'gifttree'].includes(type) && p.get('sid') && <ImInClaim kind="give" sid={p.get('sid')} />}
+      <StayUpdated source={`thanks_${type || 'gift'}`} holderCode={p.get('code')} className="mt-6" />
       <button className="btn-orange mt-6 w-full" onClick={share}>Share Us In It</button>
       {type === 'gifttree' && <Link to="/gifttree" className="btn-outline mt-3 w-full">See the Gift Tree</Link>}
       <Link to="/" className="btn-outline mt-3 w-full">Back to home</Link>

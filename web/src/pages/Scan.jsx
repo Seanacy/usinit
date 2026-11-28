@@ -1,4 +1,5 @@
 import { LaunchGiveBox } from '../components/LaunchGive'
+import StayUpdated from '../components/StayUpdated'
 import { CouponOffer } from './Coupon'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -193,6 +194,7 @@ export default function Scan() {
         <p className="font-bold text-orange">{gname}'s Us In It code</p>
         <h1 className="h1 mt-1">Help {gname} today.</h1>
         <div className="text-left"><LaunchGiveBox code={code} firstName={gname} settings={stats?.settings} /></div>
+        <StayUpdated source="scan_give_only" holderCode={code} className="mt-4" />
         <p className="muted mt-4 text-xs">Us In It is a business, not a charity. Gifts are not tax-deductible.</p>
         <p className="muted mt-6 text-xs">Do not use your phone while driving.</p>
       </div>
