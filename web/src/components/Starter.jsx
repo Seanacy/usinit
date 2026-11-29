@@ -39,7 +39,7 @@ export function ClaimPage() {
   useEffect(() => {
     if (!session || !s || !['reserved', 'claimed'].includes(s.status) || done) return
     supabase.rpc('finish_starter_claim', { p_code: code }).then(({ data, error }) => {
-      if (error) { if (s.status === 'claimed') nav(`/s/${code}`, { replace: true }); else if (['Log in first.', 'Tap the link in your email first.'].includes(error.message)) setNote(true); else setErr(error.message) }
+      if (error) { if (s.status === 'claimed') nav(`/s/${code}`, { replace: true }); else if (['Log in first.', 'Tap the link in your email first.'].includes(error.message)) setNote(true); else if (/different email|already has a holder account/i.test(error.message)) { /* someone else (like the admin) is logged in on this phone: just wait for the holder's email link */ } else setErr(error.message) }
       else { setDone(data); setPwDone(!!session.user?.user_metadata?.pw_set); try { localStorage.removeItem(KEY) } catch { /* off */ } }
     })
   }, [session, s]) // eslint-disable-line react-hooks/exhaustive-deps
