@@ -1,0 +1,2 @@
+-- Applied via MCP: admin_needs() (list of waiting admin items: sign-in requests, cash-outs, approvals, stuck starters)
+-- and admin_needs_check() + admin_alert_state (notify only when the list changes). Used by the hourly "Us In It admin alerts" scheduled task.
