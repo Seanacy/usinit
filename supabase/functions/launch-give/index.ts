@@ -53,7 +53,7 @@ Deno.serve(async (req) => {
         1: { quantity: 1, price_data: { currency: "usd", unit_amount: total - give, product_data: { name: "Card processing fee" } } },
       },
       metadata: { kind: "launch_give", holder_id: h.id, scan_id: body.scan_id ?? "", base_cents: give, holder_cents: toHolder, ref: String(body.ref ?? "").slice(0, 12) },
-      success_url: `${site}/thanks?type=tip&name=${encodeURIComponent(h.first_name)}&sid={CHECKOUT_SESSION_ID}`,
+      success_url: `${site}/thanks?type=tip&name=${encodeURIComponent(h.first_name)}&amt=${give}&hc=${toHolder}&code=${encodeURIComponent(code)}&sid={CHECKOUT_SESSION_ID}`,
       cancel_url: body.from === "give" ? `${site}/give` : `${site}/s/${code}`,
     };
     const r = await fetch("https://api.stripe.com/v1/checkout/sessions", {

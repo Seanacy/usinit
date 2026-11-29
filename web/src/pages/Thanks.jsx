@@ -1,12 +1,18 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import ImInClaim from '../components/ImInClaim'
 import StayUpdated from '../components/StayUpdated'
+import { money, useStats } from '../lib/supabase'
 
 export default function Thanks() {
   const [p] = useSearchParams()
   const type = p.get('type')
   const name = p.get('name')
-  const title = type === 'tip' ? `Your tip is on its way to ${name || 'them'}. 🧡`
+  const stats = useStats()
+  // Gift breakdown (Give $3 / any amount): holder share, fund share, and how many future paid scans the fund share covers.
+  const amt = Number(p.get('amt')) || 0, hc = Math.min(amt, Number(p.get('hc')) || 0), fundShare = amt - hc
+  const perScan = Number(stats?.price_per_scan_cents) || 50
+  const scans = Math.floor(fundShare / perScan)
+  const title = type === 'tip' ? (amt > 0 ? `Your ${money(amt)} is on its way to ${name || 'them'}. 🧡` : `Your gift is on its way to ${name || 'them'}. 🧡`)
     : type === 'supporter' ? "You're in! 🎉 Thank you, Founding Supporter."
     : type === 'note' ? 'Thank you! 💛 Us In It reads every note, then posts it for the team.'
     : type === 'campaign' ? 'Paid! 🎉 The campaign starts once the school and Us In It approve it.'
@@ -20,6 +26,14 @@ export default function Thanks() {
   return (
     <div className="mx-auto max-w-md px-4 py-16 text-center">
       <h1 className="h1">{title}</h1>
+      {type === 'tip' && amt > 0 && hc > 0 && (
+        <div className="card mt-6 space-y-2 text-left">
+          <p className="text-lg"><b>{money(hc)}</b> went straight to {name || 'them'}.</p>
+          {scans > 0 && (
+            <p className="text-lg">Your other <b>{money(fundShare)}</b> pays for <b>{scans} more {scans === 1 ? 'scan' : 'scans'}</b>. That's {scans} more {scans === 1 ? 'time' : 'times'} someone on our streets gets paid.</p>
+          )}
+        </div>
+      )}
       <p className="muted mt-3">A receipt is on its way to your email.</p>
       {['tip', 'gift', 'supporter', 'gifttree'].includes(type) && p.get('sid') && <ImInClaim kind="give" sid={p.get('sid')} />}
       <StayUpdated source={`thanks_${type || 'gift'}`} holderCode={p.get('code')} className="mt-6" />
