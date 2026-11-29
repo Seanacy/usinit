@@ -33,7 +33,15 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const site = Deno.env.get("SITE_URL") || req.headers.get("origin") || "https://usinit.com";
     const pct = Number(s.stripe_fee_pct ?? 2.9) / 100, fixed = Number(s.stripe_fee_fixed_cents ?? 30);
-    const give = Number(s.launch_give_cents ?? 300), toHolder = Math.min(give, Number(s.launch_give_holder_cents ?? 200));
+    // Default gift is $3 ($2 holder). Givers may pick another amount ($3 to $500); the holder keeps the same share (2 of every 3 dollars by default).
+    const baseGive = Number(s.launch_give_cents ?? 300), baseHolder = Math.min(baseGive, Number(s.launch_give_holder_cents ?? 200));
+    let give = baseGive;
+    if (body.amount_cents !== undefined && body.amount_cents !== null && body.amount_cents !== "") {
+      const a = Math.round(Number(body.amount_cents));
+      if (!Number.isFinite(a) || a < baseGive || a > 50000) return json({ error: `Pick an amount from $${baseGive / 100} to $500.` }, 400);
+      give = a;
+    }
+    const toHolder = Math.min(give, Math.round(give * baseHolder / baseGive));
     const total = Math.ceil((give + fixed) / (1 - pct));
     const code = String(body.holder_code ?? "").trim();
     const { data: h } = await admin.from("holders").select("id,first_name").eq("holder_code", code).eq("status", "active").maybeSingle();
@@ -41,7 +49,7 @@ Deno.serve(async (req) => {
     const session = {
       mode: "payment",
       line_items: {
-        0: { quantity: 1, price_data: { currency: "usd", unit_amount: give, product_data: { name: `Give $${give / 100}: $${toHolder / 100} to ${h.first_name}, $${(give - toHolder) / 100} to launch Us In It` } } },
+        0: { quantity: 1, price_data: { currency: "usd", unit_amount: give, product_data: { name: `Give $${(give / 100).toFixed(2)}: $${(toHolder / 100).toFixed(2)} to ${h.first_name}, $${((give - toHolder) / 100).toFixed(2)} to launch Us In It` } } },
         1: { quantity: 1, price_data: { currency: "usd", unit_amount: total - give, product_data: { name: "Card processing fee" } } },
       },
       metadata: { kind: "launch_give", holder_id: h.id, scan_id: body.scan_id ?? "", base_cents: give, holder_cents: toHolder, ref: String(body.ref ?? "").slice(0, 12) },
