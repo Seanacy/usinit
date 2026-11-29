@@ -1,0 +1,2 @@
+-- Applied via MCP as starter_claim_phone_only: claim_starter_phone(p_code, p_user, p_name, p_phone, p_pay_method, p_pay_handle, p_agree)
+-- service_role only. Called by edge function starter-phone-claim after it creates the login (holder-<code>@noemail.usinit.com, confirmed).

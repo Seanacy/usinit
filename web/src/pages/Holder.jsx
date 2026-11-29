@@ -1,7 +1,7 @@
 import InstallApp from '../components/InstallApp'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { money, supabase, uploadPhoto, useSession } from '../lib/supabase'
+import { money, supabase, uploadPhoto, useSession, SUPABASE_URL, KEY as ANON_KEY } from '../lib/supabase'
 import AuthBox from '../components/AuthBox'
 import { Notice, Spinner } from '../components/Layout'
 import Printables, { scanUrl, useQR } from '../components/Printables'
@@ -295,6 +295,34 @@ function MyPrivateInfo() {
   )
 }
 
+function AddMyEmail({ session }) {
+  const [email, setEmail] = useState('')
+  const [msg, setMsg] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [done, setDone] = useState(false)
+  if (!String(session?.user?.email || '').endsWith('@noemail.usinit.com') || done) return null
+  async function save(e) {
+    e.preventDefault(); setMsg(null); setBusy(true)
+    try {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/add-email`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON_KEY, Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ email }) })
+      const j = await res.json().catch(() => ({}))
+      if (!res.ok || !j.ok) throw new Error(j.error || 'Something went wrong. Try again.')
+      await supabase.auth.refreshSession()
+      setDone(true)
+    } catch (err) { setMsg(err.message) } finally { setBusy(false) }
+  }
+  return (
+    <form onSubmit={save} className="card space-y-2 border-2 border-orange">
+      <p className="font-extrabold">Add your email</p>
+      <p className="muted text-sm">You signed up with a phone number. Add an email so you can log in yourself anytime with your email and password.</p>
+      <label className="sr-only" htmlFor="add-email">Your email</label>
+      <input id="add-email" className="input" type="email" autoComplete="email" inputMode="email" autoCapitalize="off" placeholder="Your email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+      {msg && <Notice kind="error">{msg}</Notice>}
+      <button className="btn-orange w-full" disabled={busy}>{busy ? 'Saving…' : 'Add my email'}</button>
+    </form>
+  )
+}
+
 function BusySpotNudge() {
   const [crowded, setCrowded] = useState(false)
   useEffect(() => {
@@ -337,6 +365,7 @@ function Dashboard({ d, session, reload }) {
   const pct = Math.min(100, Math.round((d.count_today / d.goal) * 100))
   return (
     <div className="space-y-4">
+      <AddMyEmail session={session} />
       <BusySpotNudge />
       <InstallApp text="Check your money in one tap, like an app. No App Store needed." />
       <MyPrivateInfo />

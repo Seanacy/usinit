@@ -2,7 +2,7 @@ import { AdminShopStarters } from '../components/ShopStarter'
 import { AdminStarters } from '../components/Starter'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { homeFor, money, supabase, useSession } from '../lib/supabase'
+import { homeFor, money, supabase, useSession, SUPABASE_URL, KEY as ANON_KEY } from '../lib/supabase'
 import AuthBox from '../components/AuthBox'
 import ZoneManager from '../components/ZoneManager'
 import { AdminWorkplaces } from './Workplace'
@@ -151,6 +151,38 @@ function Overview({ goTo }) {
   )
 }
 
+function SigninLink({ h }) {
+  const [out, setOut] = useState(null)
+  const [err, setErr] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [copied, setCopied] = useState(false)
+  async function make() {
+    setErr(null); setBusy(true)
+    try {
+      const { data: s } = await supabase.auth.getSession()
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/admin-signin-link`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON_KEY, Authorization: `Bearer ${s?.session?.access_token}` }, body: JSON.stringify({ holder_id: h.id }) })
+      const j = await res.json().catch(() => ({}))
+      if (!res.ok || !j.ok) throw new Error(j.error || 'Could not make a link.')
+      setOut(j)
+    } catch (e) { setErr(e.message) } finally { setBusy(false) }
+  }
+  const msg = out ? `Here's your Us In It sign-in link (holder #${out.code}). It works once: ${out.url}` : ''
+  return (
+    <div className="rounded-xl border-2 border-neutral-300 p-3 dark:border-neutral-600">
+      <p className="font-bold">Sign-in link for this holder</p>
+      <p className="muted text-sm">For holders with no email, or who can't get in. Text it to them from your phone. It works one time and expires soon.</p>
+      {!out && <button type="button" className="btn-black mt-2 w-full py-2" disabled={busy} onClick={make}>{busy ? 'Making…' : 'Make a sign-in link'}</button>}
+      {out && (
+        <div className="mt-2 space-y-2">
+          {out.phone && <a className="btn-orange block w-full py-2 text-center" href={`sms:${out.phone}?&body=${encodeURIComponent(msg)}`}>Text it to {out.phone}</a>}
+          <button type="button" className="btn-outline w-full py-2" onClick={() => { navigator.clipboard?.writeText(msg); setCopied(true) }}>{copied ? 'Copied!' : 'Copy the message'}</button>
+        </div>
+      )}
+      {err && <div className="mt-2"><Notice kind="error">{err}</Notice></div>}
+    </div>
+  )
+}
+
 function HolderEdit({ h, onDone }) {
   const [f, setF] = useState({ first_name: h.first_name || '', story: h.story || '', general_area: h.general_area || '', photo_url: h.photo_url || '', daily_goal: h.daily_goal ?? '', listed_in_directory: h.listed_in_directory, allow_champions: h.allow_champions, give_mode: h.give_mode || 'follow' })
   const [err, setErr] = useState(null)
@@ -179,6 +211,7 @@ function HolderEdit({ h, onDone }) {
           <option value="never">Never show Give $3 (ads only)</option>
         </select>
       </label>
+      <SigninLink h={h} />
       {err && <Notice kind="error">{err}</Notice>}
       <div className="flex gap-2"><button className="btn-outline flex-1" onClick={onDone}>Cancel</button><button className="btn-orange flex-1" onClick={save}>Save changes</button></div>
     </div>

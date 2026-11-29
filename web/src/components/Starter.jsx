@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { supabase, useSession, SITE_URL } from '../lib/supabase'
+import { supabase, useSession, SITE_URL, SUPABASE_URL, KEY as ANON_KEY } from '../lib/supabase'
 import { Notice, Spinner } from './Layout'
 import Printables from './Printables'
 import StripePayouts from './StripePayouts'
@@ -21,6 +21,7 @@ export function ClaimPage() {
   const [busy, setBusy] = useState(false)
   const [sent, setSent] = useState(false)
   const [done, setDone] = useState(null)
+  const [phoneDone, setPhoneDone] = useState(null)
   const load = () => supabase.rpc('get_starter', { p_code: code }).then(({ data }) => setS(data || { status: 'none' }))
   useEffect(() => { load() }, [code]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -78,8 +79,24 @@ export function ClaimPage() {
     setErr(null)
     if (f.pw.length < 8) return setErr('Your password needs at least 8 characters.')
     if (f.pw !== f.pw2) return setErr('The two passwords don’t match. Type them again.')
-    setBusy(true)
     const email = f.email.trim().toLowerCase()
+    const phoneDigits = f.phone.replace(/[^0-9]/g, '')
+    if (!email && phoneDigits.length < 10) return setErr('Type an email or a phone number. You need one of them to get back in later.')
+    setBusy(true)
+    if (!email) {
+      // Phone only: the account is made on the spot and this phone is logged in right away.
+      try {
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/starter-phone-claim`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON_KEY },
+          body: JSON.stringify({ code, name: f.name, phone: f.phone, password: f.pw, pay: f.pay || null, handle: f.handle, agree: f.agree }),
+        })
+        const out = await res.json().catch(() => ({}))
+        if (!res.ok || !out.ok) throw new Error(out.error || 'Something went wrong. Try again.')
+        try { localStorage.removeItem(KEY) } catch { /* off */ }
+        if (out.login_url) { window.location.href = out.login_url; return }
+        setBusy(false); setPhoneDone(out.code); return
+      } catch (e2) { setErr(e2.message); setBusy(false); return }
+    }
     const { error } = await supabase.rpc('reserve_starter', {
       p_code: code, p_name: f.name, p_email: email, p_phone: f.phone || null,
       p_pay_method: f.pay || null, p_pay_handle: f.pay ? f.handle : null, p_agree: f.agree,
@@ -98,6 +115,16 @@ export function ClaimPage() {
   }
 
   if (!s || session === undefined) return <Spinner />
+
+  if (phoneDone) return (
+    <div className="mx-auto max-w-md space-y-4 px-4 py-10 text-center">
+      <p className="text-5xl">🎉</p>
+      <h1 className="h1">This code is yours!</h1>
+      <p className="text-lg">You are holder <b>#{phoneDone}</b>. Every scan of your sign counts for you.</p>
+      <p>To log in later, ask the person who signed you up to text you a sign-in link.</p>
+      <Link to="/login" className="btn-orange block w-full py-4 text-lg">Log in</Link>
+    </div>
+  )
 
   if (done && !pwDone) return (
     <form onSubmit={savePw} className="mx-auto max-w-md space-y-4 px-4 py-10">
@@ -150,16 +177,18 @@ export function ClaimPage() {
       <label className="block"><span className="label">Your first name *</span>
         <input className="input text-lg" maxLength={40} autoComplete="given-name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
         <span className="muted text-sm">Private. Only you see it, unless you choose to show it later.</span></label>
-      <label className="block"><span className="label">Your email *</span>
+      <p className="rounded-xl bg-orange/10 p-3 text-sm font-bold">Give us an email, a phone number, or both. You need at least one to get back into your account.</p>
+      <label className="block"><span className="label">Your email</span>
         <input className="input text-lg" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
-        <span className="muted text-sm">We send a link here. You must tap it to finish.</span></label>
+        <span className="muted text-sm">If you give an email, we send a link there. Tap it to finish.</span></label>
+      <label className="block"><span className="label">Your phone number</span>
+        <input className="input text-lg" type="tel" inputMode="tel" autoComplete="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
+        <span className="muted text-sm">No email? Use a phone you trust. We can text you a link to log in.</span></label>
       <label className="block"><span className="label">Make a password * (8 or more letters or numbers)</span>
         <input className="input text-lg" type="password" autoComplete="new-password" value={f.pw} onChange={(e) => setF({ ...f, pw: e.target.value })} />
         <span className="muted text-sm">You use it with your email to log in and see your money.</span></label>
       <label className="block"><span className="label">Type the password again *</span>
         <input className="input text-lg" type="password" autoComplete="new-password" value={f.pw2} onChange={(e) => setF({ ...f, pw2: e.target.value })} /></label>
-      <label className="block"><span className="label">Phone number (optional)</span>
-        <input className="input text-lg" type="tel" inputMode="tel" autoComplete="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
       <div>
         <p className="label">How do you want to get paid? (optional)</p>
         <div className="grid grid-cols-3 gap-2">
