@@ -1,0 +1,2 @@
+-- Applied via MCP as signin_text_requests: table signin_requests; log_signin_request(p_phone) (service_role only,
+-- 1 per phone per 10 min); admin_signin_requests(); admin_done_signin_request(p_id).

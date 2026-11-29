@@ -93,7 +93,6 @@ export function ClaimPage() {
         const out = await res.json().catch(() => ({}))
         if (!res.ok || !out.ok) throw new Error(out.error || 'Something went wrong. Try again.')
         try { localStorage.removeItem(KEY) } catch { /* off */ }
-        if (out.login_url) { window.location.href = out.login_url; return }
         setBusy(false); setPhoneDone(out.code); return
       } catch (e2) { setErr(e2.message); setBusy(false); return }
     }
@@ -121,7 +120,7 @@ export function ClaimPage() {
       <p className="text-5xl">🎉</p>
       <h1 className="h1">This code is yours!</h1>
       <p className="text-lg">You are holder <b>#{phoneDone}</b>. Every scan of your sign counts for you.</p>
-      <p>To log in later, ask the person who signed you up to text you a sign-in link.</p>
+      <p>To log in later, go to the log-in page and tap <b>"Text me a sign-in link"</b>. Type this phone number, and we'll text you a link.</p>
       <Link to="/login" className="btn-orange block w-full py-4 text-lg">Log in</Link>
     </div>
   )

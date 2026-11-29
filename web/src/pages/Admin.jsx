@@ -96,6 +96,26 @@ function GiveOnlySwitch() {
   )
 }
 
+function SigninRequests() {
+  const [rows, setRows] = useState([])
+  const load = () => supabase.rpc('admin_signin_requests').then(({ data }) => setRows(data || []))
+  useEffect(() => { load() }, [])
+  if (!rows.length) return null
+  return (
+    <div className="card space-y-3 border-2 border-orange">
+      <p className="font-extrabold">📱 Sign-in link requests ({rows.length})</p>
+      <p className="muted text-sm">These people asked for a sign-in link by text. Make the link, text it from your phone, then tap Done.</p>
+      {rows.map((r) => (
+        <div key={r.id} className="space-y-2 rounded-xl bg-neutral-100 p-3 dark:bg-neutral-800">
+          <p className="font-bold">{r.code ? `Holder #${r.code}${r.name ? ` (${r.name})` : ''}` : 'No account with this number'} · {r.phone} · {new Date(r.at).toLocaleString()}</p>
+          {r.holder_id && <SigninLink h={{ id: r.holder_id }} />}
+          <button type="button" className="btn-outline w-full py-2" onClick={() => supabase.rpc('admin_done_signin_request', { p_id: r.id }).then(load)}>Done</button>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function UpdateList() {
   const [d, setD] = useState(null)
   const [copied, setCopied] = useState(false)
@@ -134,6 +154,7 @@ function Overview({ goTo }) {
     <div className="space-y-4">
       <NeedsYou goTo={goTo} />
       <GiveOnlySwitch />
+      <SigninRequests />
       <RepeatCrowders />
       <UpdateList />
       {!o ? <Spinner /> : <>

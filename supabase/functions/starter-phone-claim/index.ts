@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 // Claim a starter code with a phone number and no email.
 // Makes the login with a placeholder email (already confirmed), finishes the claim,
-// then returns a one-time link that logs the holder in on this phone right away.
+// Nobody is logged in: the holder signs in later with a texted link or by adding an email.
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -42,9 +42,8 @@ Deno.serve(async (req) => {
     });
     if (error) return json({ error: error.message }, 400);
 
-    const site = Deno.env.get("SITE_URL") || req.headers.get("origin") || "https://usinit.com";
-    const { data: link } = await admin.auth.admin.generateLink({ type: "magiclink", email, options: { redirectTo: `${site}/holder` } });
-    return json({ ok: true, code: r.code, login_url: link?.properties?.action_link ?? null });
+    // Nobody is logged in here: the person claiming may be using someone else's phone.
+    return json({ ok: true, code: r.code });
   } catch (e) {
     return json({ error: String((e as Error)?.message ?? e) }, 500);
   }

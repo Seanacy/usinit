@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { supabase } from '../lib/supabase'
+import { supabase, SUPABASE_URL, KEY as ANON_KEY } from '../lib/supabase'
 import { Notice } from './Layout'
 
 export default function AuthBox({ title = 'Log in or sign up', intro, redirectPath, allowSignup = true, role, startMode }) {
@@ -23,11 +23,24 @@ export default function AuthBox({ title = 'Log in or sign up', intro, redirectPa
     }
   }, [])
 
+  const [phone, setPhone] = useState('')
+  async function textRequest() {
+    if (phone.replace(/[^0-9]/g, '').length < 10) return setMsg({ kind: 'error', text: 'Type the 10-digit phone number on your account.' })
+    setBusy(true)
+    try {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/text-link-request`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON_KEY }, body: JSON.stringify({ phone }) })
+      const j = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(j.error || 'Something went wrong. Try again.')
+      setMsg({ kind: 'ok', text: 'Got it! If that number is on an account, Us In It will text you a sign-in link soon. It can take a little while. Tap the link when it comes.' })
+    } catch (err) { setMsg({ kind: 'error', text: err.message }) } finally { setBusy(false) }
+  }
+
   async function submit(e) {
     e.preventDefault()
     setMsg(null)
+    if (mode === 'text') return textRequest()
     if (!email.includes('@')) return setMsg({ kind: 'error', text: 'Enter a real email address.' })
-    if (mode !== 'reset' && mode !== 'link' && password.length < 8) return setMsg({ kind: 'error', text: 'Password needs at least 8 characters.' })
+    if (!['reset', 'link'].includes(mode) && password.length < 8) return setMsg({ kind: 'error', text: 'Password needs at least 8 characters.' })
     setBusy(true)
     try {
       if (mode === 'signup') {
@@ -56,21 +69,29 @@ export default function AuthBox({ title = 'Log in or sign up', intro, redirectPa
 
   return (
     <div className="card mx-auto w-full max-w-md">
-      <h1 className="h2 mb-1">{mode === 'reset' ? 'Reset your password' : mode === 'link' ? 'Sign in with your email' : title}</h1>
-      {intro && mode !== 'reset' && mode !== 'link' && <p className="muted mb-4">{intro}</p>}
+      <h1 className="h2 mb-1">{mode === 'reset' ? 'Reset your password' : mode === 'link' ? 'Sign in with your email' : mode === 'text' ? 'Sign in with your phone' : title}</h1>
+      {intro && !['reset', 'link', 'text'].includes(mode) && <p className="muted mb-4">{intro}</p>}
+      {mode === 'text' && <p className="muted mb-4">For accounts made with a phone number. Type it below and we'll text you a sign-in link.</p>}
       {mode === 'link' && <p className="muted mb-4">No password needed. We'll email you a link that signs you in.</p>}
-      {allowSignup && mode !== 'reset' && mode !== 'link' && (
+      {allowSignup && !['reset', 'link', 'text'].includes(mode) && (
         <div className="mb-4 grid grid-cols-2 gap-2">
           <button type="button" onClick={() => setMode('signup')} className={mode === 'signup' ? 'btn-black' : 'btn-outline'}>Sign up</button>
           <button type="button" onClick={() => setMode('login')} className={mode === 'login' ? 'btn-black' : 'btn-outline'}>Log in</button>
         </div>
       )}
       <form onSubmit={submit} className="space-y-3">
+        {mode === 'text' ? (
+          <div>
+            <label className="label" htmlFor="phone">Phone number</label>
+            <input id="phone" type="tel" inputMode="tel" autoComplete="tel" className="input" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(612) 555-0142" />
+          </div>
+        ) : (
         <div>
           <label className="label" htmlFor="email">Email</label>
           <input id="email" type="email" autoComplete="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@email.com" />
         </div>
-        {mode !== 'reset' && mode !== 'link' && (
+        )}
+        {!['reset', 'link', 'text'].includes(mode) && (
           <div>
             <label className="label" htmlFor="pw">Password</label>
             <input id="pw" type="password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} className="input" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters" />
@@ -78,14 +99,17 @@ export default function AuthBox({ title = 'Log in or sign up', intro, redirectPa
         )}
         {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
         <button className="btn-orange w-full" disabled={busy}>
-          {busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : mode === 'login' ? 'Log in' : mode === 'link' ? 'Email me a sign-in link' : 'Send reset link'}
+          {busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : mode === 'login' ? 'Log in' : mode === 'link' ? 'Email me a sign-in link' : mode === 'text' ? 'Text me a sign-in link' : 'Send reset link'}
         </button>
       </form>
       {mode === 'login' && (
         <button type="button" className="btn-outline mt-3 w-full" onClick={() => { setMode('link'); setMsg(null) }}>No password? Email me a sign-in link</button>
       )}
-      <button type="button" className="mt-3 block text-sm font-bold underline" onClick={() => { setMode(mode === 'reset' || mode === 'link' ? 'login' : 'reset'); setMsg(null) }}>
-        {mode === 'reset' || mode === 'link' ? 'Back to log in' : 'Forgot your password?'}
+      {mode === 'login' && (
+        <button type="button" className="btn-outline mt-2 w-full" onClick={() => { setMode('text'); setMsg(null) }}>Signed up with a phone? Text me a sign-in link</button>
+      )}
+      <button type="button" className="mt-3 block text-sm font-bold underline" onClick={() => { setMode(['reset', 'link', 'text'].includes(mode) ? 'login' : 'reset'); setMsg(null) }}>
+        {['reset', 'link', 'text'].includes(mode) ? 'Back to log in' : 'Forgot your password?'}
       </button>
     </div>
   )
