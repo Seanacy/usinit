@@ -23,7 +23,8 @@ export default function HowItWorks() {
   const stats = useStats()
   const price = stats?.price_per_scan_cents ?? 50
   const share = stats?.holder_share_cents ?? 40
-  const jump = [['scanners', 'I scan codes'], ['supporters', 'I want to support'], ['holders', 'I want to earn'], ['businesses', 'I own a business'], ['gifttree', 'Gift Tree 🎄']]
+  const goal = stats?.launch_goal_cents ?? 20000
+  const jump = [['now', 'Where we are now'], ['scanners', 'I scan codes'], ['supporters', 'I want to support'], ['holders', 'I want to earn'], ['businesses', 'I own a business'], ['gifttree', 'Gift Tree 🎄']]
   return (
     <div className="mx-auto max-w-2xl space-y-6 px-4 py-8">
       <div className="rounded-3xl bg-ink p-6 text-white">
@@ -31,6 +32,25 @@ export default function HowItWorks() {
         <h1 className="mt-2 text-4xl font-black">How it works</h1>
         <p className="mt-3 text-neutral-300">People on our streets hold a QR code. You scan it. A local business or our Community Fund pays them {money(share)} for your scan. It costs you nothing.</p>
       </div>
+
+      <section id="now" className="card scroll-mt-24 space-y-4 border-2 border-orange">
+        <h2 className="h2">🚀 Where we are right now: Beta</h2>
+        <ol className="space-y-3">
+          <li className="flex gap-3">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-orange font-black text-ink">1</span>
+            <span className="pt-1"><b>Now: raising our first {money(goal).replace('.00', '')}.</b>{stats?.raised_cents != null && <> So far: <b>{money(stats.raised_cents)}</b>.</>} Holders carry a "Give $3" code. When you give $3, $2 goes straight to the holder and $1 goes to our Community Fund. Give more and it splits the same way.</span>
+          </li>
+          <li className="flex gap-3">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-orange font-black text-ink">2</span>
+            <span className="pt-1"><b>Next: the Community Fund pays for scans.</b> Once we reach {money(goal).replace('.00', '')}, every scan pays the holder {money(share)} from the Community Fund, while we start showing ads for local businesses.</span>
+          </li>
+          <li className="flex gap-3">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-orange font-black text-ink">3</span>
+            <span className="pt-1"><b>Then: local businesses pay.</b> Businesses pay for their ads. Every scan shows their ad, and the holder gets paid for sharing it. That's how holders keep earning for the long run.</span>
+          </li>
+        </ol>
+        <Link to="/fund" className="btn-orange block w-full py-3 text-center text-lg">See the Community Fund</Link>
+      </section>
 
       <div>
         <p className="label">Jump to</p>

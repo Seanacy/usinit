@@ -35,6 +35,7 @@ export default function Thanks() {
         </div>
       )}
       <p className="muted mt-3">A receipt is on its way to your email.</p>
+      <Link to="/how#now" className="mt-2 inline-block text-sm font-bold underline">Where does my money go? See how it works →</Link>
       {['tip', 'gift', 'supporter', 'gifttree'].includes(type) && p.get('sid') && <ImInClaim kind="give" sid={p.get('sid')} />}
       <StayUpdated source={`thanks_${type || 'gift'}`} holderCode={p.get('code')} className="mt-6" />
       <button className="btn-orange mt-6 w-full" onClick={share}>Share Us In It</button>
