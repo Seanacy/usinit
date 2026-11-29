@@ -30,7 +30,7 @@ export default function Thanks() {
         <div className="card mt-6 space-y-2 text-left">
           <p className="text-lg"><b>{money(hc)}</b> went straight to {name || 'them'}.</p>
           {scans > 0 && (
-            <p className="text-lg">Your other <b>{money(fundShare)}</b> pays for <b>{scans} more {scans === 1 ? 'scan' : 'scans'}</b>. That's {scans} more {scans === 1 ? 'time' : 'times'} someone on our streets gets paid.</p>
+            <p className="text-lg">Your other <b>{money(fundShare)}</b> goes to our Community Fund. It pays <b>other holders</b> around the city for their scans, enough to help <b>up to {scans} more {scans === 1 ? 'person' : 'people'}</b> holding a code.</p>
           )}
         </div>
       )}
