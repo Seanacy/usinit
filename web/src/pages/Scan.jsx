@@ -143,6 +143,14 @@ export default function Scan() {
   const [holder, setHolder] = useState(null)
   const navTo = useNavigate()
   const started = useRef(false)
+  const [viewId, setViewId] = useState(null)
+  const viewLogged = useRef(false)
+  // Give $3 only mode: save the scan as an unpaid view so Admin can see scans vs gifts.
+  useEffect(() => {
+    if (!holder?.give_only || viewLogged.current) return
+    viewLogged.current = true
+    supabase.rpc('log_give_view', { p_code: code, p_device: deviceId() }).then(({ data }) => setViewId(data || null))
+  }, [holder, code])
 
   useEffect(() => {
     supabase.rpc('get_public_holder', { p_code: code }).then(({ data }) => {
@@ -193,7 +201,7 @@ export default function Scan() {
         {holder.photo_url && <img src={holder.photo_url} alt="" className="mx-auto mb-4 h-24 w-24 rounded-full object-cover" />}
         <p className="font-bold text-orange">{gname}'s Us In It code</p>
         <h1 className="h1 mt-1">Help {gname} today.</h1>
-        <div className="text-left"><LaunchGiveBox code={code} firstName={gname} settings={stats?.settings} /></div>
+        <div className="text-left"><LaunchGiveBox code={code} firstName={gname} settings={stats?.settings} onStart={() => viewId && supabase.rpc('log_give_tap', { p_view: viewId })} /></div>
         <StayUpdated source="scan_give_only" holderCode={code} className="mt-4" />
         <p className="muted mt-4 text-xs">Us In It is a business, not a charity. Gifts are not tax-deductible.</p>
         <p className="muted mt-6 text-xs">Do not use your phone while driving.</p>

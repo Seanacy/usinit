@@ -96,6 +96,46 @@ function GiveOnlySwitch() {
   )
 }
 
+function GiveFunnel() {
+  const [rows, setRows] = useState(null)
+  const [range, setRange] = useState('today')
+  useEffect(() => { supabase.rpc('admin_give_funnel').then(({ data }) => setRows(data || [])) }, [])
+  if (!rows) return null
+  const k = range === 'today' ? { s: 'scans_today', h: 'hits_today', t: 'taps_today', g: 'gifts_today' } : { s: 'scans_7', h: 'hits_7', t: 'taps_7', g: 'gifts_7' }
+  const tot = (f) => rows.reduce((a, r) => a + Number(r[f] || 0), 0)
+  const pct = (g, s) => (s > 0 ? `${Math.round((g / s) * 100)}%` : '–')
+  return (
+    <div className="card space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <p className="font-extrabold">Scans and gifts</p>
+        <div className="flex gap-1">
+          {[['today', 'Today'], ['7', 'Last 7 days']].map(([v, l]) => <button key={v} type="button" onClick={() => setRange(v)} className={`rounded-lg px-3 py-1 text-sm font-bold ${range === v ? 'bg-orange text-ink' : 'border border-neutral-300 dark:border-neutral-600'}`}>{l}</button>)}
+        </div>
+      </div>
+      <p className="muted text-sm">People = different phones that scanned. Tapped Give = they pressed the Give button. Gave = the gift went through.</p>
+      <p className="text-lg font-bold">{tot(k.s)} people scanned · {tot(k.t)} tapped Give · {tot(k.g)} gave ({pct(tot(k.g), tot(k.s))})</p>
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-sm">
+          <thead><tr className="border-b border-neutral-300 dark:border-neutral-600"><th className="py-1 pr-2">Holder</th><th className="py-1 pr-2 text-right">People</th><th className="py-1 pr-2 text-right">All scans</th><th className="py-1 pr-2 text-right">Tapped Give</th><th className="py-1 pr-2 text-right">Gave</th><th className="py-1 text-right">%</th></tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.code} className="border-b border-neutral-200 dark:border-neutral-700">
+                <td className="py-1 pr-2 font-bold">#{r.code} {r.name || ''}</td>
+                <td className="py-1 pr-2 text-right">{r[k.s]}</td>
+                <td className="py-1 pr-2 text-right">{r[k.h]}</td>
+                <td className="py-1 pr-2 text-right">{r[k.t]}</td>
+                <td className="py-1 pr-2 text-right">{r[k.g]}</td>
+                <td className="py-1 text-right">{pct(r[k.g], r[k.s])}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {range === '7' && <p className="muted text-sm">Given in the last 7 days (before card fees): {money(tot('given_cents_7'))}</p>}
+    </div>
+  )
+}
+
 function SigninRequests() {
   const [rows, setRows] = useState([])
   const load = () => supabase.rpc('admin_signin_requests').then(({ data }) => setRows(data || []))
@@ -155,6 +195,7 @@ function Overview({ goTo }) {
       <NeedsYou goTo={goTo} />
       <GiveOnlySwitch />
       <SigninRequests />
+      <GiveFunnel />
       <RepeatCrowders />
       <UpdateList />
       {!o ? <Spinner /> : <>

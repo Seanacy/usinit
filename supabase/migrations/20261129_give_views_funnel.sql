@@ -1,0 +1,2 @@
+-- Applied via MCP as give_views_funnel: give_views (unpaid scans in Give $3 only mode, one row per phone per holder per day, hits),
+-- log_give_view(p_code, p_device), log_give_tap(p_view) for anon; admin_give_funnel() per holder today / 7 days.

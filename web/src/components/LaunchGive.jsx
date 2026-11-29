@@ -16,7 +16,7 @@ export function cardTotal(cents, s = {}) {
   return Math.ceil((cents + fixed) / (1 - pct))
 }
 
-export function LaunchGiveBox({ code, firstName, scanId, settings, from, compact }) {
+export function LaunchGiveBox({ code, firstName, scanId, settings, from, compact, onStart }) {
   const g = useLaunchGive()
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState(null)
@@ -34,6 +34,7 @@ export function LaunchGiveBox({ code, firstName, scanId, settings, from, compact
   async function go() {
     if (!valid) { setErr(`Pick an amount from ${money(base)} to $500.`); return }
     setErr(null); setBusy(true)
+    try { await onStart?.() } catch { /* tracking only */ }
     try { await startCheckout({ holder_code: code, scan_id: scanId, ref: getRef(), from, amount_cents: give }, 'launch-give') } catch (e) { setErr(e.message); setBusy(false) }
   }
   const chip = (on) => `rounded-xl border-2 px-3 py-2 font-extrabold ${on ? 'border-orange bg-orange text-ink' : 'border-neutral-300 dark:border-neutral-600'}`
