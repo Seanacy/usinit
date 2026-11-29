@@ -15,7 +15,7 @@ export function ClaimPage() {
   const nav = useNavigate()
   const session = useSession()
   const [s, setS] = useState(null)
-  const [f, setF] = useState({ name: '', email: '', phone: '', pay: '', handle: '', agree: false })
+  const [f, setF] = useState({ name: '', email: '', pw: '', pw2: '', phone: '', pay: '', handle: '', agree: false })
   const [err, setErr] = useState(null)
   const [note, setNote] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -49,6 +49,20 @@ export function ClaimPage() {
 
   const [wait, setWait] = useState(0)
   useEffect(() => { if (wait <= 0) return; const t = setTimeout(() => setWait(wait - 1), 1000); return () => clearTimeout(t) }, [wait])
+  // New claims: make the account with the password they picked; the email link then finishes the claim.
+  // If the email already has an account, fall back to a one-time sign-in link (their old password stays).
+  async function signUpWithPassword(email, password) {
+    const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/claim/${code}`, data: { pw_set: true } } })
+    if (error) {
+      const m = /after (\d+) seconds?/.exec(error.message || '')
+      if (m) { setWait(Number(m[1])); throw new Error('We just sent you an email. Check your inbox (and your Spam folder) first.') }
+      if (/already registered|already exists/i.test(error.message || '')) return sendLink(email)
+      throw error
+    }
+    if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) return sendLink(email)
+    setWait(60)
+  }
+
   async function sendLink(email) {
     const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: `${window.location.origin}/claim/${code}`, shouldCreateUser: true } })
     if (error) {
@@ -61,14 +75,17 @@ export function ClaimPage() {
 
   async function claim(e) {
     e.preventDefault()
-    setErr(null); setBusy(true)
+    setErr(null)
+    if (f.pw.length < 8) return setErr('Your password needs at least 8 characters.')
+    if (f.pw !== f.pw2) return setErr('The two passwords don’t match. Type them again.')
+    setBusy(true)
     const email = f.email.trim().toLowerCase()
     const { error } = await supabase.rpc('reserve_starter', {
       p_code: code, p_name: f.name, p_email: email, p_phone: f.phone || null,
       p_pay_method: f.pay || null, p_pay_handle: f.pay ? f.handle : null, p_agree: f.agree,
     })
     if (error) { setErr(error.message); setBusy(false); return }
-    try { await sendLink(email); localStorage.setItem(KEY, JSON.stringify({ code, email })) } catch (e2) { setErr(e2.message); setBusy(false); return }
+    try { await signUpWithPassword(email, f.pw); localStorage.setItem(KEY, JSON.stringify({ code, email })) } catch (e2) { setErr(e2.message); setBusy(false); return }
     setBusy(false); setSent(email); load()
   }
 
@@ -136,6 +153,11 @@ export function ClaimPage() {
       <label className="block"><span className="label">Your email *</span>
         <input className="input text-lg" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
         <span className="muted text-sm">We send a link here. You must tap it to finish.</span></label>
+      <label className="block"><span className="label">Make a password * (8 or more letters or numbers)</span>
+        <input className="input text-lg" type="password" autoComplete="new-password" value={f.pw} onChange={(e) => setF({ ...f, pw: e.target.value })} />
+        <span className="muted text-sm">You use it with your email to log in and see your money.</span></label>
+      <label className="block"><span className="label">Type the password again *</span>
+        <input className="input text-lg" type="password" autoComplete="new-password" value={f.pw2} onChange={(e) => setF({ ...f, pw2: e.target.value })} /></label>
       <label className="block"><span className="label">Phone number (optional)</span>
         <input className="input text-lg" type="tel" inputMode="tel" autoComplete="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
       <div>
