@@ -22,6 +22,16 @@ export function ClaimPage() {
   const [sent, setSent] = useState(false)
   const [done, setDone] = useState(null)
   const [phoneDone, setPhoneDone] = useState(null)
+  const [lost, setLost] = useState({ open: false, contact: '', pin: '', busy: false, err: null, done: null })
+  const [isAdmin, setIsAdmin] = useState(false)
+  useEffect(() => { if (session) supabase.rpc('is_admin').then(({ data }) => setIsAdmin(data === true)); else setIsAdmin(false) }, [session])
+  async function replaceLost(e) {
+    e.preventDefault()
+    setLost((l) => ({ ...l, busy: true, err: null }))
+    const { data, error } = await supabase.rpc('replace_lost_sign', { p_code: code, p_contact: lost.contact, p_pin: isAdmin ? null : lost.pin })
+    if (error || !data?.ok) return setLost((l) => ({ ...l, busy: false, err: data?.error || error?.message || 'Something went wrong.' }))
+    setLost((l) => ({ ...l, busy: false, done: data }))
+  }
   const load = () => supabase.rpc('get_starter', { p_code: code }).then(({ data }) => setS(data || { status: 'none' }))
   useEffect(() => { load() }, [code]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -114,6 +124,15 @@ export function ClaimPage() {
   }
 
   if (!s || session === undefined) return <Spinner />
+
+  if (lost.done) return (
+    <div className="mx-auto max-w-md space-y-4 px-4 py-10 text-center">
+      <p className="text-5xl">✅</p>
+      <h1 className="h1">Sign replaced!</h1>
+      <p className="text-lg">{lost.done.name || 'The holder'}'s account is now on this sign, <b>#{lost.done.new_code}</b>.</p>
+      <p>Their old sign{lost.done.old_code ? <> <b>#{lost.done.old_code}</b></> : ''} no longer works. Their money, password and log-in stay the same.</p>
+    </div>
+  )
 
   if (phoneDone) return (
     <div className="mx-auto max-w-md space-y-4 px-4 py-10 text-center">
@@ -208,6 +227,24 @@ export function ClaimPage() {
       </label>
       {err && <Notice kind="error">{err}</Notice>}
       <button type="submit" className="btn-orange w-full py-4 text-lg" disabled={busy}>{busy ? 'Claiming…' : 'Claim this code'}</button>
+      <div className="border-t border-neutral-200 pt-4 dark:border-neutral-700">
+        {!lost.open ? (
+          <button type="button" className="text-sm font-bold underline" onClick={() => setLost((l) => ({ ...l, open: true }))}>Replacing a lost sign? (Us In It team only)</button>
+        ) : (
+          <div className="space-y-3 rounded-xl border-2 border-neutral-300 p-3 dark:border-neutral-600">
+            <p className="font-extrabold">Replace a lost sign</p>
+            <p className="muted text-sm">Moves a holder's account to this sign. Their money and password stay the same. Their old sign stops working.</p>
+            <label className="block"><span className="label">Holder's email or phone number</span>
+              <input className="input text-lg" autoCapitalize="none" inputMode="email" value={lost.contact} onChange={(e) => setLost({ ...lost, contact: e.target.value })} /></label>
+            {isAdmin ? <p className="text-sm font-bold">You're logged in as admin. No PIN needed.</p> : (
+              <label className="block"><span className="label">Team PIN</span>
+                <input className="input text-lg" type="password" inputMode="numeric" autoComplete="off" value={lost.pin} onChange={(e) => setLost({ ...lost, pin: e.target.value })} /></label>
+            )}
+            {lost.err && <Notice kind="error">{lost.err}</Notice>}
+            <button type="button" className="btn-black w-full py-3" disabled={lost.busy} onClick={replaceLost}>{lost.busy ? 'Moving…' : 'Move their account to this sign'}</button>
+          </div>
+        )}
+      </div>
     </form>
   )
 }

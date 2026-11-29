@@ -96,6 +96,31 @@ function GiveOnlySwitch() {
   )
 }
 
+function TeamPin() {
+  const [set, setSet] = useState(null)
+  const [pin, setPin] = useState('')
+  const [msg, setMsg] = useState(null)
+  useEffect(() => { supabase.rpc('admin_team_pin_is_set').then(({ data }) => setSet(!!data)) }, [])
+  async function save() {
+    setMsg(null)
+    const { error } = await supabase.rpc('admin_set_team_pin', { p_pin: pin })
+    if (error) return setMsg({ kind: 'error', text: error.message })
+    setPin(''); setSet(true); setMsg({ kind: 'ok', text: 'Team PIN saved.' })
+  }
+  if (set === null) return null
+  return (
+    <div className="card space-y-2">
+      <p className="font-extrabold">Team PIN {set ? '✅' : '(not set)'}</p>
+      <p className="muted text-sm">Used on a claim page to replace a holder's lost sign, when you're not logged in as admin. 6 to 12 numbers. 5 wrong tries locks it for an hour.</p>
+      <div className="flex gap-2">
+        <input className="input flex-1" type="password" inputMode="numeric" autoComplete="new-password" placeholder={set ? 'New PIN' : 'Pick a PIN'} value={pin} onChange={(e) => setPin(e.target.value)} />
+        <button type="button" className="btn-orange py-2" onClick={save}>{set ? 'Change' : 'Save'}</button>
+      </div>
+      {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
+    </div>
+  )
+}
+
 function GiveFunnel() {
   const [rows, setRows] = useState(null)
   const [range, setRange] = useState('today')
@@ -196,6 +221,7 @@ function Overview({ goTo }) {
       <GiveOnlySwitch />
       <SigninRequests />
       <GiveFunnel />
+      <TeamPin />
       <RepeatCrowders />
       <UpdateList />
       {!o ? <Spinner /> : <>

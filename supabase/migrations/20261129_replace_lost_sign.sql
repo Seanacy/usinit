@@ -1,0 +1,3 @@
+-- Applied via MCP as replace_lost_sign (+ replace_lost_sign_pin_count_fix): team_secrets (hashed team PIN), team_pin_attempts,
+-- admin_set_team_pin, admin_team_pin_is_set, replace_lost_sign(p_code, p_contact, p_pin): moves a holder (found by email or phone)
+-- to an unclaimed starter code; old code stops working; admins skip PIN; 5 wrong PINs in 1 hour locks (wrong tries return, not raise, so they are saved).
