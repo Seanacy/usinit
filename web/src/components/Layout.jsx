@@ -1,3 +1,4 @@
+import { AppBar } from './InstallApp'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { homeFor, supabase, useSession } from '../lib/supabase'
@@ -64,6 +65,7 @@ function MoreMenu({ session }) {
           <NavLink to="/ambassadors" className={item}>Ambassadors</NavLink>
           <NavLink to="/news" className={item}>News</NavLink>
           <NavLink to="/contact" className={item}>Contact</NavLink>
+          <NavLink to="/app" className={item}>Get the app</NavLink>
           <div className="border-t border-neutral-800 pt-1"><ThemeToggle wide /></div>
           {session && <button type="button" onClick={() => supabase.auth.signOut()} className="block w-full rounded-lg px-3 py-2 text-left font-bold text-neutral-300 hover:bg-neutral-800">Log out</button>}
         </div>
@@ -89,6 +91,7 @@ export default function Layout() {
   const link = ({ isActive }) => `block rounded-lg px-3 py-2 font-bold ${isActive ? 'bg-orange text-ink' : 'text-white hover:text-orange'}`
   return (
     <div className="flex min-h-screen flex-col">
+      <AppBar path={where.pathname} />
       <header className="no-print sticky top-0 z-40 bg-ink">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
           <Link to="/" aria-label="Us In It home, beta" className="flex items-center gap-2"><Logo className="h-9 sm:h-10" /><span className="rounded-md bg-orange px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wide text-ink">Beta</span></Link>
@@ -119,6 +122,7 @@ export default function Layout() {
             <NavLink to="/gifttree" className={link}>Gift Tree 🎄</NavLink>
             <NavLink to="/news" className={link}>News and thoughts</NavLink>
             <NavLink to="/contact" className={link}>Contact us</NavLink>
+            <NavLink to="/app" className={link}>Get the app</NavLink>
             {session && <NavLink to="/account" className={link}>{home === '/advertise' ? 'My business' : 'My account'}</NavLink>}
             {session && <button onClick={() => supabase.auth.signOut()} className="block px-3 py-2 font-bold text-neutral-300">Log out</button>}
             {session === null && <NavLink to="/login" className={link}>Log in or sign up</NavLink>}
@@ -135,6 +139,7 @@ export default function Layout() {
             <Link to="/about" className="hover:text-white">About Us</Link>
             <Link to="/ambassadors" className="hover:text-white">Ambassadors</Link>
             <Link to="/contact" className="hover:text-white">Contact</Link>
+            <Link to="/app" className="hover:text-white">Get the app</Link>
             <Link to="/terms" className="hover:text-white">Terms</Link>
             <Link to="/privacy" className="hover:text-white">Privacy</Link>
             <Link to="/holder-agreement" className="hover:text-white">Holder Agreement</Link>

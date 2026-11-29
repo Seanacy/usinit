@@ -338,7 +338,7 @@ function Dashboard({ d, session, reload }) {
   return (
     <div className="space-y-4">
       <BusySpotNudge />
-      <InstallApp />
+      <InstallApp text="Check your money in one tap, like an app. No App Store needed." />
       <MyPrivateInfo />
       {big && qr && (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-white p-6" onClick={() => setBig(false)}>

@@ -4,6 +4,7 @@ import { BrowserRouter, Link, Route, Routes, useNavigate, Navigate } from 'react
 import './index.css'
 import Layout, { Notice, Spinner } from './components/Layout'
 import Home from './pages/Home'
+import GetApp from './pages/GetApp'
 import Scan from './pages/Scan'
 import Profile, { MyStars } from './pages/Profile'
 import Give from './pages/Give'
@@ -104,6 +105,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <Route path="/how" element={<HowItWorks />} />
           <Route path="/2" element={<TwoDollars />} />
           <Route path="/give" element={<Give />} />
+          <Route path="/app" element={<GetApp />} />
           <Route path="/tonight" element={<Tonight />} />
           <Route path="/tonight/print/:id" element={<TonightPrint />} />
           <Route path="/r/:code" element={<ReferralOffer />} />
