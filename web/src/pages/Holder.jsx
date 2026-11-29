@@ -1,3 +1,4 @@
+import InstallApp from '../components/InstallApp'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { money, supabase, uploadPhoto, useSession } from '../lib/supabase'
@@ -337,6 +338,7 @@ function Dashboard({ d, session, reload }) {
   return (
     <div className="space-y-4">
       <BusySpotNudge />
+      <InstallApp />
       <MyPrivateInfo />
       {big && qr && (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-white p-6" onClick={() => setBig(false)}>

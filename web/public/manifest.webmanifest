@@ -1,7 +1,7 @@
 {
   "name": "Us In It",
   "short_name": "Us In It",
-  "start_url": "/tonight",
+  "start_url": "/account",
   "scope": "/",
   "display": "standalone",
   "background_color": "#111111",
@@ -14,9 +14,16 @@
       "purpose": "any"
     },
     {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
       "src": "/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml"
     }
-  ]
+  ],
+  "id": "/"
 }
