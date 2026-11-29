@@ -35,11 +35,25 @@ export default function AuthBox({ title = 'Log in or sign up', intro, redirectPa
     } catch (err) { setMsg({ kind: 'error', text: err.message }) } finally { setBusy(false) }
   }
 
+  // Phone number + password (for holders who signed up with a phone).
+  async function phoneLogin() {
+    if (!password) return setMsg({ kind: 'error', text: 'Type your password.' })
+    setBusy(true)
+    try {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/phone-login`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON_KEY }, body: JSON.stringify({ phone: email, password }) })
+      const j = await res.json().catch(() => ({}))
+      if (!res.ok || !j.ok) throw new Error(j.error || 'Something went wrong. Try again.')
+      const { error } = await supabase.auth.setSession({ access_token: j.access_token, refresh_token: j.refresh_token })
+      if (error) throw error
+    } catch (err) { setMsg({ kind: 'error', text: err.message }) } finally { setBusy(false) }
+  }
+
   async function submit(e) {
     e.preventDefault()
     setMsg(null)
     if (mode === 'text') return textRequest()
-    if (!email.includes('@')) return setMsg({ kind: 'error', text: 'Enter a real email address.' })
+    if (mode === 'login' && !email.includes('@') && email.replace(/[^0-9]/g, '').length >= 10) return phoneLogin()
+    if (!email.includes('@')) return setMsg({ kind: 'error', text: mode === 'login' ? 'Type your email, or the 10-digit phone number on your account.' : 'Enter a real email address.' })
     if (!['reset', 'link'].includes(mode) && password.length < 8) return setMsg({ kind: 'error', text: 'Password needs at least 8 characters.' })
     setBusy(true)
     try {
@@ -87,8 +101,8 @@ export default function AuthBox({ title = 'Log in or sign up', intro, redirectPa
           </div>
         ) : (
         <div>
-          <label className="label" htmlFor="email">Email</label>
-          <input id="email" type="email" autoComplete="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@email.com" />
+          <label className="label" htmlFor="email">{mode === 'login' ? 'Email or phone number' : 'Email'}</label>
+          <input id="email" type={mode === 'login' ? 'text' : 'email'} inputMode={mode === 'login' ? 'email' : undefined} autoCapitalize="none" autoComplete={mode === 'login' ? 'username' : 'email'} className="input" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={mode === 'login' ? 'name@email.com or (612) 555-0142' : 'name@email.com'} />
         </div>
         )}
         {!['reset', 'link', 'text'].includes(mode) && (

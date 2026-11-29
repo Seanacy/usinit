@@ -120,7 +120,7 @@ export function ClaimPage() {
       <p className="text-5xl">🎉</p>
       <h1 className="h1">This code is yours!</h1>
       <p className="text-lg">You are holder <b>#{phoneDone}</b>. Every scan of your sign counts for you.</p>
-      <p>To log in later, go to the log-in page and tap <b>"Text me a sign-in link"</b>. Type this phone number, and we'll text you a link.</p>
+      <p>To log in later, go to the log-in page and type this <b>phone number</b> and your <b>password</b>. Forgot the password? Tap <b>"Text me a sign-in link"</b>.</p>
       <Link to="/login" className="btn-orange block w-full py-4 text-lg">Log in</Link>
     </div>
   )
@@ -185,7 +185,7 @@ export function ClaimPage() {
         <span className="muted text-sm">No email? Use a phone you trust. We can text you a link to log in.</span></label>
       <label className="block"><span className="label">Make a password * (8 or more letters or numbers)</span>
         <input className="input text-lg" type="password" autoComplete="new-password" value={f.pw} onChange={(e) => setF({ ...f, pw: e.target.value })} />
-        <span className="muted text-sm">You use it with your email to log in and see your money.</span></label>
+        <span className="muted text-sm">You use it with your email or phone number to log in and see your money.</span></label>
       <label className="block"><span className="label">Type the password again *</span>
         <input className="input text-lg" type="password" autoComplete="new-password" value={f.pw2} onChange={(e) => setF({ ...f, pw2: e.target.value })} /></label>
       <div>

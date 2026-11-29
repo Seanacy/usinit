@@ -1,0 +1,2 @@
+-- Applied via MCP as phone_password_login: phone_login_attempts table; phone_login_lookup(p_phone) and
+-- phone_login_record(p_phone, p_ok), service_role only. Used by edge fn phone-login (lock after 5 wrong in 15 min).
