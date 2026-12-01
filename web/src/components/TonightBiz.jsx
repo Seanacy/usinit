@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { Notice } from './Layout'
 import { EventForm } from './AdminTonight'
+import VibePicker from './VibePicker'
 import { hasAlcohol, monthRange, monthStats, REPORT_REASONS } from '../lib/tonight'
 
 // Business dashboard: claim your Tonight listing, fix your nights, see your numbers,
@@ -186,16 +187,17 @@ function MyEvent({ e, upd, del, reload }) {
 }
 
 function InfoForm({ p, onDone }) {
-  const [f, setF] = useState({ address: p.address || '', instagram: p.instagram || '', website: p.website || '' })
+  const [f, setF] = useState({ address: p.address || '', instagram: p.instagram || '', website: p.website || '', vibe: p.vibe || '' })
   const [err, setErr] = useState(null)
   async function save() {
-    const { error } = await supabase.from('tonight_places').update({ address: f.address.trim(), instagram: f.instagram.replace(/^@/, '').trim() || null, website: f.website.trim() || null }).eq('id', p.id)
+    const { error } = await supabase.from('tonight_places').update({ address: f.address.trim(), instagram: f.instagram.replace(/^@/, '').trim() || null, website: f.website.trim() || null, vibe: f.vibe || null }).eq('id', p.id)
     if (error) return setErr(error.message)
     onDone()
   }
   return (
     <div className="space-y-2 rounded-xl bg-neutral-100 p-3 dark:bg-neutral-800">
       {err && <Notice kind="error">{err}</Notice>}
+      <VibePicker value={f.vibe} onChange={(v) => setF({ ...f, vibe: v })} />
       <input className="input" placeholder="Full street address" value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} />
       <input className="input" placeholder="Instagram name (no @)" value={f.instagram} onChange={(e) => setF({ ...f, instagram: e.target.value })} />
       <input className="input" placeholder="Website" value={f.website} onChange={(e) => setF({ ...f, website: e.target.value })} />

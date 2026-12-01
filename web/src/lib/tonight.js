@@ -55,3 +55,10 @@ export const REPORT_REASONS = [
   ['closed', 'This place is closed for good'],
   ['other', 'Something else'],
 ]
+
+// Place categories. Admin picks one when adding a place; the owner can change it after claiming.
+export const VIBES = {
+  easygoing: { label: 'Easygoing', emoji: '🌿', hint: 'Restaurants, cafés, lounges' },
+  lively: { label: 'Lively · Upbeat', emoji: '🎉', hint: 'Bars, clubs, DJ spots' },
+  live: { label: 'Live · Showtime · Live & Local', emoji: '🎭', hint: 'Theaters, concerts, comedy' },
+}

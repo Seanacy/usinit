@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { Notice } from './Layout'
-import { REPORT_REASONS } from '../lib/tonight'
+import { REPORT_REASONS, VIBES } from '../lib/tonight'
+import VibePicker from './VibePicker'
 
 // Admin: manage the Tonight page. Hidden rows ("Check first") never show on the public page.
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -57,6 +58,7 @@ function PlaceBox({ p, reload, setMsg }) {
         <div>
           <p className="text-lg font-extrabold">{p.name}</p>
           <p className="text-sm text-neutral-500">{p.area} · {p.zone} · {p.address || 'no address'}{p.instagram ? ` · @${p.instagram}` : ''}</p>
+          <p className="text-sm font-bold">{p.vibe ? `${VIBES[p.vibe].emoji} ${VIBES[p.vibe].label}` : '⚪ No category yet. Tap Edit place to pick one.'}</p>
           {p.owner && <p className="text-sm font-bold">🏪 Claimed by {p.owner.business_name}{p.perk ? ' · 💛 Good Neighbor (running an ad)' : ' · no running ad'}</p>}
           <p className="text-sm"><a className="font-bold underline" href={`/tonight/print/${p.id}?kind=report`} target="_blank" rel="noreferrer">📊 Report</a> · <a className="font-bold underline" href={`/tonight/print/${p.id}?kind=sticker`} target="_blank" rel="noreferrer">🪧 Window sticker</a></p>
           {p.lat == null && <p className="text-sm font-bold text-orange-dark">{p.geo_status === 'nomatch' ? '📍 Address not found on the map. Add the full street address so it shows in “Near me.”' : '📍 Map point coming (up to 10 min).'}</p>}
@@ -103,11 +105,12 @@ function EventRow({ e, reload, setMsg }) {
 }
 
 function PlaceForm({ p, onDone }) {
-  const [f, setF] = useState({ name: p?.name || '', area: p?.area || '', zone: p?.zone || 'Other', address: p?.address || '', instagram: p?.instagram || '', website: p?.website || '', active: p?.active ?? true })
+  const [f, setF] = useState({ name: p?.name || '', area: p?.area || '', zone: p?.zone || 'Other', address: p?.address || '', instagram: p?.instagram || '', website: p?.website || '', vibe: p?.vibe || '', active: p?.active ?? true })
   const [err, setErr] = useState(null)
   const set = (k) => (ev) => setF({ ...f, [k]: ev.target.type === 'checkbox' ? ev.target.checked : ev.target.value })
   async function save() {
     if (!f.name.trim()) return setErr('Name is needed.')
+    if (!f.vibe) return setErr('Pick a category.')
     const row = { ...f, instagram: f.instagram.replace(/^@/, '').trim() || null, website: f.website.trim() || null }
     const { error } = p ? await supabase.from('tonight_places').update(row).eq('id', p.id) : await supabase.from('tonight_places').insert(row)
     if (error) return setErr(error.message)
@@ -117,6 +120,7 @@ function PlaceForm({ p, onDone }) {
     <div className="space-y-2 rounded-xl bg-neutral-100 p-3 dark:bg-neutral-800">
       {err && <Notice kind="error">{err}</Notice>}
       <input className="input" placeholder="Place name" value={f.name} onChange={set('name')} />
+      <VibePicker value={f.vibe} onChange={(v) => setF({ ...f, vibe: v })} />
       <input className="input" placeholder="Area shown on card (e.g. Uptown)" value={f.area} onChange={set('area')} />
       <label className="block text-sm font-bold">Filter group
         <select className="input mt-1" value={f.zone} onChange={set('zone')}>{ZONES.map((z) => <option key={z}>{z}</option>)}</select>

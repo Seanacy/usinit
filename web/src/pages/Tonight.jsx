@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { supabase, deviceId } from '../lib/supabase'
-import { track, getFollows, setFollows, hasAlcohol, REPORT_REASONS } from '../lib/tonight'
+import { track, getFollows, setFollows, hasAlcohol, REPORT_REASONS, VIBES } from '../lib/tonight'
 import { Spinner } from '../components/Layout'
 
 // Public "Tonight" page: what's special today + search. Built phone-first.
@@ -19,6 +19,7 @@ const KIND = {
   other: { tag: '⭐ Special', label: 'Other' },
 }
 const CHIPS = [
+  ...Object.entries(VIBES).map(([v, x]) => ({ id: 'v:' + v, label: x.label.split(' · ')[0], test: (e) => e.place?.vibe === v })),
   ...['food', 'drink', 'music', 'dance', 'karaoke', 'games', 'comedy', 'drag'].map((k) => ({ id: 'k:' + k, label: KIND[k].label, test: (e) => e.kind === k })),
   ...['Downtown', 'North Loop', 'Northeast', 'Uptown', 'Lake St', 'South Mpls', 'SE / Campus', 'North Mpls'].map((z) => ({ id: 'z:' + z, label: z, test: (e) => e.place?.zone === z })),
 ]
@@ -331,6 +332,7 @@ function PlaceSheet({ place, events, photos, following, onFollow, onClose }) {
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-2xl font-extrabold">{place.name}</h2>
+            {place.vibe && VIBES[place.vibe] && <p className="text-sm font-bold">{VIBES[place.vibe].emoji} {VIBES[place.vibe].label}</p>}
             <p className="text-neutral-500">{place.address || place.area}</p>
           </div>
           <button type="button" onClick={onClose} className="rounded-full bg-neutral-100 px-3 py-1 text-xl font-bold dark:bg-neutral-800" aria-label="Close">×</button>

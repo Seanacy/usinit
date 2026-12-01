@@ -1,0 +1,1 @@
+-- Applied via MCP: tonight_places.vibe text check in (easygoing, lively, live). Owner may change (guard allows).
