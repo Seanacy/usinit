@@ -57,15 +57,9 @@ function MoreMenu({ session }) {
       </button>
       {open && (
         <div className="absolute right-0 mt-2 w-56 space-y-1 rounded-xl border border-neutral-800 bg-ink p-2 shadow-xl">
-          <NavLink to="/how" className={item}>How it works</NavLink>
-          <NavLink to="/fund" className={item}>Fund</NavLink>
           <NavLink to="/tonight" className={item}>Tonight 🌙</NavLink>
-          <NavLink to="/give" className={item}>Give $3</NavLink>
-          <NavLink to="/directory" className={item}>Directory</NavLink>
-          <NavLink to="/ambassadors" className={item}>Ambassadors</NavLink>
-          <NavLink to="/news" className={item}>News</NavLink>
-          <NavLink to="/contact" className={item}>Contact</NavLink>
-          <NavLink to="/app" className={item}>Get the app</NavLink>
+          <NavLink to="/directory" className={item}>Holder directory</NavLink>
+          <NavLink to="/how" className={item}>How it works</NavLink>
           <div className="border-t border-neutral-800 pt-1"><ThemeToggle wide /></div>
           {session && <button type="button" onClick={() => supabase.auth.signOut()} className="block w-full rounded-lg px-3 py-2 text-left font-bold text-neutral-300 hover:bg-neutral-800">Log out</button>}
         </div>
@@ -96,7 +90,7 @@ export default function Layout() {
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
           <Link to="/" aria-label="Us In It home, beta" className="flex items-center gap-2"><Logo className="h-9 sm:h-10" /><span className="rounded-md bg-orange px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wide text-ink">Beta</span></Link>
           <nav className="hidden items-center gap-1 whitespace-nowrap md:flex">
-            <NavLink to="/support" className={link}>Support</NavLink>
+            <NavLink to="/give" className={link}>Give $3</NavLink>
             <NavLink to="/gifttree" className={link}>Gift Tree 🎄</NavLink>
             {home !== '/holder' && <NavLink to="/holder" className={link}>Holders</NavLink>}
             {home !== '/advertise' && <NavLink to="/advertise" className={link}>Advertise</NavLink>}
@@ -110,19 +104,12 @@ export default function Layout() {
         </div>
         {open && (
           <nav className="border-t border-neutral-800 px-4 pb-4 md:hidden" onClick={() => setOpen(false)}>
-            <NavLink to="/support" className={link}>Support the launch</NavLink>
-            {home !== '/advertise' && <NavLink to="/advertise" className={link}>Advertise with us</NavLink>}
-            {home !== '/holder' && <NavLink to="/holder" className={link}>Holders: sign up or log in</NavLink>}
-            <NavLink to="/how" className={link}>How it works</NavLink>
-            <NavLink to="/fund" className={link}>Fund</NavLink>
-            <NavLink to="/tonight" className={link}>Tonight 🌙</NavLink>
             <NavLink to="/give" className={link}>Give $3</NavLink>
+            <NavLink to="/tonight" className={link}>Tonight 🌙</NavLink>
             <NavLink to="/directory" className={link}>Holder directory</NavLink>
-            <NavLink to="/ambassadors" className={link}>Ambassadors</NavLink>
+            {home !== '/advertise' && <NavLink to="/advertise" className={link}>Advertise with us</NavLink>}
+            <NavLink to="/how" className={link}>How it works</NavLink>
             <NavLink to="/gifttree" className={link}>Gift Tree 🎄</NavLink>
-            <NavLink to="/news" className={link}>News and thoughts</NavLink>
-            <NavLink to="/contact" className={link}>Contact us</NavLink>
-            <NavLink to="/app" className={link}>Get the app</NavLink>
             {session && <NavLink to="/account" className={link}>{home === '/advertise' ? 'My business' : 'My account'}</NavLink>}
             {session && <button onClick={() => supabase.auth.signOut()} className="block px-3 py-2 font-bold text-neutral-300">Log out</button>}
             {session === null && <NavLink to="/login" className={link}>Log in or sign up</NavLink>}
@@ -137,7 +124,10 @@ export default function Layout() {
           <div className="flex flex-wrap gap-4">
             <Link to="/how" className="hover:text-white">How it works</Link>
             <Link to="/about" className="hover:text-white">About Us</Link>
+            <Link to="/fund" className="hover:text-white">Fund</Link>
+            <Link to="/support" className="hover:text-white">Support the launch</Link>
             <Link to="/ambassadors" className="hover:text-white">Ambassadors</Link>
+            <Link to="/news" className="hover:text-white">News</Link>
             <Link to="/contact" className="hover:text-white">Contact</Link>
             <Link to="/app" className="hover:text-white">Get the app</Link>
             <Link to="/terms" className="hover:text-white">Terms</Link>
