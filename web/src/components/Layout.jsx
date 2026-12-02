@@ -90,7 +90,7 @@ export default function Layout() {
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
           <Link to="/" aria-label="Us In It home, beta" className="flex items-center gap-2"><Logo className="h-9 sm:h-10" /><span className="rounded-md bg-orange px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wide text-ink">Beta</span></Link>
           <nav className="hidden items-center gap-1 whitespace-nowrap md:flex">
-            <NavLink to="/give" className={link}>Give $3</NavLink>
+            <NavLink to="/fund" className={link}>Give</NavLink>
             <NavLink to="/gifttree" className={link}>Gift Tree 🎄</NavLink>
             {home !== '/holder' && <NavLink to="/holder" className={link}>Holders</NavLink>}
             {home !== '/advertise' && <NavLink to="/advertise" className={link}>Advertise</NavLink>}
@@ -104,7 +104,7 @@ export default function Layout() {
         </div>
         {open && (
           <nav className="border-t border-neutral-800 px-4 pb-4 md:hidden" onClick={() => setOpen(false)}>
-            <NavLink to="/give" className={link}>Give $3</NavLink>
+            <NavLink to="/fund" className={link}>Give</NavLink>
             <NavLink to="/tonight" className={link}>Tonight 🌙</NavLink>
             <NavLink to="/directory" className={link}>Holder directory</NavLink>
             {home !== '/advertise' && <NavLink to="/advertise" className={link}>Advertise with us</NavLink>}
