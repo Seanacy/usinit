@@ -24,6 +24,9 @@ const CHIPS = [
   ...['Downtown', 'North Loop', 'Northeast', 'Uptown', 'Lake St', 'South Mpls', 'SE / Campus', 'North Mpls'].map((z) => ({ id: 'z:' + z, label: z, test: (e) => e.place?.zone === z })),
 ]
 
+// Count each chip once per page load so one person can't push it to the front.
+const tappedChips = new Set()
+
 // Minneapolis time, no matter where the phone is.
 export function chicagoNow(addDays = 0) {
   const d = new Date(Date.now() + addDays * 86400000)
@@ -72,6 +75,7 @@ export default function Tonight() {
   const [follows, setFollowsState] = useState(getFollows)
   const [boosts, setBoosts] = useState([])
   const [photos, setPhotos] = useState({})
+  const [chipRank, setChipRank] = useState({}) // city-wide taps, last 30 days
   const [params] = useSearchParams()
   const now = chicagoNow()
 
@@ -112,9 +116,18 @@ export default function Tonight() {
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date())
     supabase.from('tonight_boosts').select('*, place:tonight_places(*)').eq('day', today)
       .then(({ data }) => setBoosts((data || []).filter((b) => b.place?.active && b.place?.perk)))
+    supabase.rpc('tonight_chip_order').then(({ data }) => { const m = {}; (data || []).forEach((r) => { m[r.chip] = Number(r.n) }); setChipRank(m) }, () => {})
     supabase.from('tonight_photos').select('place_id,url').eq('status', 'approved').order('created_at')
       .then(({ data }) => { const m = {}; (data || []).forEach((r) => { (m[r.place_id] ||= []).push(r.url) }); setPhotos(m) })
   }, [])
+
+  // Smart order: the chips everyone taps most go first. Ties keep the normal order.
+  const chips = useMemo(() => CHIPS.map((c, i) => ({ c, i })).sort((a, b) => (chipRank[b.c.id] || 0) - (chipRank[a.c.id] || 0) || a.i - b.i).map((x) => x.c), [chipRank])
+  const pickChip = (id) => {
+    const on = chip !== id
+    setChip(on ? id : null)
+    if (on && id !== 'mine' && !tappedChips.has(id)) { tappedChips.add(id); supabase.rpc('tonight_chip_tap', { p_chip: id }).then(() => {}, () => {}) }
+  }
 
   const filtered = useMemo(() => {
     if (!events) return []
@@ -192,8 +205,8 @@ export default function Tonight() {
             <button type="button" onClick={() => setChip(chip === 'mine' ? null : 'mine')}
               className={`shrink-0 rounded-full border-2 px-4 py-2 text-sm font-bold ${chip === 'mine' ? 'border-orange bg-orange text-ink' : 'border-neutral-300 dark:border-neutral-600'}`}>★ My places</button>
           )}
-          {CHIPS.map((c) => (
-            <button key={c.id} type="button" onClick={() => setChip(chip === c.id ? null : c.id)}
+          {chips.map((c) => (
+            <button key={c.id} type="button" onClick={() => pickChip(c.id)}
               className={`shrink-0 rounded-full border-2 px-4 py-2 text-sm font-bold ${chip === c.id ? 'border-orange bg-orange text-ink' : 'border-neutral-300 dark:border-neutral-600'}`}>{c.label}</button>
           ))}
         </div>

@@ -1,0 +1,1 @@
+-- Applied via MCP: tonight_chip_taps table (RLS, no policies) + tonight_chip_tap(p_chip) + tonight_chip_order() (last 30 days). anon can execute both.
