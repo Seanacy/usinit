@@ -1,0 +1,1 @@
+-- Applied via MCP: admin_swap_sign(p_holder, p_new_code). Service/postgres only (revoked from anon/authenticated). p_holder = 4-digit holder code (#ok), email, or phone. Moves holder to an unclaimed starter code; old code stops working; logs to account_activity_log.
