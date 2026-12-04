@@ -1,4 +1,5 @@
 import InstallApp from '../components/InstallApp'
+import { EarnMoreCard } from './Earn'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { money, supabase, uploadPhoto, useSession, SUPABASE_URL, KEY as ANON_KEY } from '../lib/supabase'
@@ -368,6 +369,7 @@ function Dashboard({ d, session, reload }) {
       <AddMyEmail session={session} />
       <BusySpotNudge />
       <InstallApp text="Check your money in one tap, like an app. No App Store needed." />
+      <EarnMoreCard />
       <MyPrivateInfo />
       {big && qr && (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-white p-6" onClick={() => setBig(false)}>

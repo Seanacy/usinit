@@ -140,9 +140,11 @@ Deno.serve(async (req) => {
       if (meta.kind === "supporter" && meta.plan_id && obj.amount_paid > 0) {
         const gross = obj.amount_paid, fee = stripeFee(gross), net = gross - fee;
         const platform = Math.round((net * Number(s.supporter_fee_pct ?? 0)) / 100);
-        const { data: plan } = await db.from("supporter_plans").select("first_name,payments_made").eq("id", meta.plan_id).single();
-        const { error } = await db.from("community_fund_transactions").insert({ amount_cents: net - platform, source: "supporter_plan", gross_cents: gross, fee_cents: fee, platform_cents: platform, donor_name: plan?.first_name ?? null, stripe_ref: obj.id });
+        const { data: plan } = await db.from("supporter_plans").select("first_name,payments_made,holder_id,holder_cut_cents").eq("id", meta.plan_id).single();
+        const cut = plan?.holder_id ? Math.min(Number(plan.holder_cut_cents ?? 0), net - platform) : 0;
+        const { error } = await db.from("community_fund_transactions").insert({ amount_cents: net - platform - cut, source: "supporter_plan", gross_cents: gross, fee_cents: fee, platform_cents: platform, donor_name: plan?.first_name ?? null, stripe_ref: obj.id, note: cut ? `$${(cut / 100).toFixed(2)} to the holder who signed them up` : null });
         if (!dup(error)) {
+          if (cut > 0) await db.from("holder_ledger").insert({ holder_id: plan!.holder_id, amount_cents: cut, kind: "supporter_cut", note: `Weekly supporter ${plan?.first_name ?? ""}`.trim() });
           await db.from("supporter_plans").update({ payments_made: (plan?.payments_made ?? 0) + 1, status: "active" }).eq("id", meta.plan_id);
           if (platform > 0) await db.from("platform_ledger").insert({ amount_cents: platform, source: "supporter_fee" });
         }

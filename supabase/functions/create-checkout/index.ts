@@ -104,15 +104,23 @@ Deno.serve(async (req) => {
       const ref = String(body.ref ?? "").slice(0, 40);
       if (body.plan_type === "weekly") {
         const weeks = Number(body.weeks);
-        if (!weekly.includes(amt) || ![4, 8].includes(weeks)) return json({ error: "Pick an amount and a length." }, 400);
-        const { data: plan } = await admin.from("supporter_plans").insert({ plan_type: "weekly", amount_cents: amt, weeks, referral_code: ref || null }).select("id").single();
+        if (!weekly.includes(amt) || ![4, 8, 13, 26, 39, 52].includes(weeks)) return json({ error: "Pick an amount and a length." }, 400);
+        // Supporter brought by a holder: that holder gets a cut of every weekly payment.
+        let holderId: string | null = null, holderCut = 0;
+        const hc = String(body.holder_code ?? "").replace(/^#/, "").trim();
+        if (/^[0-9]{4}$/.test(hc)) {
+          const { data: h } = await admin.from("holders").select("id").eq("holder_code", hc).eq("status", "active").maybeSingle();
+          const cuts = (s.supporter_holder_cut ?? { "500": 100, "1000": 300, "2000": 500, "5000": 1000 }) as Record<string, number>;
+          if (h) { holderId = h.id; holderCut = Number(cuts[String(amt)] ?? 0); }
+        }
+        const { data: plan } = await admin.from("supporter_plans").insert({ plan_type: "weekly", amount_cents: amt, weeks, referral_code: ref || null, holder_id: holderId, holder_cut_cents: holderCut }).select("id").single();
         session = {
           mode: "subscription",
-          line_items: { 0: { quantity: 1, price_data: { currency: "usd", unit_amount: amt, recurring: { interval: "week" }, product_data: { name: `Us In It Founding Supporter: $${amt / 100}/week for ${weeks} weeks` } } } },
+          line_items: { 0: { quantity: 1, price_data: { currency: "usd", unit_amount: amt, recurring: { interval: "week" }, product_data: { name: `Us In It Founding Supporter: $${amt / 100}/week for ${weeks} weeks` + (holderCut ? ` ($${holderCut / 100} each week goes to holder #${hc})` : "") } } } },
           metadata: { kind: "supporter", plan_id: plan!.id },
           subscription_data: { metadata: { kind: "supporter", plan_id: plan!.id, weeks } },
           success_url: `${site}/thanks?type=supporter&sid={CHECKOUT_SESSION_ID}`,
-          cancel_url: `${site}/support`,
+          cancel_url: `${site}/support${holderId ? `?holder=${hc}` : ""}`,
         };
       } else {
         // Preset amounts, or any whole-dollar amount from $5 to $10,000.

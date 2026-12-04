@@ -141,6 +141,7 @@ export function ClaimPage() {
       <p className="text-lg">You are holder <b>#{phoneDone}</b>. Every scan of your sign counts for you.</p>
       <p>To log in later, go to the log-in page and type this <b>phone number</b> and your <b>password</b>. Forgot the password? Tap <b>"Text me a sign-in link"</b>.</p>
       <Link to="/login" className="btn-orange block w-full py-4 text-lg">Log in</Link>
+      <Link to="/earn" className="block font-bold underline">💰 Want to earn more? Bring people in.</Link>
     </div>
   )
 
@@ -168,6 +169,7 @@ export function ClaimPage() {
       <p className="font-bold">Optional: have an ID and a debit card or bank account? Set up direct pay now. No ID? Skip this. Cash App or Venmo works.</p>
       <StripePayouts kind="holder" title="Get paid to a debit card or bank" />
       <Link to="/holder" className="btn-black block w-full py-4 text-center text-lg">Skip for now. Go to my account</Link>
+      <Link to="/earn" className="block text-center font-bold underline">💰 Want to earn more? Bring people in.</Link>
     </div>
   )
 

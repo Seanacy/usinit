@@ -62,6 +62,7 @@ export function LaunchGiveBox({ code, firstName, scanId, settings, from, compact
       {valid && <p className="muted mt-2 text-xs">{money(give)} + card fee {money(total - give)} = {money(total)}. Not tax-deductible.</p>}
       {err && <div className="mt-2"><Notice kind="error">{err}</Notice></div>}
       <button className="btn-orange mt-3 w-full py-3 text-lg" onClick={go} disabled={busy || !valid}>{busy ? 'Opening checkout…' : valid ? `Give ${money(give)}` : 'Pick an amount'}</button>
+      {code && <a href={`/support?holder=${code}`} className="mt-3 block text-center font-bold underline">Or support {firstName && firstName !== 'Holder' ? firstName : 'this holder'} every week →</a>}
     </div>
   )
 }

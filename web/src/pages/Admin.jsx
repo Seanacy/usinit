@@ -74,6 +74,36 @@ function NeedsYou({ goTo }) {
   )
 }
 
+// Team Leads: 5 per state to start. Holders who bring 5+ busy holders join the waitlist on their own each Monday.
+function TeamLeads() {
+  const [rows, setRows] = useState(null)
+  const [msg, setMsg] = useState(null)
+  const load = () => supabase.rpc('admin_team_leads').then(({ data, error }) => { if (error) setMsg(error.message); setRows(data || []) })
+  useEffect(() => { load() }, [])
+  async function set(id, status) {
+    const { error } = await supabase.rpc('admin_set_team_lead', { p_holder: id, p_status: status })
+    if (error) setMsg(error.message); load()
+  }
+  if (!rows) return null
+  return (
+    <div className="card space-y-2">
+      <p className="text-lg font-extrabold">⭐ Team Leads</p>
+      {msg && <p className="text-sm text-red-600">{msg}</p>}
+      {rows.length === 0 && <p className="muted text-sm">None yet. A holder joins the waitlist once 5 holders they brought each get 20+ scans in a week.</p>}
+      {rows.map((r) => (
+        <div key={r.holder_id} className="rounded-xl bg-neutral-100 p-3 dark:bg-neutral-800">
+          <p className="font-bold">#{r.code} {r.name} · {r.state} · {r.status === 'active' ? 'Team Lead' : 'Waitlist'}</p>
+          <p className="text-sm">{r.recruits} holders brought · {r.active} busy this week{r.weeks_without_active ? ` · ${r.weeks_without_active} slow weeks` : ''}</p>
+          <div className="mt-2 flex gap-2">
+            {r.status === 'waitlist' && <button className="btn-orange py-1 text-sm" onClick={() => set(r.holder_id, 'active')}>Make Team Lead</button>}
+            <button className="btn-outline py-1 text-sm" onClick={() => set(r.holder_id, 'removed')}>Remove</button>
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function GiveOnlySwitch() {
   const [on, setOn] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -223,6 +253,7 @@ function Overview({ goTo }) {
       <GiveFunnel />
       <TeamPin />
       <RepeatCrowders />
+      <TeamLeads />
       <UpdateList />
       {!o ? <Spinner /> : <>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

@@ -22,6 +22,7 @@ import { AmbassadorsDirectory, AmbassadorProfile, MyAmbassador, Launch } from '.
 import { KindnessPage, SchoolPage } from './pages/Schools'
 import CreatorPage, { CreatorGive, DigitalScan } from './pages/Digital'
 import Support from './pages/Support'
+import Earn from './pages/Earn'
 import SupportQR from './pages/SupportQR'
 import SupportPrint from './pages/SupportPrint'
 import News, { NewsPost } from './pages/News'
@@ -95,6 +96,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <Route path="/creator" element={<CreatorPage />} />
           <Route path="/kindness/:slug" element={<KindnessPage />} />
           <Route path="/support" element={<Support />} />
+          <Route path="/earn" element={<Earn />} />
           <Route path="/qr" element={<SupportQR />} />
           <Route path="/support/print" element={<SupportPrint />} />
           <Route path="/fund" element={<Fund />} />

@@ -1,0 +1,8 @@
+-- Applied via MCP (holder_earn_more, holder_ledger_earn_more_kinds, set_my_recruiter):
+-- holders.recruited_by/recruited_at/recruit_ended_at (guard_holder locks them); supporter_plans.holder_id/holder_cut_cents
+-- team_leads table (+RLS); settings team_lead_cap {"MN":5}, team_lead_min_active 5, team_bonus_cents 40, team_active_scans 20,
+--   recruit_nickel_cents 5, supporter_holder_cut {"500":100,"1000":300,"2000":500,"5000":1000}
+-- holder_ledger kinds + recruit_nickel, supporter_cut, team_bonus
+-- trigger scans_recruit_nickel (paid scan -> recruiter +5c, platform_ledger -5c)
+-- run_weekly_earn_more() via pg_cron 'earn-more-weekly' Mondays 12:05 UTC
+-- set_recruiter, set_my_recruiter, my_earn_more, support_holder_info, admin_team_leads, admin_set_team_lead, holder_activity
