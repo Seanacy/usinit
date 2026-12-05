@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { money, startCheckout, useStats, withCardFee } from '../lib/supabase'
+import { money, startCheckout, supabase, useStats, withCardFee } from '../lib/supabase'
 import { GoalTracker } from './Home'
 import { Notice } from '../components/Layout'
 import { getRef } from '../lib/ref'
@@ -13,6 +13,10 @@ export default function Fund() {
   const [donor, setDonor] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState(null)
+  const [members, setMembers] = useState(null)
+  useEffect(() => {
+    supabase.rpc('public_member_counts').then(({ data }) => { if (data?.show) setMembers(data) })
+  }, [])
   const s = stats?.settings || {}
   const cents = other ? Math.round(Number(other) * 100) : amount
   const onTop = s.gift_fee_on_top !== false
@@ -39,6 +43,13 @@ export default function Fund() {
         <div className="card"><p className="muted text-sm">In the fund now</p><p className="text-2xl font-extrabold">{stats ? money(stats.fund_balance_cents) : '…'}</p><p className="muted text-xs">Powers about {stats ? Math.floor(stats.fund_balance_cents / price).toLocaleString() : '…'} scans</p></div>
         <div className="card"><p className="muted text-sm">Paid to holders</p><p className="text-2xl font-extrabold">{stats ? money(stats.paid_to_holders_cents) : '…'}</p><p className="muted text-xs">{stats ? `${stats.scans_funded.toLocaleString()} ${stats.scans_funded === 1 ? 'scan' : 'scans'}` : '…'} funded by neighbors</p></div>
       </div>
+      {members && (
+        <div className="mt-3 grid grid-cols-3 gap-3">
+          <div className="card"><p className="muted text-xs">Holders signed up</p><p className="text-xl font-extrabold">{members.holders.toLocaleString()}</p></div>
+          <div className="card"><p className="muted text-xs">Active this week</p><p className="text-xl font-extrabold">{members.active.toLocaleString()}</p></div>
+          <div className="card"><p className="muted text-xs">Supporters</p><p className="text-xl font-extrabold">{members.supporters.toLocaleString()}</p></div>
+        </div>
+      )}
       <div className="mt-4"><GoalTracker stats={stats} /></div>
       <p className="mt-4 font-bold">Every scan costs {money(price)}: {money(share)} goes to the holder, {money(price - share)} keeps Us In It running.</p>
 
