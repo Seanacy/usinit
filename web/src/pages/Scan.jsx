@@ -1,4 +1,4 @@
-import { LaunchGiveBox } from '../components/LaunchGive'
+import { LaunchGiveBox, useLaunchGive } from '../components/LaunchGive'
 import StayUpdated from '../components/StayUpdated'
 import { CouponOffer } from './Coupon'
 import { useEffect, useRef, useState } from 'react'
@@ -134,6 +134,7 @@ export default function Scan() {
   const [qs] = useSearchParams()
   const champ = qs.get('c')
   const stats = useStats()
+  const giveOn = useLaunchGive()
   const [step, setStep] = useState('intro')
   const [res, setRes] = useState(null)
   const [impact, setImpact] = useState(null)
@@ -272,7 +273,7 @@ export default function Scan() {
               <div className="mt-4 space-y-3">
                 <button className="btn-orange w-full py-4 text-lg" onClick={() => { tap('tip'); setPanel(panel === 'tip' ? null : 'tip') }}>Tip {name}</button>
                 {panel === 'tip' && <TipPanel code={code} firstName={name} scanId={res?.scan_id} stats={stats} />}
-                {!holder?.give_hidden && <button className="btn-outline w-full border-orange py-4 text-lg" onClick={() => { tap('give3'); setPanel(panel === 'give3' ? null : 'give3') }}>Give $3 · $2 to {name}</button>}
+                {!holder?.give_hidden && giveOn?.on && <button className="btn-outline w-full border-orange py-4 text-lg" onClick={() => { tap('give3'); setPanel(panel === 'give3' ? null : 'give3') }}>Give $3 · $2 to {name}</button>}
                 {panel === 'give3' && !holder?.give_hidden &&<LaunchGiveBox code={code} firstName={name} scanId={res?.scan_id} settings={stats?.settings} />}
                 <button className="btn-black w-full py-4 text-lg" onClick={() => { tap('meet'); setPanel('meet') }}>Meet {name}</button>
                 <button className="btn-outline w-full py-4 text-lg" onClick={() => { tap('support'); setPanel('support') }}>Support Us In It</button>
