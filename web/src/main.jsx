@@ -39,6 +39,7 @@ import AdFund from './pages/AdFund'
 import Unsubscribe from './pages/Unsubscribe'
 import Thanks from './pages/Thanks'
 import { Login, Signup } from './pages/Start'
+import Partner from './pages/Partner'
 import Connect from './pages/Connect'
 const Holder = lazy(() => import('./pages/Holder'))
 const Advertise = lazy(() => import('./pages/Advertise'))
@@ -133,6 +134,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <Route path="/admin" element={<Suspense fallback={<Spinner />}><Admin /></Suspense>} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/partner" element={<Partner />} />
           <Route path="/oauth/consent" element={<Connect />} />
           <Route path="/account" element={<Login />} />
           <Route path="/me" element={<MyStars />} />
