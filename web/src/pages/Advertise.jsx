@@ -375,6 +375,9 @@ export default function Advertise() {
     }
   }
   useEffect(() => { if (session) load() }, [session])
+  // Links from our ad emails use /advertise?start=ad: open the "create an ad" form as soon as the business is set up.
+  const startAd = params.get('start') === 'ad'
+  useEffect(() => { if (startAd && adv) { setCreating(true); window.scrollTo({ top: 0 }) } }, [startAd, adv?.id])
 
   async function createAdv(e) {
     e.preventDefault(); setErr(null)
@@ -413,7 +416,7 @@ export default function Advertise() {
         </Link>
       )}
       <div className="mt-6">
-        {session === undefined ? <Spinner /> : !session ? <AuthBox title="Business account" intro="Create an account to set up your ads." redirectPath="/advertise" role="business" />
+        {session === undefined ? <Spinner /> : !session ? <AuthBox title="Business account" intro="Create an account to set up your ads." redirectPath={startAd ? "/advertise?start=ad" : "/advertise"} role="business" />
           : adv === undefined ? <Spinner />
           : (adv === null || editingBiz) ? (
             <form onSubmit={createAdv} className="card space-y-3">
