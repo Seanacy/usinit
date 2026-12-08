@@ -89,7 +89,8 @@ function Apply({ onDone }) {
         <p>1. You hand out Us In It starter codes to the people you serve.</p>
         <p>2. They claim a code and get paid for every scan.</p>
         <p>3. For 1 year per holder, half of Us In It's share on their scans goes to you. On a 50¢ scan, the holder gets 40¢ and you get 5¢.</p>
-        <p>4. You get a free ad on the scan page for volunteers, donations or events.</p>
+        <p>4. You get a free ad on the scan page: 20 views a month, plus 2 more for each holder with 25 or more paid scans, up to 60.</p>
+        <p><Link to="/partners" className="font-bold underline">Read the full details</Link></p>
         <p className="muted">Staff added by a partner? Don't fill this out. Ask your owner to add your email, then come back to this page.</p>
       </div>
       <form className="card space-y-3" onSubmit={submit}>
@@ -237,9 +238,22 @@ function Ad({ d, reload }) {
     const { error } = await supabase.rpc('partner_save_ad', { p_headline: f.headline, p_body: f.body, p_image: f.image, p_button_text: f.btext, p_button_url: f.burl, p_submit: submit })
     setMsg(error ? { kind: 'error', text: error.message } : { kind: 'ok', text: submit ? 'Sent for review. We usually approve within a day.' : 'Saved.' }); reload()
   }
+  const [v, setV] = useState(null)
+  useEffect(() => { supabase.rpc('partner_my_ad_views').then(({ data }) => setV(data)) }, [])
   const status = { draft: 'Draft (not showing)', pending: 'Waiting for review', live: 'Live on the scan page', rejected: 'Needs changes', off: 'Off' }
   return (
     <div className="space-y-3">
+      {v && (
+        <div className="card space-y-2">
+          <h2 className="h2">Free views this month</h2>
+          <p className="text-3xl font-extrabold">{v.left} left <span className="text-base font-bold">of {v.allowance}</span></p>
+          <div className="h-3 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700"><div className="h-3 bg-orange" style={{ width: `${v.allowance ? Math.min(100, (v.used / v.allowance) * 100) : 0}%` }} /></div>
+          <p className="text-sm">You start with {v.base} free views every month. You get {v.bonus} more for each of your holders who gets {v.min_scans} or more paid scans this month, up to {v.cap}. Right now {v.busy_holders} {v.busy_holders === 1 ? 'holder counts' : 'holders count'}.</p>
+          {v.allowance < v.cap && <p className="text-sm font-bold">Next bonus: get one more holder to {v.min_scans} paid scans to unlock {v.bonus} more views.</p>}
+          {v.fund_low && <Notice>Free ads are paused because the Community Fund is low. They start again when it's refilled.</Notice>}
+          <p className="muted text-xs">Free views reset on the 1st of each month. Unused views don't carry over. Community Fund scans don't count toward the bonus.</p>
+        </div>
+      )}
       <div className="card space-y-3">
         <h2 className="h2">Your free ad</h2>
         <p>People who scan a holder's code may see it. Ask for volunteers, donations (like winter coats) or invite them to an event.</p>
