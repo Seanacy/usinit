@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom'
 import { money, useStats } from '../lib/supabase'
 import { getImpact } from '../lib/impact'
+import { SHOW_FUND_NUMBERS } from '../lib/flags'
 
 export function GoalTracker({ stats, compact }) {
-  if (!stats) return null
+  if (!stats || !SHOW_FUND_NUMBERS) return null
   const raised = stats.raised_cents || 0
   const goal = stats.launch_goal_cents || 500000
   const pct = Math.min(100, Math.round((raised / goal) * 100))
@@ -72,10 +73,12 @@ export default function Home() {
           <div className="card">
             <h2 className="h2">Community Fund</h2>
             <p className="muted mt-1">Pays holders for scans while businesses come on board.</p>
-            <p className="mt-3 text-3xl font-extrabold">{stats ? money(stats.fund_balance_cents) : '…'}</p>
-            <p className="muted text-sm">
-              {stats ? `Powers about ${Math.floor((stats.fund_balance_cents || 0) / (stats.price_per_scan_cents || 50)).toLocaleString()} more scans` : ''}
-            </p>
+            {SHOW_FUND_NUMBERS && <>
+              <p className="mt-3 text-3xl font-extrabold">{stats ? money(stats.fund_balance_cents) : '…'}</p>
+              <p className="muted text-sm">
+                {stats ? `Powers about ${Math.floor((stats.fund_balance_cents || 0) / (stats.price_per_scan_cents || 50)).toLocaleString()} more scans` : ''}
+              </p>
+            </>}
             <Link to="/fund" className="btn-black mt-4">Fund scans for everyone</Link>
           </div>
           <div className="card">

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { money, useStats } from '../lib/supabase'
+import { SHOW_FUND_NUMBERS } from '../lib/flags'
 
 // usinit.com/how — plain steps for every kind of person who uses Us In It
 function Section({ id, emoji, title, steps, cta, to }) {
@@ -38,7 +39,7 @@ export default function HowItWorks() {
         <ol className="space-y-3">
           <li className="flex gap-3">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-orange font-black text-ink">1</span>
-            <span className="pt-1"><b>Now: raising our first {money(goal).replace('.00', '')}.</b>{stats?.raised_cents != null && <> So far: <b>{money(stats.raised_cents)}</b>.</>} Holders carry a "Give $3" code. When you give $3, $2 goes straight to the holder and $1 goes to our Community Fund. Give more and it splits the same way.</span>
+            <span className="pt-1"><b>Now: raising our first {money(goal).replace('.00', '')}.</b>{SHOW_FUND_NUMBERS && stats?.raised_cents != null && <> So far: <b>{money(stats.raised_cents)}</b>.</>} Holders carry a "Give $3" code. When you give $3, $2 goes straight to the holder and $1 goes to our Community Fund. Give more and it splits the same way.</span>
           </li>
           <li className="flex gap-3">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-orange font-black text-ink">2</span>

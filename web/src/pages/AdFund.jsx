@@ -1,10 +1,16 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { money, supabase } from '../lib/supabase'
 import FundTabs from '../components/FundTabs'
+import { SHOW_FUND_NUMBERS } from '../lib/flags'
 
 // Ad Fund: totals of what local businesses have put in to pay holders. Totals only, never one business.
 export default function AdFund() {
+  if (!SHOW_FUND_NUMBERS) return <Navigate to="/advertise" replace />
+  return <AdFundPage />
+}
+
+function AdFundPage() {
   const [s, setS] = useState(null)
   useEffect(() => { supabase.rpc('public_ad_stats').then(({ data }) => setS(data || {})) }, [])
   return (
