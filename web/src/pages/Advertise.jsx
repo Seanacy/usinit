@@ -470,7 +470,7 @@ export default function Advertise() {
                     <Tile icon="📢" title="My ads" sub="Make ads. Draw zones." onClick={() => openSec('ads')} />
                     <Tile icon="💵" title="My money" sub="Add money. Cash out." onClick={() => openSec('money')} />
                     <Tile icon="🎟️" title="Coupons" sub="Deals + store PIN" onClick={() => openSec('coupons')} />
-                    <Tile icon="🔌" title="The Plug" sub="Carry other shops' codes. Get paid." to="/partners" />
+                    <Tile icon="🔌" title="The Plug" sub="Carry other shops' codes. Get paid." to="/plug" />
                     <Tile icon="🌙" title="Tonight listing" sub="Your specials page" onClick={() => openSec('tonight')} />
                     <Tile icon="⭐" title="Free Spotlight" sub="Show off for free" onClick={() => openSec('spotlight')} />
                     <Tile icon="📅" title="Bookings" sub="Let people book you" onClick={() => openSec('bookings')} />
@@ -495,7 +495,7 @@ export default function Advertise() {
                   {sec === 'tonight' && <TonightBiz adv={adv} />}
                   {sec === 'spotlight' && <><h2 className="h2">⭐ Free Spotlight</h2><SpotlightPanel adv={adv} onBoost={(x) => { setBoosting(x); window.scrollTo({ top: 0, behavior: 'smooth' }) }} /></>}
                   {sec === 'bookings' && <><h2 className="h2">📅 Bookings</h2><BookingManager adv={adv} /></>}
-                  {sec === 'plug' && <><h2 className="h2">🤲 The Plug for Nonprofits</h2><p className="muted">Business? Use <a href="/partners" className="underline font-bold">The Plug</a> instead.</p><PlugPanel adv={adv} ads={ads} reloadAds={load} /></>}
+                  {sec === 'plug' && <><h2 className="h2">🤲 The Plug for Nonprofits</h2><p className="muted">Business? Use <a href="/plug" className="underline font-bold">The Plug</a> instead.</p><PlugPanel adv={adv} ads={ads} reloadAds={load} /></>}
                   {sec === 'ads' && (
                     <>
                       <h2 className="h2">📢 My ads</h2>

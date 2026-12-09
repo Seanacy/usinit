@@ -46,7 +46,7 @@ export function PlugMoneyBox() {
 // Small card on the Advertise page that opens the Partners page.
 export function ReferralPanel() {
   return (
-    <Link to="/partners" className="card block border-2 border-orange">
+    <Link to="/plug" className="card block border-2 border-orange">
       <p className="text-xl font-extrabold">🔌 The Plug →</p>
       <p className="mt-1">Carry other shops' QR codes. Get paid when they bring them customers.</p>
     </Link>

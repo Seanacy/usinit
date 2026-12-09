@@ -146,7 +146,7 @@ export function ShopPage() {
       <p className="text-center text-lg font-bold">✅ Password and store PIN saved. You’re all set.</p>
       <CounterSignCard code={code} />
       <Notice>Made a deal? It turns on once you have at least $10 of ad money. Add it now or later.</Notice>
-      <Link to="/partners" className="btn-orange block w-full py-4 text-center text-lg">🔌 Find shops to partner with</Link>
+      <Link to="/plug" className="btn-orange block w-full py-4 text-center text-lg">🔌 Find shops to partner with</Link>
       <Link to="/advertise?tab=money" className="btn-black block w-full py-4 text-center text-lg">💵 Add ad money (optional)</Link>
       <Link to="/advertise" className="btn-outline block w-full py-3 text-center">Go to my business page</Link>
     </div>
@@ -298,7 +298,7 @@ function Counter({ s }) {
         <p className="text-sm font-bold uppercase tracking-wide text-orange">Deals from shops near</p>
         <h1 className="h1">{s.business}</h1>
       </div>
-      {s.is_me && <Notice>This is your counter sign. Customers see this page. Add partner shops in <Link to="/partners" className="font-bold underline">The Plug</Link>.</Notice>}
+      {s.is_me && <Notice>This is your counter sign. Customers see this page. Add partner shops in <Link to="/plug" className="font-bold underline">The Plug</Link>.</Notice>}
       {!s.deals.length && <div className="card text-center"><p className="text-lg font-bold">No deals here yet.</p><p className="muted">Check back soon.</p></div>}
       {s.deals.map((d) => (
         <Link key={d.code} to={`/r/${d.code}`} className="card block space-y-1">
