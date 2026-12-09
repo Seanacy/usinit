@@ -303,7 +303,7 @@ function readyMessages(name, code) {
 
 People going through hard times carry a QR code. When you scan it, a local business message shows up, and the person holding the code gets paid. Not a handout. A paycheck.
 
-We're in beta. Before businesses come on board, we need neighbors to fund the first scans.
+We're in beta. Before businesses come on board, we need locals to fund the first scans.
 
 You can help two ways:
 💛 Give once or weekly (as little as $5 a week)
@@ -316,7 +316,7 @@ For-Profit, For People.
     { title: 'Text or DM to people you know', where: 'Texts, Messenger, Instagram DMs', text:
 `Hey [name], I'm helping launch something called Us In It.
 
-People going through hard times carry a QR code. Every time someone scans it, they get paid. Local businesses will pay for the scans. We're in beta, so neighbors are funding the first scans so they pay right away.
+People going through hard times carry a QR code. Every time someone scans it, they get paid. Local businesses will pay for the scans. We're in beta, so locals are funding the first scans so they pay right away.
 
 Would you help? Even $2 pays for 4 scans. Weekly starts at $5.
 
@@ -324,7 +324,7 @@ ${support}
 
 And if you can't give, sharing it helps just as much. 🙏` },
     { title: 'The $50 business ask', where: 'Email, DM, or read it in person', text:
-`Subject: 100 neighbors, $50, your business name in front of them
+`Subject: 100 locals, $50, your business name in front of them
 
 Hi [owner name],
 

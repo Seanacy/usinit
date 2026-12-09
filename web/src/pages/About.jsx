@@ -27,13 +27,13 @@ export default function About() {
       <section className="space-y-3">
         <h2 className="h2">Our mission</h2>
         <p className="text-lg font-bold">Us In It creates real ways to earn for people who need it most, starting with people living on our streets.</p>
-        <p>Survival mode takes everything: your time, your energy, your view of the road ahead. A steady way to earn gives some of that back. Local businesses pay, neighbors scan, and people on the street get paid for showing up.</p>
+        <p>Survival mode takes everything: your time, your energy, your view of the road ahead. A steady way to earn gives some of that back. Local businesses pay, locals scan, and people on the street get paid for showing up.</p>
         <p>We're not promising to end homelessness. We're giving people a reason and a way to keep moving forward.</p>
       </section>
 
       <section className="space-y-3">
         <h2 className="h2">Our vision</h2>
-        <p className="text-lg font-bold">A city where hard times don't lock anyone out of earning, and where your neighbors are in it with you.</p>
+        <p className="text-lg font-bold">A city where hard times don't lock anyone out of earning, and where locals are in it with you.</p>
         <p>We see a day when someone on the corner is earning, telling their story, and building momentum. When local businesses see them as partners. And when the people we serve eventually outgrow us for steady jobs and homes of their own.</p>
         <p className="border-l-4 border-orange pl-3 italic">For some, Us In It is a stepping stone. For others, it's the spark.</p>
         <Link to="/news" className="inline-block font-bold underline">Read why we built Us In It →</Link>

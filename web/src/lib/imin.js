@@ -5,7 +5,7 @@ export const IMIN_MESSAGES = {
   paycheck: 'Not a handout. A paycheck.',
   dignity: 'Everyone deserves dignity.',
   mpls: 'Minneapolis takes care of its own.',
-  neighbors: "We're all neighbors.",
+  neighbors: "We're all locals.",
 }
 
 export const HOODS = ['North', 'Northeast', 'Downtown', 'Uptown', 'South', 'Southwest', 'Longfellow', 'Powderhorn', 'Phillips', 'Seward', 'Cedar-Riverside', 'Dinkytown', 'St. Paul', 'The suburbs', 'Outside Minnesota']

@@ -42,7 +42,7 @@ export default function Fund() {
       <p className="muted mt-2">We’re in beta. The Community Fund pays our first holders for scans while local businesses come on board.</p>
       {SHOW_FUND_NUMBERS && <div className="mt-5 grid grid-cols-2 gap-3">
         <div className="card"><p className="muted text-sm">In the fund now</p><p className="text-2xl font-extrabold">{stats ? money(stats.fund_balance_cents) : '…'}</p><p className="muted text-xs">Powers about {stats ? Math.floor(stats.fund_balance_cents / price).toLocaleString() : '…'} scans</p></div>
-        <div className="card"><p className="muted text-sm">Paid to holders</p><p className="text-2xl font-extrabold">{stats ? money(stats.paid_to_holders_cents) : '…'}</p><p className="muted text-xs">{stats ? `${stats.scans_funded.toLocaleString()} ${stats.scans_funded === 1 ? 'scan' : 'scans'}` : '…'} funded by neighbors</p></div>
+        <div className="card"><p className="muted text-sm">Paid to holders</p><p className="text-2xl font-extrabold">{stats ? money(stats.paid_to_holders_cents) : '…'}</p><p className="muted text-xs">{stats ? `${stats.scans_funded.toLocaleString()} ${stats.scans_funded === 1 ? 'scan' : 'scans'}` : '…'} funded by locals</p></div>
       </div>}
       {members && (
         <div className="mt-3 grid grid-cols-3 gap-3">

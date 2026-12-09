@@ -96,7 +96,7 @@ export default function HowItWorks() {
         steps={[
           'Make a free business account.',
           `Draw a zone around your business and add funds. You pay ${money(price)} only for real scans by people standing in your zone. ${money(share)} of it goes to the holder.`,
-          'People who scan see your ad, so your neighbors see you doing good.',
+          'People who scan see your ad, so locals see you doing good.',
           'Free extras: a Community Spotlight for one product or service, plus a booking page. With The Plug, other businesses can carry your booking code and earn when they send you clients.',
         ]} />
 
