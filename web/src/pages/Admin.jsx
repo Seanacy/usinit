@@ -339,6 +339,31 @@ function HolderEdit({ h, onDone }) {
   )
 }
 
+function DataAccounts() {
+  const [f, setF] = useState({ email: 'data1@usinit.com', password: '' })
+  const [msg, setMsg] = useState(null)
+  async function save(e) {
+    e.preventDefault(); setMsg(null)
+    const { data, error } = await supabase.functions.invoke('admin-users', { body: { action: 'set_password', email: f.email, password: f.password } })
+    const err = error?.message || data?.error
+    setMsg(err ? { k: 'error', t: err } : { k: 'ok', t: `Password set for ${f.email}. You can sign in with it now.` })
+    if (!err) setF({ ...f, password: '' })
+  }
+  return (
+    <form className="card space-y-2" onSubmit={save}>
+      <p className="font-extrabold">Data accounts (test holders, scans never pay)</p>
+      <div className="flex flex-wrap gap-2">
+        <select className="input w-56" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })}>
+          <option>data1@usinit.com</option><option>data2@usinit.com</option>
+        </select>
+        <input className="input w-48" type="password" autoComplete="new-password" placeholder="New password (6+)" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
+        <button className="btn-orange py-2">Set password</button>
+      </div>
+      {msg && <Notice kind={msg.k}>{msg.t}</Notice>}
+    </form>
+  )
+}
+
 function Holders() {
   const [rows, load] = useTable('holders')
   const [printing, setPrinting] = useState(null)
@@ -354,6 +379,7 @@ function Holders() {
   async function forget(h) { if (!window.confirm(`Delete all of ${h.first_name}'s shared location pings? Us In It keeps its own scan records.`)) return; const { error } = await supabase.rpc('admin_forget_shared_pings', { p_holder: h.id }); setMsg(error ? { k: 'error', t: error.message } : { k: 'ok', t: `${h.first_name}'s shared pings were deleted.` }) }
   return (
     <div className="space-y-3">
+      <DataAccounts />
       {msg && <Notice kind={msg.k}>{msg.t}</Notice>}
       {rows.length === 0 && <p className="muted">No holders yet.</p>}
       {rows.map((h) => (
