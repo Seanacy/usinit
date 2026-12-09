@@ -17,7 +17,7 @@ function AdFundPage() {
     <div className="mx-auto max-w-xl px-4 py-8">
       <FundTabs />
       <h1 className="h1">Ad Fund</h1>
-      <p className="muted mt-2">Local businesses buy ads on Us In It. Every time someone scans a holder in their area, the business pays and the holder gets paid. Not a handout. A paycheck.</p>
+      <p className="muted mt-2">Local businesses buy ads on Us In It. Every time someone scans a holder in their area, the business pays and the holder gets paid. Not a handout. Earned, scan by scan.</p>
       <div className="card mt-5">
         <p className="muted text-sm">Businesses have paid holders</p>
         <p className="text-4xl font-extrabold">{s ? money(s.paid_to_holders_cents || 0) : '…'}</p>
