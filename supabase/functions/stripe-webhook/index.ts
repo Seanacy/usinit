@@ -122,6 +122,11 @@ Deno.serve(async (req) => {
         const credit = Number(m.credit_cents);
         const { error } = await db.from("advertiser_transactions").insert({ advertiser_id: m.advertiser_id, kind: "deposit", amount_cents: credit, fee_cents: Number(m.fee_cents ?? 0), stripe_session_id: obj.id });
         if (!dup(error)) await db.rpc("credit_advertiser", { p_adv: m.advertiser_id, p_cents: credit });
+        if (m.starter_id) {
+          // Signed up backwards from an ad email: now that they paid, email the "confirm your email" link.
+          const { data: mk } = await db.from("app_private_cfg").select("value").eq("key", "mailer_key").single();
+          await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/starter-ad`, { method: "POST", headers: { "Content-Type": "application/json", "x-mailer-key": mk?.value ?? "" }, body: JSON.stringify({ action: "confirm", starter_id: m.starter_id }) }).catch(() => {});
+        }
       } else if (m.kind === "ad_monthly") {
         // The money itself is credited on invoice.paid; here we just mark the plan live.
         await db.from("advertiser_plans").update({ status: "active", stripe_subscription_id: obj.subscription, stripe_customer_id: obj.customer }).eq("id", m.plan_id).in("status", ["pending", "active"]);
