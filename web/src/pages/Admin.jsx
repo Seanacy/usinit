@@ -350,6 +350,7 @@ function Holders() {
   async function approve(h) { const { data, error } = await supabase.rpc('approve_holder', { p_holder: h.id }); setMsg(error ? { k: 'error', t: error.message } : { k: 'ok', t: `${h.first_name} approved as #${data}` }); load() }
   async function setStatus(h, status) { await supabase.from('holders').update({ status }).eq('id', h.id); load() }
   async function setPool(h, on) { const { error } = await supabase.from('holders').update({ in_location_pool: on }).eq('id', h.id); setMsg(error ? { k: 'error', t: error.message } : { k: 'ok', t: `${h.first_name} ${on ? 'added to' : 'removed from'} the location pool.` }); load() }
+  async function setDataOnly(h, on) { const { error } = await supabase.rpc('admin_set_holder_data_only', { p_holder: h.id, p_on: on }); setMsg(error ? { k: 'error', t: error.message } : { k: 'ok', t: on ? `${h.first_name} is now data only. Scans count but never pay.` : `${h.first_name} gets paid for scans again.` }); load() }
   async function forget(h) { if (!window.confirm(`Delete all of ${h.first_name}'s shared location pings? Us In It keeps its own scan records.`)) return; const { error } = await supabase.rpc('admin_forget_shared_pings', { p_holder: h.id }); setMsg(error ? { k: 'error', t: error.message } : { k: 'ok', t: `${h.first_name}'s shared pings were deleted.` }) }
   return (
     <div className="space-y-3">
@@ -365,6 +366,7 @@ function Holders() {
             <p className="mt-1 text-sm">
               {h.housing_unstable ? <span className="pill bg-orange/20 text-neutral-900 dark:text-white">Says homeless / no stable housing</span> : <span className="muted">Didn't say homeless</span>}
               {' · '}Location pool: <b>{h.in_location_pool ? 'On' : 'Off'}</b>
+              {h.data_only && <>{' · '}<span className="pill bg-black text-white">Data only, no pay</span></>}
               {h.give_mode === 'always' && <>{' · '}<b>Always Give $3 only</b></>}
               {h.give_mode === 'never' && <>{' · '}<b>Never shows Give $3</b></>}
             </p>
@@ -373,6 +375,7 @@ function Holders() {
             {h.status !== 'active' && <button className="btn-orange py-2" onClick={() => approve(h)}>Approve</button>}
             {h.status === 'active' && <button className="btn-outline py-2" onClick={() => setPrinting(h)}>Print</button>}
             <button className="btn-black py-2" onClick={() => setEditing(h)}>Edit</button>
+            <button className="btn-outline py-2" onClick={() => setDataOnly(h, !h.data_only)}>{h.data_only ? 'Pay scans again' : 'Data only'}</button>
             <button className="btn-outline py-2" onClick={() => setPool(h, !h.in_location_pool)}>{h.in_location_pool ? 'Pool off' : 'Pool on'}</button>
             {h.in_location_pool !== undefined && <button className="btn-outline py-2" onClick={() => forget(h)}>Delete shared pings</button>}
             {h.status !== 'deactivated' ? <button className="btn-outline py-2" onClick={() => setStatus(h, 'deactivated')}>Turn off</button>
