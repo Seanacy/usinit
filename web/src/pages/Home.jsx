@@ -35,8 +35,8 @@ export default function Home() {
   const impact = getImpact()
   const s = stats?.settings || {}
   const headline = s.home_headline || 'Local businesses pay people on our streets to share their messages.'
-  const sub = s.home_subline || "Every scan of a holder's QR code shows a local ad, and the holder gets paid for it. A new, honest way to earn, and a new way for businesses to reach their neighbors."
-  const launch = s.home_launch_line || "We're launching now. Neighbors are funding scans until local businesses come on board."
+  const sub = s.home_subline || "Every scan of a holder's QR code shows a local ad, and the holder gets paid for it. A new, honest way to earn, and a new way for businesses to reach people nearby."
+  const launch = s.home_launch_line || "We're launching now. Supporters are funding scans until local businesses come on board."
   return (
     <div>
       <section className="bg-ink text-white">
