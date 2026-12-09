@@ -26,7 +26,7 @@ function Preview({ f }) {
       <p className="mb-3 text-center text-xs font-bold text-neutral-400">What people see when they scan a holder's code</p>
       <div className="overflow-hidden rounded-2xl bg-white text-ink">
         <div className="bg-ink px-4 py-1 text-xs font-bold tracking-wide text-orange">FROM {(f.business_name || 'YOUR NAME').toUpperCase()}</div>
-        {f.image_url ? <img src={f.image_url} alt="" className="max-h-56 w-full object-cover" /> : <div className="flex h-32 items-center justify-center bg-neutral-100 text-sm text-neutral-500">Your picture</div>}
+        {f.image_url ? <img src={f.image_url} alt="" className="max-h-56 w-full object-cover object-[50%_25%]" /> : <div className="flex h-32 items-center justify-center bg-neutral-100 text-sm text-neutral-500">Your picture</div>}
         <div className="p-4">
           <p className="text-xl font-extrabold leading-snug">{f.headline || 'Your headline'}</p>
           {f.body && <p className="mt-1 text-sm">{f.body}</p>}
