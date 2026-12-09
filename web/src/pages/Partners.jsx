@@ -14,7 +14,7 @@ export default function Partners() {
       <div>
         <p className="font-bold uppercase tracking-wide text-orange">For nonprofits</p>
         <h1 className="h1 mt-1">Help the people you serve earn, and earn with them</h1>
-        <p className="mt-3 text-lg">Hand out Us In It codes to unsheltered people you serve. Every time someone scans their code, they get paid. Your nonprofit gets a share too, plus free ads.</p>
+        <p className="mt-3 text-lg">Hand out Us In It codes to people you serve who are unsheltered or rebuilding. Every time someone scans their code, they get paid. Your nonprofit gets a share too, plus free ads.</p>
       </div>
 
       <Step n="1" title="Sign up as a partner">
