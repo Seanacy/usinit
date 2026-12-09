@@ -141,6 +141,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <Route path="/start-ad" element={<StartAd />} />
           <Route path="/ad" element={<StartAd />} />
           <Route path="/start-ad/done" element={<StartAdDone />} />
+          <Route path="/ad/done" element={<StartAdDone />} />
           <Route path="/oauth/consent" element={<Connect />} />
           <Route path="/account" element={<Login />} />
           <Route path="/me" element={<MyStars />} />

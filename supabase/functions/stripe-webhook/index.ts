@@ -127,6 +127,11 @@ Deno.serve(async (req) => {
           const { data: mk } = await db.from("app_private_cfg").select("value").eq("key", "mailer_key").single();
           await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/starter-ad`, { method: "POST", headers: { "Content-Type": "application/json", "x-mailer-key": mk?.value ?? "" }, body: JSON.stringify({ action: "confirm", starter_id: m.starter_id }) }).catch(() => {});
         }
+      } else if (m.kind === "starter_ad") {
+        // Paid first, account later: hold the money on the starter ad until they sign up or sign in.
+        const { data: mk } = await db.from("app_private_cfg").select("value").eq("key", "mailer_key").single();
+        const r = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/starter-ad`, { method: "POST", headers: { "Content-Type": "application/json", "x-mailer-key": mk?.value ?? "" }, body: JSON.stringify({ action: "paid", starter_id: m.starter_id, email, credit_cents: Number(m.credit_cents), fee_cents: Number(m.fee_cents ?? 0), session: obj.id }) });
+        if (!r.ok) throw new Error(`starter-ad paid ${r.status}`);
       } else if (m.kind === "ad_monthly") {
         // The money itself is credited on invoice.paid; here we just mark the plan live.
         await db.from("advertiser_plans").update({ status: "active", stripe_subscription_id: obj.subscription, stripe_customer_id: obj.customer }).eq("id", m.plan_id).in("status", ["pending", "active"]);
