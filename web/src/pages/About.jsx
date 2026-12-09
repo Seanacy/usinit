@@ -20,7 +20,7 @@ export default function About() {
     <div className="mx-auto max-w-2xl space-y-10 px-4 py-8">
       <div className="rounded-3xl bg-ink p-6 text-white">
         <p className="font-bold text-orange">[ Us In It ]</p>
-        <h1 className="mt-2 text-4xl font-black">Not a handout. Earned, scan by scan.</h1>
+        <h1 className="mt-2 text-4xl font-black">Not a handout! Earned, scan by scan!</h1>
         <p className="mt-3 text-neutral-300">Who we are, where we're going, and where the money goes.</p>
       </div>
 

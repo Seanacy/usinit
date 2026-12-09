@@ -301,7 +301,7 @@ function readyMessages(name, code) {
     { title: 'Social media post', where: 'Facebook, Instagram, Nextdoor', text:
 `I'm helping launch something in Minneapolis called Us In It.
 
-People going through hard times carry a QR code. When you scan it, a local business message shows up, and the person holding the code gets paid. Not a handout. Earned, scan by scan.
+People going through hard times carry a QR code. When you scan it, a local business message shows up, and the person holding the code gets paid. Not a handout! Earned, scan by scan!
 
 We're in beta. Before businesses come on board, we need locals to fund the first scans.
 

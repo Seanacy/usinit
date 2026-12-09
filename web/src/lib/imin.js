@@ -2,7 +2,7 @@ import QRCode from 'qrcode'
 import { SITE_URL } from './supabase'
 
 export const IMIN_MESSAGES = {
-  paycheck: 'Not a handout. Earned, scan by scan.',
+  paycheck: 'Not a handout! Earned, scan by scan!',
   dignity: 'Everyone deserves dignity.',
   mpls: 'Minneapolis takes care of its own.',
   neighbors: "We're all locals.",
