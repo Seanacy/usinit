@@ -48,7 +48,7 @@ async function shrink(file) {
   return c.toDataURL('image/jpeg', 0.85)
 }
 
-export default function StartAd() {
+export default function StartAd({ fromAdvertise = false }) {
   const [params] = useSearchParams()
   const token = params.get('t')
   const resume = params.get('resume')
@@ -58,6 +58,8 @@ export default function StartAd() {
   const [err, setErr] = useState(null)
   const [busy, setBusy] = useState(false)
   const [acct, setAcct] = useState({ email: '', password: '', confirm: '', agree: false })
+  const [existing, setExisting] = useState(false)
+  async function checkEmail() { try { const r = await call({ action: 'check_email', email: acct.email }); setExisting(!!r.exists) } catch { setExisting(false) } }
 
   useEffect(() => {
     (async () => {
@@ -97,8 +99,8 @@ export default function StartAd() {
   function next2() { setErr(null); if (!f.zone) return setErr('Find your spot or tap the map.'); setStep(3); window.scrollTo({ top: 0 }) }
   async function go(e) {
     e.preventDefault(); setErr(null)
-    if (acct.password.length < 8) return setErr('Your password needs at least 8 characters.')
-    if (acct.password !== acct.confirm) return setErr("The two passwords don't match.")
+    if (!existing && acct.password.length < 8) return setErr('Your password needs at least 8 characters.')
+    if (!existing && acct.password !== acct.confirm) return setErr("The two passwords don't match.")
     if (!acct.agree) return setErr('Check the box to agree to the advertiser terms.')
     setBusy(true)
     try {
@@ -122,7 +124,8 @@ export default function StartAd() {
 
       {step === 1 && (
         <div className="mt-2 space-y-4">
-          <h1 className="h1">{invite ? `We made this ad for ${invite.group_name}` : 'Make your ad'}</h1>
+          <h1 className="h1">{invite ? `We made this ad for ${invite.group_name}` : fromAdvertise ? 'Advertise with Us In It' : 'Make your ad'}</h1>
+          {!invite && <p>Make your ad first. Pay only for real scans by real people nearby. 40¢ of every 50¢ scan goes to the person holding the code. <Link to="/advertise?login=1" className="font-bold underline">Already have an account? Log in</Link></p>}
           {invite && <Notice>Everything here is just a starting point. Tap any box to change it. Nothing goes live until you pay and we approve it.</Notice>}
           <Preview f={f} />
           <div className="card space-y-3">
@@ -184,17 +187,21 @@ export default function StartAd() {
       {step === 4 && (
         <form className="mt-2 space-y-4" onSubmit={go}>
           <h1 className="h1">Last step: your account</h1>
-          <p>This is how you'll log in to see your ad and your scans.</p>
+          <p>{existing ? 'Welcome back.' : "This is how you'll log in to see your ad and your scans."}</p>
           <div className="card space-y-3">
-            <label className="block"><span className="label">Email</span><input className="input" type="email" autoComplete="email" required value={acct.email} onChange={(e) => setAcct({ ...acct, email: e.target.value })} /></label>
-            <label className="block"><span className="label">Password (8 or more characters)</span><input className="input" type="password" autoComplete="new-password" required value={acct.password} onChange={(e) => setAcct({ ...acct, password: e.target.value })} /></label>
-            <label className="block"><span className="label">Type the password again</span><input className="input" type="password" autoComplete="new-password" required value={acct.confirm} onChange={(e) => setAcct({ ...acct, confirm: e.target.value })} /></label>
+            <label className="block"><span className="label">Email</span><input className="input" type="email" autoComplete="email" required value={acct.email} onBlur={checkEmail} onChange={(e) => { setAcct({ ...acct, email: e.target.value }); setExisting(false) }} /></label>
+            {existing ? (
+              <Notice>You already have an Us In It account with this email. No password needed now. Pay below, then tap the sign in link we email you to see your ad.</Notice>
+            ) : (<>
+              <label className="block"><span className="label">Password (8 or more characters)</span><input className="input" type="password" autoComplete="new-password" required value={acct.password} onChange={(e) => setAcct({ ...acct, password: e.target.value })} /></label>
+              <label className="block"><span className="label">Type the password again</span><input className="input" type="password" autoComplete="new-password" required value={acct.confirm} onChange={(e) => setAcct({ ...acct, confirm: e.target.value })} /></label>
+            </>)}
             <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={acct.agree} onChange={(e) => setAcct({ ...acct, agree: e.target.checked })} /><span>I agree to the <Link to="/advertiser-agreement" target="_blank" className="underline">advertiser terms</Link>.</span></label>
           </div>
           {err && <Notice kind="error">{err} {/already has/.test(err) && <Link to="/advertise" className="font-bold underline">Log in</Link>}</Notice>}
           <div className="flex gap-2"><button type="button" className="btn-outline flex-1 py-4" onClick={() => setStep(3)}>Back</button>
             <button className="btn-orange flex-[2] py-4 text-lg" disabled={busy}>{busy ? 'One moment…' : `Pay $${(f.amount / 100).toFixed(2)} and finish`}</button></div>
-          <p className="muted text-center text-xs">After you pay, we'll email you a link to confirm your email.</p>
+          <p className="muted text-center text-xs">{existing ? "After you pay, we'll email you a link to sign in." : "After you pay, we'll email you a link to confirm your email."}</p>
         </form>
       )}
     </div>
@@ -235,7 +242,7 @@ function Done({ s }) {
       <p>Your payment went through. Your ad goes to a quick review, then starts showing in your zone.</p>
       <div className="card text-left">
         <p className="font-extrabold">One last thing</p>
-        <p className="mt-1">We sent an email to <b>{s.email_hint}</b>. Tap <b>Confirm my email</b> in it to log in and see your ad and scans.</p>
+        <p className="mt-1">We sent an email to <b>{s.email_hint}</b>. Tap <b>{s.existing ? 'Sign in to see my ad' : 'Confirm my email'}</b> in it to log in and see your ad and scans.</p>
         <p className="muted mt-2 text-sm">Don't see it? Check your spam folder. It comes from team@usinit.com.</p>
       </div>
     </div>

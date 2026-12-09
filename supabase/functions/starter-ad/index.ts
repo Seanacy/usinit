@@ -70,13 +70,21 @@ Deno.serve(async (req) => {
       return json({ url: `${url}/storage/v1/object/public/mockups/${name}` });
     }
 
+    if (action === "check_email") {
+      const email = clip(body.email, 200).toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ exists: false });
+      const { data: uid } = await db.rpc("user_id_by_email", { p_email: email });
+      return json({ exists: !!uid });
+    }
+
     if (action === "start") {
       const email = clip(body.email, 200).toLowerCase();
       const password = String(body.password ?? "");
       const bizName = clip(body.business_name, 80);
       const ad = body.ad ?? {}, zone = body.zone ?? {};
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: "Enter a real email." }, 400);
-      if (password.length < 8) return json({ error: "Your password needs at least 8 characters." }, 400);
+      const { data: existingId } = await db.rpc("user_id_by_email", { p_email: email });
+      if (!existingId && password.length < 8) return json({ error: "Your password needs at least 8 characters." }, 400);
       if (!bizName) return json({ error: "Add your business or band name." }, 400);
       const headline = clip(ad.headline, 60);
       if (!headline) return json({ error: "Your ad needs a headline." }, 400);
@@ -89,17 +97,23 @@ Deno.serve(async (req) => {
         invite = data;
       }
 
-      // 1) Account (email confirmed later, after payment)
-      const { data: cu, error: ce } = await db.auth.admin.createUser({ email, password, email_confirm: false, user_metadata: { role: "business", signup: "starter_ad" } });
-      if (ce || !cu?.user) {
-        const taken = /already|registered|exists/i.test(ce?.message ?? "");
-        return json({ error: taken ? "That email already has an Us In It account. Log in at usinit.com/advertise to make your ad." : (ce?.message ?? "Could not make the account.") , taken }, taken ? 409 : 400);
+      // 1) Account. New email: make it now (email confirmed after payment). Existing account: use it; they sign in after paying.
+      let uid: string;
+      const made = !existingId;
+      if (existingId) uid = existingId as string;
+      else {
+        const { data: cu, error: ce } = await db.auth.admin.createUser({ email, password, email_confirm: false, user_metadata: { role: "business", signup: "starter_ad" } });
+        if (ce || !cu?.user) return json({ error: ce?.message ?? "Could not make the account." }, 400);
+        uid = cu.user.id;
       }
-      const uid = cu.user.id;
       try {
         // 2) Business, zone and ad (ad waits for Us In It approval and payment)
-        const { data: adv, error: ae } = await db.from("advertisers").insert({ user_id: uid, business_name: bizName, contact_name: clip(body.contact_name, 80) || null }).select("id").single();
-        if (ae) throw ae;
+        let adv: any = null;
+        if (!made) { const { data } = await db.from("advertisers").select("id").eq("user_id", uid).maybeSingle(); adv = data; }
+        if (!adv) {
+          const { data, error: ae } = await db.from("advertisers").insert({ user_id: uid, business_name: bizName, contact_name: clip(body.contact_name, 80) || null }).select("id").single();
+          if (ae) throw ae; adv = data;
+        }
         const { data: z, error: ze } = await db.from("advertising_zones").insert({ advertiser_id: adv.id, name: clip(zone.name, 80) || bizName, lat, lng, radius_m: radius }).select("id").single();
         if (ze) throw ze;
         const amt = Math.round(Number(body.amount_cents));
@@ -110,16 +124,18 @@ Deno.serve(async (req) => {
           zone_ids: [z.id], daily_budget_cents: Math.max(1000, Math.min(amt || 1000, 100000)),
         }).select("id").single();
         if (ade) throw ade;
-        const { data: st, error: se } = await db.from("starter_signups").insert({ invite_token: invite?.token ?? null, user_id: uid, advertiser_id: adv.id, ad_id: a.id, email, business_name: bizName }).select("*").single();
+        const { data: st, error: se } = await db.from("starter_signups").insert({ invite_token: invite?.token ?? null, user_id: uid, advertiser_id: adv.id, ad_id: a.id, email, business_name: bizName, existing_account: !made }).select("*").single();
         if (se) throw se;
         if (invite) await db.from("ad_invites").update({ status: "started", started_at: new Date().toISOString(), user_id: uid, advertiser_id: adv.id, ad_id: a.id }).eq("token", invite.token);
         // 3) Payment
         const checkoutUrl = await checkout(db, st, amt);
         return json({ ok: true, checkout_url: checkoutUrl, resume_key: st.resume_key });
       } catch (e) {
-        // Undo the half-made account so they can try again with the same email.
-        await db.from("advertisers").delete().eq("user_id", uid);
-        await db.auth.admin.deleteUser(uid).catch(() => {});
+        // Undo a half-made NEW account so they can try again with the same email. Never touch an existing account.
+        if (made) {
+          await db.from("advertisers").delete().eq("user_id", uid);
+          await db.auth.admin.deleteUser(uid).catch(() => {});
+        }
         throw e;
       }
     }
@@ -132,11 +148,11 @@ Deno.serve(async (req) => {
     }
 
     if (action === "status") {
-      const { data: st } = await db.from("starter_signups").select("email,business_name,paid_at,confirm_sent_at,ad_id").eq("resume_key", String(body.resume_key ?? "")).maybeSingle();
+      const { data: st } = await db.from("starter_signups").select("email,business_name,paid_at,confirm_sent_at,ad_id,existing_account").eq("resume_key", String(body.resume_key ?? "")).maybeSingle();
       if (!st) return json({ error: "not found" }, 404);
       const { data: a } = await db.from("ads").select("headline,body,image_url,button_text").eq("id", st.ad_id).maybeSingle();
       const at = st.email.indexOf("@");
-      return json({ business_name: st.business_name, email_hint: st.email.slice(0, 2) + "•••" + st.email.slice(at), paid: !!st.paid_at, confirm_sent: !!st.confirm_sent_at, ad: a });
+      return json({ business_name: st.business_name, email_hint: st.email.slice(0, 2) + "•••" + st.email.slice(at), paid: !!st.paid_at, confirm_sent: !!st.confirm_sent_at, existing: !!st.existing_account, ad: a });
     }
 
     if (action === "confirm") {
@@ -157,14 +173,14 @@ Deno.serve(async (req) => {
 <div style="max-width:560px;margin:0 auto;padding:20px 16px;font-size:16px;line-height:1.55">
 <p style="font-size:22px;font-weight:bold;margin:0 0 12px"><span style="color:#FF6A00">[</span> Us In It <span style="color:#FF6A00">]</span></p>
 <p>Thank you${st.business_name ? `, ${esc(st.business_name)}` : ""}! Your payment went through and your ad is waiting for a quick review.</p>
-<p>Tap below to confirm your email. This also logs you in so you can see your ad, your balance and your scans.</p>
-<p style="margin:24px 0"><a href="${action_link}" style="background:#FF6A00;color:#111;font-weight:bold;text-decoration:none;padding:14px 22px;border-radius:10px;display:inline-block">Confirm my email</a></p>
+<p>${st.existing_account ? "Tap below to sign in and see your new ad, your balance and your scans." : "Tap below to confirm your email. This also logs you in so you can see your ad, your balance and your scans."}</p>
+<p style="margin:24px 0"><a href="${action_link}" style="background:#FF6A00;color:#111;font-weight:bold;text-decoration:none;padding:14px 22px;border-radius:10px;display:inline-block">${st.existing_account ? "Sign in to see my ad" : "Confirm my email"}</a></p>
 <p>Jermaine, Us In It<br>909.220.9671</p>
-<p style="margin-top:28px;font-size:12px;color:#777;border-top:1px solid #eee;padding-top:12px">You're getting this because you made an Us In It ad account. ${esc(ADDRESS)}</p>
+<p style="margin-top:28px;font-size:12px;color:#777;border-top:1px solid #eee;padding-top:12px">You're getting this because you paid for an Us In It ad. ${esc(ADDRESS)}</p>
 </div></body></html>`;
       const r = await fetch("https://api.brevo.com/v3/smtp/email", {
         method: "POST", headers: { "api-key": brevo, "content-type": "application/json", accept: "application/json" },
-        body: JSON.stringify({ sender: { name: "Us In It", email: "team@usinit.com" }, replyTo: { email: "team@usinit.com", name: "Us In It" }, to: [{ email: st.email }], subject: "Confirm your email to see your ad", htmlContent: html }),
+        body: JSON.stringify({ sender: { name: "Us In It", email: "team@usinit.com" }, replyTo: { email: "team@usinit.com", name: "Us In It" }, to: [{ email: st.email }], subject: st.existing_account ? "Sign in to see your new ad" : "Confirm your email to see your ad", htmlContent: html }),
       });
       if (!r.ok) throw new Error(`Brevo ${r.status}: ${(await r.text()).slice(0, 200)}`);
       await db.from("starter_signups").update({ confirm_sent_at: now }).eq("id", st.id);

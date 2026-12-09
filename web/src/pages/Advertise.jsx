@@ -14,6 +14,7 @@ import TrialReport from '../components/TrialReport'
 import { ReferralPanel } from '../components/Referrals'
 import SpotlightPanel from '../components/SpotlightPanel'
 import { getRef } from '../lib/ref'
+import StartAd from './StartAd'
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
@@ -391,6 +392,8 @@ export default function Advertise() {
   function startBizEdit() { setBiz({ business_name: adv.business_name || '', contact_name: adv.contact_name || '', phone: adv.phone || '' }); setErr(null); setEditingBiz(true) }
   async function setStatus(ad, status) { await supabase.from('ads').update({ status }).eq('id', ad.id); load() }
 
+  // New visitors build their ad first and make the account at the end (sign up backwards). ?login=1 shows the old log in box.
+  if (session === null && !params.get('login') && !params.get('confirmed')) return <StartAd fromAdvertise />
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
       <h1 className="h1">{adv ? 'My business' : 'Advertise with Us In It'}</h1>
