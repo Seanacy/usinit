@@ -130,6 +130,7 @@ export default function Layout() {
             <Link to="/news" className="hover:text-white">News</Link>
             <Link to="/contact" className="hover:text-white">Contact</Link>
             <Link to="/app" className="hover:text-white">Get the app</Link>
+            <a href="https://together.usinit.com" target="_blank" rel="noopener noreferrer" className="hover:text-white">Us In It Together: for nonprofits and sponsors</a>
             <Link to="/terms" className="hover:text-white">Terms</Link>
             <Link to="/privacy" className="hover:text-white">Privacy</Link>
             <Link to="/holder-agreement" className="hover:text-white">Holder Agreement</Link>
