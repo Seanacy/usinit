@@ -397,7 +397,7 @@ export default function Advertise() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
       <h1 className="h1">{adv ? 'My business' : 'Advertise with Us In It'}</h1>
-      {!adv && <p className="muted mt-2">Draw the zone around your business. Pay {money(price)} only for real scans by real people standing in your zone. No bidding, same price for everyone.</p>}
+      {!adv && <p className="muted mt-2">Opportunity Ads: your ad meets a person, not a feed. Draw the zone around your business. Pay {money(price)} only for real scans by real people standing in your zone. No bidding, same price for everyone.</p>}
       {!adv && (
         <div className="mt-3 rounded-xl border-2 border-orange bg-orange/10 p-3">
           <p className="text-lg font-extrabold">Your ad reaches real people who are already outside, nearby and ready to stop in!</p>

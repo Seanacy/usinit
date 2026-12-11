@@ -87,8 +87,8 @@ export default function Home() {
             <Link to="/support" className="btn-orange mt-4">Support the launch</Link>
           </div>
           <div className="card">
-            <h2 className="h2">Advertise locally</h2>
-            <p className="muted mt-1">Pick your neighborhood, pay only for real scans by real people nearby.</p>
+            <h2 className="h2">Opportunity Ads</h2>
+            <p className="muted mt-1">Your ad meets a person, not a feed. Pick your neighborhood and pay only for real scans by real people nearby.</p>
             <Link to="/advertise" className="btn-black mt-4">Advertise with us</Link>
           </div>
           <div className="card">

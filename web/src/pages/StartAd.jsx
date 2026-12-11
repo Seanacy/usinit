@@ -119,6 +119,7 @@ export default function StartAd({ fromAdvertise = false }) {
       {step === 1 && (
         <div className="mt-2 space-y-4">
           <h1 className="h1">{invite ? `We made this ad for ${invite.group_name}` : fromAdvertise ? 'Advertise with Us In It' : 'Make your ad'}</h1>
+          {fromAdvertise && !invite && <p className="muted">Opportunity Ads: your ad meets a person, not a feed.</p>}
           {invite && <Notice>Everything here is just a starting point. Tap any box to change it. Nothing goes live until you pay and we approve it.</Notice>}
           <Preview f={f} />
           <div className="card space-y-3">
