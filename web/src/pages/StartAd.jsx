@@ -79,8 +79,10 @@ export default function StartAd({ fromAdvertise = false }) {
           return
         }
       }
-      const want = params.get('kind') === 'message' ? { kind: 'message' } : {}
-      setF(saved && !saved.token ? { ...blank, ...saved, ...want, msg: { ...blankMessage, ...(saved.msg || {}) } } : { ...blank, ...want })
+      const k = params.get('kind')
+      const want = k === 'message' || k === 'ad' ? { kind: k } : {}
+      const start = fromAdvertise ? { ...blank, kind: 'message' } : blank
+      setF(saved && !saved.token ? { ...start, ...saved, ...want, msg: { ...blankMessage, ...(saved.msg || {}) } } : { ...start, ...want })
     })()
   }, [token])
   useEffect(() => { if (f) save(f) }, [f])
