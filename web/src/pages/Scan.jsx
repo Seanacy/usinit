@@ -9,6 +9,7 @@ import { CampaignCard } from './Schools'
 import { Notice, Spinner } from '../components/Layout'
 import Support from './Support'
 import { ProfileCard } from './Profile'
+import { MessageCard } from '../components/SponsorMessage'
 
 const MILESTONES = [10, 25, 50, 100]
 
@@ -46,6 +47,9 @@ export function ContentCard({ content, scanId }) {
         <p className="mt-3 font-bold">— Us In It</p>
       </div>
     )
+  }
+  if (content.ad_type === 'message') {
+    return <MessageCard text={content.headline} signedBy={content.signed_by} mode={content.link_mode} linkText={content.link_text} url={content.button_url} onClick={click} />
   }
   const isPolitical = content.ad_type === 'political'
   const isEvent = content.ad_type === 'event'

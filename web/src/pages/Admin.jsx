@@ -18,6 +18,7 @@ import AdminSpotlights from '../components/AdminSpotlights'
 import AdminGiftTree from '../components/AdminGiftTree'
 import AdminMessages from '../components/AdminMessages'
 import AdminPayoutQueue from '../components/AdminPayoutQueue'
+import { MessageCard, isReady } from '../components/SponsorMessage'
 import AdminAmbassadors from '../components/AdminAmbassadors'
 import AdminTonight from '../components/AdminTonight'
 import TrialReport from '../components/TrialReport'
@@ -529,7 +530,15 @@ function Ads() {
         {adHits.length === 0 && <p className="muted">{only ? 'This business has no ads yet.' : t ? `No ads match "${q}".` : 'No ads yet.'}</p>}
         {adHits.map((a) => (
           <div key={a.id} className="card">
-            <p className="font-extrabold">{a.headline} <span className="pill bg-neutral-200 text-neutral-800">{a.ad_type}</span> <span className="pill bg-orange/20">{a.status}</span></p>
+            <p className="font-extrabold">{a.headline} <span className="pill bg-neutral-200 text-neutral-800">{a.ad_type === 'message' ? 'kind message' : a.ad_type}</span> <span className="pill bg-orange/20">{a.status}</span>
+              {a.ad_type === 'message' && !isReady(a.headline) && <span className="pill ml-1 bg-red-100 text-red-800">custom message</span>}
+              {a.ad_type === 'message' && a.button_url && <span className="pill ml-1 bg-red-100 text-red-800">has link</span>}</p>
+            {a.ad_type === 'message' && (
+              <div className="my-2 max-w-sm">
+                <MessageCard preview text={a.headline} signedBy={a.signed_by} mode={a.link_mode} linkText={a.link_text} url={a.button_url} />
+                {a.button_url && <p className="mt-1 break-all text-sm">Link goes to: <b>{a.button_url}</b>{a.link_mode === 'words' ? ` (on the words "${a.link_text}")` : ' (on the whole message)'}</p>}
+              </div>
+            )}
             <p className="text-sm">{a.body}</p>
             {a.coupon_text && <p className="text-sm font-bold">🎟️ Coupon: {a.coupon_text}{a.coupon_terms ? ` · ${a.coupon_terms}` : ''} · good {a.coupon_days} days</p>}
             <p className="muted text-sm">{advName(a.advertiser_id)} · {(a.zone_ids || []).length} zone{(a.zone_ids || []).length === 1 ? '' : 's'} · {a.views} scans · {a.clicks} taps · {a.button_url}</p>

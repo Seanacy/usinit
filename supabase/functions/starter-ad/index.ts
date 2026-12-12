@@ -48,10 +48,27 @@ const button = (href: string, label: string) => `<p style="margin:24px 0"><a hre
 function cleanDraft(body: any) {
   const ad = body.ad ?? {}, zone = body.zone ?? {};
   const bizName = clip(body.business_name, 80);
-  const headline = clip(ad.headline, 60);
+  const isMsg = ad.ad_type === "message";
+  const headline = clip(ad.headline, isMsg ? 150 : 60);
   const lat = Number(zone.lat), lng = Number(zone.lng), radius = Math.round(Number(zone.radius_m));
   if (!bizName) throw new Error("Add your business or band name.");
-  if (!headline) throw new Error("Your ad needs a headline.");
+  if (!headline) throw new Error(isMsg ? "Pick a message or write your own." : "Your ad needs a headline.");
+  const goodUrl = /^https?:\/\//i.test(ad.button_url ?? "") ? clip(ad.button_url, 500) : "";
+  if (isMsg) {
+    const signed = clip(ad.signed_by, 60);
+    if (!signed) throw new Error("Add the name to sign your message with.");
+    let mode = ["words", "sentence"].includes(ad.link_mode) ? ad.link_mode : "none";
+    const words = mode === "words" ? clip(ad.link_text, 80) : "";
+    if (mode !== "none" && !goodUrl) throw new Error("Your link must start with https://");
+    if (mode === "words" && (!words || !headline.toLowerCase().includes(words.toLowerCase()))) throw new Error("The link words must be in your message.");
+    if (!isFinite(lat) || !isFinite(lng)) throw new Error("Pick where your message shows on the map.");
+    if (!(radius >= 23 && radius <= 50000)) throw new Error("That zone size isn't allowed.");
+    return {
+      business_name: bizName,
+      ad: { ad_type: "message", headline, body: "", image_url: "", button_text: "", button_url: mode === "none" ? "" : goodUrl, signed_by: signed, link_mode: mode, link_text: words },
+      zone: { name: clip(zone.name, 80) || bizName, lat, lng, radius_m: radius },
+    };
+  }
   if (!isFinite(lat) || !isFinite(lng)) throw new Error("Pick where your ad shows on the map.");
   if (!(radius >= 23 && radius <= 50000)) throw new Error("That zone size isn't allowed.");
   return {
@@ -75,7 +92,8 @@ async function attach(db: any, st: any, uid: string) {
     const { data: z, error: ze } = await db.from("advertising_zones").insert({ advertiser_id: adv.id, name: d.zone.name, lat: d.zone.lat, lng: d.zone.lng, radius_m: d.zone.radius_m }).select("id").single();
     if (ze) throw ze;
     const { data: a, error: ade } = await db.from("ads").insert({
-      advertiser_id: adv.id, ad_type: "standard", status: "pending", approved: false,
+      advertiser_id: adv.id, ad_type: d.ad.ad_type === "message" ? "message" : "standard", status: "pending", approved: false,
+      ...(d.ad.ad_type === "message" ? { signed_by: d.ad.signed_by, link_mode: d.ad.link_mode || "none", link_text: d.ad.link_text || null } : {}),
       headline: d.ad.headline, body: d.ad.body || null, image_url: d.ad.image_url || null, button_text: d.ad.button_text || null, button_url: d.ad.button_url || null,
       zone_ids: [z.id], daily_budget_cents: Math.max(1000, Math.min(st.paid_cents || 1000, 100000)),
     }).select("id").single();
@@ -132,7 +150,7 @@ Deno.serve(async (req) => {
       const onTop = s.advertiser_fee_on_top !== false;
       const total = onTop ? Math.ceil((amt + fixed) / (1 - pct)) : amt;
       const fee = total - amt;
-      const items: Record<string, unknown> = { 0: { quantity: 1, price_data: { currency: "usd", unit_amount: amt, product_data: { name: `Us In It ad: ${draft.ad.headline}`.slice(0, 120) } } } };
+      const items: Record<string, unknown> = { 0: { quantity: 1, price_data: { currency: "usd", unit_amount: amt, product_data: { name: `${draft.ad.ad_type === "message" ? "Us In It kind message" : "Us In It ad"}: ${draft.ad.headline}`.slice(0, 120) } } } };
       if (onTop && fee > 0) items[1] = { quantity: 1, price_data: { currency: "usd", unit_amount: fee, product_data: { name: "Card processing fee" } } };
       const session = {
         mode: "payment", line_items: items,

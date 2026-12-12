@@ -15,6 +15,7 @@ import { ReferralPanel } from '../components/Referrals'
 import SpotlightPanel from '../components/SpotlightPanel'
 import { getRef } from '../lib/ref'
 import StartAd from './StartAd'
+import { MessageFields, MessageCard, checkMessage, messageFields, messageRow } from '../components/SponsorMessage'
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
@@ -36,6 +37,8 @@ function AdForm({ advertiser, existing, prefill, onDone }) {
     daily_budget: existing ? e0.daily_budget_cents / 100 : 10,
     event_name: e0.event_name || '', event_start: toLocalInput(e0.event_start), event_end: toLocalInput(e0.event_end), event_address: e0.event_address || '', ticket_url: e0.ticket_url || '',
     political_committee: e0.political_committee || '', political_address: e0.political_address || '', political_registration: e0.political_registration || '' })
+  const [m, setM] = useState(messageFields(e0.ad_type === 'message' ? e0 : null))
+  const isMsg = f.ad_type === 'message'
   const [zoneIds, setZoneIds] = useState(e0.zone_ids || [])
   const [zones, setZones] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -50,13 +53,14 @@ function AdForm({ advertiser, existing, prefill, onDone }) {
 
   async function save(e) {
     e.preventDefault(); setErr(null)
-    if (!f.headline.trim()) return setErr('Add a headline.')
+    if (isMsg) { const me = checkMessage(m); if (me) return setErr(me) }
+    else if (!f.headline.trim()) return setErr('Add a headline.')
     if (!zoneIds.length && !f.digital_on && !f.gift_tree) return setErr('Pick at least one zone where your ad should show, or turn on online scans or the Gift Tree.')
-    if (f.button_url && !/^https?:\/\//i.test(f.button_url)) return setErr('The button link must start with https://')
+    if (!isMsg && f.button_url && !/^https?:\/\//i.test(f.button_url)) return setErr('The button link must start with https://')
     if (f.ad_type === 'event' && (!f.event_name || !f.event_start || !f.event_end)) return setErr('Add the event name, start, and end time.')
     if (f.ad_type === 'political' && (!f.political_committee || !f.political_address)) return setErr('Political ads need the committee name and address for the Minnesota disclaimer.')
     if (!f.days.length) return setErr('Pick at least one day.')
-    if (f.coupon_on && !f.coupon_text.trim()) return setErr('Write your deal, like "$2 off entry", or turn the coupon off.')
+    if (!isMsg && f.coupon_on && !f.coupon_text.trim()) return setErr('Write your deal, like "$2 off entry", or turn the coupon off.')
     if (f.digital_on && !f.digital_kinds.length) return setErr('Pick who your online scans help: holders, creators, or both.')
     if (f.champion_scans && !f.crowd_types.length) return setErr('Pick at least one Champion crowd type, or turn Champion scans off.')
     setBusy(true)
@@ -68,6 +72,8 @@ function AdForm({ advertiser, existing, prefill, onDone }) {
       digital_on: f.digital_on, digital_kinds: f.digital_kinds, digital_daily_cap_cents: Math.round(Number(f.digital_cap || 0) * 100), digital_mn_only: f.digital_on && f.digital_mn_only,
       days: f.days, start_hour: Number(f.start_hour), end_hour: Number(f.end_hour), daily_budget_cents: Math.round(Number(f.daily_budget) * 100),
     }
+    if (isMsg) Object.assign(row, messageRow(m), { coupon_text: null, coupon_terms: null })
+    else Object.assign(row, { signed_by: null, link_mode: 'none', link_text: null })
     if (f.ad_type === 'event') Object.assign(row, { event_name: f.event_name, event_start: new Date(f.event_start).toISOString(), event_end: new Date(f.event_end).toISOString(), event_address: f.event_address || null, ticket_url: f.ticket_url || null })
     if (f.ad_type === 'political') Object.assign(row, { political_committee: f.political_committee, political_address: f.political_address, political_registration: f.political_registration || null })
     let newId = null
@@ -84,11 +90,17 @@ function AdForm({ advertiser, existing, prefill, onDone }) {
       <h2 className="h2">{existing ? 'Edit ad' : prefill ? '🚀 Boost your spotlight' : 'New ad'}</h2>
       {prefill && <Notice>We filled this in from your spotlight. Pick the zone where it should show and your daily max, then save. Ads are shorter than spotlights, so check your headline (60 letters) and line of text (150 letters).</Notice>}
       {existing && <Notice>Changing the words, picture, or link sends the ad back for a quick approval. Changing the zones, days, hours, or daily max does not.</Notice>}
-      <div className="grid grid-cols-3 gap-2">
-        {[['standard', 'Business'], ['event', 'Event'], ['political', 'Political']].map(([k, l]) => (
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {[['standard', 'Business'], ['event', 'Event'], ['message', 'Kind message'], ['political', 'Political']].map(([k, l]) => (
           <button type="button" key={k} onClick={() => setF({ ...f, ad_type: k })} className={f.ad_type === k ? 'btn-black' : 'btn-outline'}>{l}</button>
         ))}
       </div>
+      {isMsg && (<>
+        <p className="muted text-sm">A positive note that people see when they scan a holder's code, signed with any name you like.</p>
+        <div className="mx-auto max-w-sm"><MessageCard preview text={m.message} signedBy={m.signed_by} mode={m.link_mode} linkText={m.link_text} url={m.link_url} /></div>
+        <MessageFields m={m} setM={setM} />
+      </>)}
+      {!isMsg && (<>
       <div><label className="label">Headline (60 max)</label><input className="input" maxLength={60} value={f.headline} onChange={set('headline')} placeholder="Fresh tacos 2 blocks away" /></div>
       <div><label className="label">One line of text (150 max)</label><input className="input" maxLength={150} value={f.body} onChange={set('body')} placeholder="Show this screen for $2 off today." /></div>
       <div><label className="label">Image link (optional)</label><input className="input" value={f.image_url} onChange={set('image_url')} placeholder="https://…" /></div>
@@ -108,6 +120,7 @@ function AdForm({ advertiser, existing, prefill, onDone }) {
           </div>
         )}
       </div>
+      </>)}
       {f.ad_type === 'event' && (
         <div className="space-y-2 rounded-xl bg-neutral-100 p-3 dark:bg-neutral-800">
           <input className="input" placeholder="Event name" value={f.event_name} onChange={set('event_name')} />
@@ -510,7 +523,7 @@ export default function Advertise() {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="text-lg font-extrabold">{a.headline}</p>
-                      <p className="muted text-sm">{a.ad_type} · {(a.zone_ids || []).length} zone{(a.zone_ids || []).length === 1 ? '' : 's'} · {a.views} paid scans · {a.clicks} taps · cost {money(a.views * price)}</p>
+                      <p className="muted text-sm">{a.ad_type === 'message' ? 'kind message' : a.ad_type} · {(a.zone_ids || []).length} zone{(a.zone_ids || []).length === 1 ? '' : 's'} · {a.views} paid scans · {a.clicks} taps · cost {money(a.views * price)}</p>
                       {a.coupon_text && <p className="text-sm font-bold">🎟️ {a.coupon_text}</p>}
                     </div>
                     <span className={`pill ${a.status === 'active' ? 'bg-green-100 text-green-800' : a.status === 'pending' ? 'bg-orange/20 text-ink dark:text-white' : 'bg-neutral-200 text-neutral-700'}`}>{a.status === 'pending' ? 'waiting for approval' : a.status}</span>

@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { SUPABASE_URL, KEY, supabase } from '../lib/supabase'
 import { Notice, Spinner } from '../components/Layout'
 import MapPicker, { AddressSearch, FT_PER_M } from '../components/MapPicker'
+import { MessageCard, MessageFields, blankMessage, checkMessage, messageRow } from '../components/SponsorMessage'
 
 // Pay first (only for people who are NOT signed in): /ad, /start-ad, /ad?t=TOKEN, or /advertise while logged out.
 // Order: 1 ad → 2 where it shows → 3 how much + PAY (Stripe) → /ad/done: sign up or sign in, which attaches the paid ad.
@@ -16,11 +17,18 @@ const call = async (body) => {
 const SIZES = [[150, '150 ft (a block corner)'], [400, '400 ft (about a block)'], [1320, '¼ mile'], [2640, '½ mile'], [5280, '1 mile']]
 const AMOUNTS = [1000, 2000]
 const STORE = 'usinit_start_ad'
-const blank = { business_name: '', headline: '', body: '', image_url: '', button_text: '', button_url: '', zone: null, size_ft: 1320, amount: 2000 }
+const blank = { kind: 'ad', msg: { ...blankMessage }, business_name: '', headline: '', body: '', image_url: '', button_text: '', button_url: '', zone: null, size_ft: 1320, amount: 2000 }
 const load = () => { try { return JSON.parse(localStorage.getItem(STORE) || 'null') } catch { return null } }
 const save = (v) => { try { localStorage.setItem(STORE, JSON.stringify(v)) } catch { /* private mode */ } }
 
 function Preview({ f }) {
+  if (f.kind === 'message') return (
+    <div className="mx-auto max-w-sm rounded-2xl bg-ink p-5">
+      <p className="mb-3 text-center text-xs font-bold text-neutral-400">What people see when they scan a holder's code</p>
+      <MessageCard preview text={f.msg.message} signedBy={f.msg.signed_by} mode={f.msg.link_mode} linkText={f.msg.link_text} url={f.msg.link_url} />
+      <p className="mt-3 text-center text-sm font-bold text-orange">Each scan pays the holder 40¢</p>
+    </div>
+  )
   return (
     <div className="mx-auto max-w-sm rounded-2xl bg-ink p-5">
       <p className="mb-3 text-center text-xs font-bold text-neutral-400">What people see when they scan a holder's code</p>
@@ -71,7 +79,8 @@ export default function StartAd({ fromAdvertise = false }) {
           return
         }
       }
-      setF(saved && !saved.token ? saved : { ...blank })
+      const want = params.get('kind') === 'message' ? { kind: 'message' } : {}
+      setF(saved && !saved.token ? { ...blank, ...saved, ...want, msg: { ...blankMessage, ...(saved.msg || {}) } } : { ...blank, ...want })
     })()
   }, [token])
   useEffect(() => { if (f) save(f) }, [f])
@@ -87,7 +96,8 @@ export default function StartAd({ fromAdvertise = false }) {
   }
   function next1() {
     setErr(null)
-    if (!f.business_name.trim()) return setErr('Add your business or band name.')
+    if (!f.business_name.trim()) return setErr(f.kind === 'message' ? 'Add your name, group or business.' : 'Add your business or band name.')
+    if (f.kind === 'message') { const m = checkMessage(f.msg); if (m) return setErr(m); setStep(2); window.scrollTo({ top: 0 }); return }
     if (!f.headline.trim()) return setErr('Add a headline.')
     if (f.button_url && !/^https?:\/\//i.test(f.button_url.trim())) return setErr('The button link must start with https://')
     setStep(2); window.scrollTo({ top: 0 })
@@ -101,14 +111,15 @@ export default function StartAd({ fromAdvertise = false }) {
     try {
       const r = await call({
         action: 'checkout', token: f.token || null, business_name: f.business_name, amount_cents: f.amount,
-        ad: { headline: f.headline, body: f.body, image_url: f.image_url, button_text: f.button_text, button_url: f.button_url },
+        ad: f.kind === 'message' ? { ad_type: 'message', ...messageRow(f.msg) } : { headline: f.headline, body: f.body, image_url: f.image_url, button_text: f.button_text, button_url: f.button_url },
         zone: { name: f.zone.name || f.business_name, lat: f.zone.lat, lng: f.zone.lng, radius_m: Math.round(f.size_ft / FT_PER_M) },
       })
       window.location.href = r.checkout_url
     } catch (x) { setErr(x.message); setBusy(false) }
   }
 
-  const steps = ['Your ad', 'Where it shows', 'Pay']
+  const steps = [f.kind === 'message' ? 'Your message' : 'Your ad', 'Where it shows', 'Pay']
+  const setMsg = (msg) => setF({ ...f, msg })
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
       <div className="mb-5 flex gap-1">
@@ -118,10 +129,31 @@ export default function StartAd({ fromAdvertise = false }) {
 
       {step === 1 && (
         <div className="mt-2 space-y-4">
-          <h1 className="h1">{invite ? `We made this ad for ${invite.group_name}` : fromAdvertise ? 'Advertise with Us In It' : 'Make your ad'}</h1>
-          {fromAdvertise && !invite && <p className="muted">Opportunity Ads: your ad meets a person, not a feed.</p>}
+          <h1 className="h1">{invite ? `We made this ad for ${invite.group_name}` : fromAdvertise ? 'Spread a little love' : 'Make your ad'}</h1>
+          {fromAdvertise && !invite && (<>
+            <p className="text-lg font-bold">Sponsor a kind message in your name. Every scan helps an unsheltered person earn.</p>
+            <p className="muted">Opportunity Ads: your ad meets a person, not a feed.</p>
+          </>)}
           {invite && <Notice>Everything here is just a starting point. Tap any box to change it. Nothing goes live until you pay and we approve it.</Notice>}
+          {!invite && (
+            <div>
+              <p className="label">What do you want to show?</p>
+              <div className="mt-1 grid grid-cols-2 gap-2">
+                {[['ad', 'An ad', 'Your business, band or event'], ['message', 'A kind message', 'A positive note, signed by you']].map(([k, l, d]) => (
+                  <button type="button" key={k} onClick={() => setF({ ...f, kind: k })} className={`rounded-2xl border-2 p-3 text-left ${f.kind === k ? 'border-orange bg-orange/10' : 'border-neutral-300 dark:border-neutral-600'}`}>
+                    <p className="font-extrabold">{l}</p><p className="text-sm">{d}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <Preview f={f} />
+          {f.kind === 'message' ? (
+            <div className="card space-y-4">
+              <label className="block"><span className="label">Your name, group or business</span><input className="input" maxLength={80} value={f.business_name} onChange={set('business_name')} placeholder="Grace Lutheran Church" /><span className="muted text-xs">This is for your account. People only see the name you sign with below.</span></label>
+              <MessageFields m={f.msg} setM={setMsg} />
+            </div>
+          ) : (
           <div className="card space-y-3">
             <label className="block"><span className="label">Business or band name</span><input className="input" maxLength={80} value={f.business_name} onChange={set('business_name')} /></label>
             <label className="block"><span className="label">Headline ({f.headline.length}/60)</span><input className="input" maxLength={60} value={f.headline} onChange={set('headline')} placeholder="Live at Day Block, Thu Dec 17" /></label>
@@ -134,6 +166,7 @@ export default function StartAd({ fromAdvertise = false }) {
             <label className="block"><span className="label">Button words (optional)</span><input className="input" maxLength={30} value={f.button_text} onChange={set('button_text')} placeholder="Get tickets" /></label>
             <label className="block"><span className="label">Button link (optional)</span><input className="input" value={f.button_url} onChange={set('button_url')} placeholder="https://" /></label>
           </div>
+          )}
           {err && <Notice kind="error">{err}</Notice>}
           <button className="btn-orange w-full py-4 text-lg" onClick={next1}>Next: where it shows</button>
         </div>
