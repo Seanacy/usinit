@@ -133,6 +133,42 @@ function TipPanel({ code, firstName, scanId, stats }) {
   )
 }
 
+// Data only codes (the owner's own signs): a kind line, never pay, kept apart from paid scans on the server.
+const DATA_LINES = [
+  'Thanks for stopping. The world needs more people like you.',
+  'You took a second to care today. That counts.',
+  "Whatever you're carrying today, you don't have to carry it alone.",
+  'Kindness looks good on you.',
+  'Somebody out here is glad you scanned. Have a blessed day.',
+  'You made today a little better just now.',
+]
+
+function DataScan({ code }) {
+  const [line, setLine] = useState(null)
+  const ran = useRef(false)
+  useEffect(() => {
+    if (ran.current) return
+    ran.current = true
+    ;(async () => {
+      const loc = await getLocation()
+      const { data } = await supabase.rpc('process_any_scan', { p_code: code, p_lat: loc?.lat ?? null, p_lng: loc?.lng ?? null, p_device: deviceId(), p_champ: null, p_acc: loc?.acc ?? null, p_geo: null })
+      setLine(data?.content?.body || DATA_LINES[Math.floor(Math.random() * DATA_LINES.length)])
+    })()
+  }, [code])
+  if (!line) return <div className="mx-auto max-w-md px-4 py-16 text-center"><Spinner /><p className="muted mt-3">One moment…</p></div>
+  return (
+    <div className="mx-auto max-w-md px-4 py-8">
+      <div className="rounded-2xl bg-orange p-6 text-ink">
+        <p className="text-sm font-bold uppercase tracking-wide">A message for you</p>
+        <p className="mt-3 text-3xl font-extrabold leading-snug">{line}</p>
+        <p className="mt-4 font-bold">From Us In It</p>
+      </div>
+      <p className="mt-6 text-center text-2xl font-extrabold">Your scan helped someone earn money today.</p>
+      <p className="muted mt-8 text-center text-xs">Do not use your phone while driving.</p>
+    </div>
+  )
+}
+
 export default function Scan() {
   const { code } = useParams()
   const [qs] = useSearchParams()
@@ -197,6 +233,8 @@ export default function Scan() {
   if (holder === false || step === 'notfound') {
     return <div className="mx-auto max-w-md px-4 py-16 text-center"><h1 className="h2">We couldn't find that code.</h1><p className="muted mt-2">Check the number on the sign and try again.</p></div>
   }
+
+  if (holder?.data_only) return <DataScan code={code} />
 
   // "Give $3 only" mode (Admin main switch or this holder's own setting): just the $3 ask. No ad, no scan pay.
   if (holder?.give_only) {

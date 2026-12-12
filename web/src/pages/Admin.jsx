@@ -263,6 +263,7 @@ function Overview({ goTo }) {
         {box('Community Fund', money(o.fund_balance_cents))}
         {box('Scans today', o.scans_today)}
         {box('Verified today', o.verified_today)}
+        {box('Data only scans today', o.data_only_today ?? 0)}
         {box('Paid to holders today', money(o.paid_today_cents))}
         {box('Platform earned (all time)', money(o.platform_total_cents))}
       </div>
