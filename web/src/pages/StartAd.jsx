@@ -82,7 +82,10 @@ export default function StartAd({ fromAdvertise = false }) {
       const k = params.get('kind')
       const want = k === 'message' || k === 'ad' ? { kind: k } : {}
       const start = fromAdvertise ? { ...blank, kind: 'message' } : blank
-      setF(saved && !saved.token ? { ...start, ...saved, ...want, msg: { ...blankMessage, ...(saved.msg || {}) } } : { ...start, ...want })
+      // An empty saved draft should not keep an old default pick
+      const touched = saved && (saved.business_name || saved.headline || saved.body || saved.image_url || saved.zone)
+      const keep = saved && !saved.token ? (touched ? saved : { ...saved, kind: start.kind }) : null
+      setF(keep ? { ...start, ...keep, ...want, msg: { ...blankMessage, ...(keep.msg || {}) } } : { ...start, ...want })
     })()
   }, [token])
   useEffect(() => { if (f) save(f) }, [f])
