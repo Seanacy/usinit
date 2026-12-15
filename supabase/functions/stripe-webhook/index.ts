@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
         const onTop = m.fee_on_top === "1";
         const base = onTop ? Number(m.base_cents) : gross;
         const fee = onTop ? gross - base : stripeFee(gross);
-        const platform = Math.round((base * Number(s.tip_platform_pct ?? 10)) / 100);
+        const platform = Math.round((base * Number(s.tip_platform_pct ?? 0)) / 100);
         const holder = Math.max(0, base - (onTop ? 0 : fee) - platform);
         const { data: tip, error } = await db.from("tips").insert({ holder_id: m.holder_id, scan_id: m.scan_id || null, amount_cents: gross, fee_cents: fee, platform_cents: platform, holder_cents: holder, stripe_session_id: obj.id, status: "paid" }).select("id").single();
         if (!dup(error) && tip) {

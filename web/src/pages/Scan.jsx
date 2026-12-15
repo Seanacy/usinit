@@ -108,7 +108,7 @@ function TipPanel({ code, firstName, scanId, stats }) {
   const onTop = s.tip_fee_model === 'added_on_top'
   const total = onTop ? withCardFee(cents, s) : cents
   const fee = onTop ? total - cents : Math.round(cents * (Number(s.stripe_fee_pct ?? 2.9) / 100)) + Number(s.stripe_fee_fixed_cents ?? 30)
-  const platform = Math.round(cents * (Number(s.tip_platform_pct ?? 10) / 100))
+  const platform = Math.round(cents * (Number(s.tip_platform_pct ?? 0) / 100))
   const gets = Math.max(0, cents - (onTop ? 0 : fee) - platform)
   async function tip() {
     setErr(null)
@@ -125,8 +125,8 @@ function TipPanel({ code, firstName, scanId, stats }) {
       </div>
       <input className="input mt-2" inputMode="decimal" placeholder="Other amount, like 7" value={other} onChange={(e) => setOther(e.target.value.replace(/[^0-9.]/g, ''))} aria-label="Other tip amount in dollars" />
       {cents >= 100 && (onTop
-        ? <p className="mt-2 text-sm font-bold">Tip {money(cents)} + card fee {money(fee)} = {money(total)}. {firstName} gets {money(gets)}{platform > 0 ? ` (${s.tip_platform_pct ?? 10}% helps run Us In It)` : ''}. Not tax-deductible.</p>
-        : <p className="mt-2 text-sm font-bold">{firstName} gets about {money(gets)}. Card fees and a {s.tip_platform_pct ?? 10}% Us In It fee come out first. Not tax-deductible.</p>)}
+        ? <p className="mt-2 text-sm font-bold">Tip {money(cents)} + card fee {money(fee)} = {money(total)}. {firstName} gets {money(gets)}{platform > 0 ? ` (${s.tip_platform_pct}% helps run Us In It)` : ' (100% of your tip)'}. Not tax-deductible.</p>
+        : <p className="mt-2 text-sm font-bold">{firstName} gets about {money(gets)}. {platform > 0 ? `Card fees and a ${s.tip_platform_pct}% Us In It fee come out first.` : 'Only the card fee comes out. Us In It keeps nothing.'} Not tax-deductible.</p>)}
       {err && <div className="mt-2"><Notice kind="error">{err}</Notice></div>}
       <button className="btn-orange mt-3 w-full" onClick={tip} disabled={busy}>{busy ? 'Opening checkout…' : `Tip ${money(cents || 0)}`}</button>
     </div>
