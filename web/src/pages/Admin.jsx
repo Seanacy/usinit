@@ -392,7 +392,7 @@ function Holders() {
             <p className="muted truncate text-sm">{h.general_area} · joined {when(h.created_at)}</p>
             {h.story && <p className="mt-1 line-clamp-2 text-sm">{h.story}</p>}
             <p className="mt-1 text-sm">
-              {h.housing_unstable ? <span className="pill bg-orange/20 text-neutral-900 dark:text-white">Says homeless / no stable housing</span> : <span className="muted">Didn't say homeless</span>}
+              {h.housing_unstable ? <span className="pill bg-orange/20 text-neutral-900 dark:text-white">Shares spots: Yes</span> : <span className="muted">Shares spots: No</span>}
               {' · '}Location pool: <b>{h.in_location_pool ? 'On' : 'Off'}</b>
               {h.data_only && <>{' · '}<span className="pill bg-black text-white">Data only, no pay</span></>}
               {h.give_mode === 'always' && <>{' · '}<b>Always Give $3 only</b></>}

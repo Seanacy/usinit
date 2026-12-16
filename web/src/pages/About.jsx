@@ -28,7 +28,7 @@ export default function About() {
         <h2 className="h2">Our mission</h2>
         <p className="text-lg font-bold">Us In It creates real ways to earn for people who need it most, starting with people living on our streets.</p>
         <p>Survival mode takes everything: your time, your energy, your view of the road ahead. A steady way to earn gives some of that back. Local businesses pay, locals scan, and people on the street get paid for showing up.</p>
-        <p>We're not promising to end homelessness. We're giving people a reason and a way to keep moving forward.</p>
+        <p>Go Online. Get Scans. Hold your Us In It code, and every scan shows a local ad and pays you. No boss. No set schedule.</p>
       </section>
 
       <section className="space-y-3">
