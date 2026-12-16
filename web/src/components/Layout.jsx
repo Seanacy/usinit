@@ -58,7 +58,6 @@ function MoreMenu({ session }) {
       {open && (
         <div className="absolute right-0 mt-2 w-56 space-y-1 rounded-xl border border-neutral-800 bg-ink p-2 shadow-xl">
           <NavLink to="/tonight" className={item}>Tonight 🌙</NavLink>
-          <NavLink to="/directory" className={item}>Holder directory</NavLink>
           <NavLink to="/how" className={item}>How it works</NavLink>
           <div className="border-t border-neutral-800 pt-1"><ThemeToggle wide /></div>
           {session && <button type="button" onClick={() => supabase.auth.signOut()} className="block w-full rounded-lg px-3 py-2 text-left font-bold text-neutral-300 hover:bg-neutral-800">Log out</button>}
@@ -93,7 +92,7 @@ export default function Layout() {
             <NavLink to="/fund" className={link}>Give</NavLink>
             <NavLink to="/gifttree" className={link}>Gift Tree 🎄</NavLink>
             {home !== '/holder' && <NavLink to="/holder" className={link}>Holders</NavLink>}
-            {home !== '/advertise' && <NavLink to="/advertise" className={link}>Advertise</NavLink>}
+            {home !== '/advertise' && <NavLink to="/advertise" className={link}>Sponsor kindness</NavLink>}
             <MoreMenu session={session} />
             {session && <NavLink to="/account" className="ml-1 rounded-lg bg-orange px-3 py-2 font-bold text-ink">{home === '/advertise' ? 'My business' : 'My account'}</NavLink>}
             {session === null && <Link to="/login" className="ml-1 rounded-lg bg-orange px-3 py-2 font-bold text-ink">Log in</Link>}
@@ -106,8 +105,7 @@ export default function Layout() {
           <nav className="border-t border-neutral-800 px-4 pb-4 md:hidden" onClick={() => setOpen(false)}>
             <NavLink to="/fund" className={link}>Give</NavLink>
             <NavLink to="/tonight" className={link}>Tonight 🌙</NavLink>
-            <NavLink to="/directory" className={link}>Holder directory</NavLink>
-            {home !== '/advertise' && <NavLink to="/advertise" className={link}>Advertise with us</NavLink>}
+            {home !== '/advertise' && <NavLink to="/advertise" className={link}>Sponsor kindness</NavLink>}
             <NavLink to="/how" className={link}>How it works</NavLink>
             <NavLink to="/gifttree" className={link}>Gift Tree 🎄</NavLink>
             {session && <NavLink to="/account" className={link}>{home === '/advertise' ? 'My business' : 'My account'}</NavLink>}
@@ -126,10 +124,8 @@ export default function Layout() {
             <Link to="/about" className="hover:text-white">About Us</Link>
             <Link to="/fund" className="hover:text-white">Fund</Link>
             <Link to="/support" className="hover:text-white">Support the launch</Link>
-            <Link to="/ambassadors" className="hover:text-white">Ambassadors</Link>
             <Link to="/news" className="hover:text-white">News</Link>
             <Link to="/contact" className="hover:text-white">Contact</Link>
-            <Link to="/app" className="hover:text-white">Get the app</Link>
             <a href="https://together.usinit.com" target="_blank" rel="noopener noreferrer" className="hover:text-white">Us In It Together: for nonprofits and sponsors</a>
             <Link to="/terms" className="hover:text-white">Terms</Link>
             <Link to="/privacy" className="hover:text-white">Privacy</Link>

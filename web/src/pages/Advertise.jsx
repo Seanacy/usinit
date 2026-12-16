@@ -12,6 +12,8 @@ import { Notice, Spinner } from '../components/Layout'
 import TonightBiz from '../components/TonightBiz'
 import TrialReport from '../components/TrialReport'
 import { ReferralPanel } from '../components/Referrals'
+// Tools hidden until Us In It has advertisers. Flip to true to show them again.
+const SHOW_LATER = false
 import SpotlightPanel from '../components/SpotlightPanel'
 import { getRef } from '../lib/ref'
 import StartAd from './StartAd'
@@ -409,7 +411,7 @@ export default function Advertise() {
   if (session === null && !params.get('login') && !params.get('confirmed')) return <StartAd fromAdvertise />
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
-      <h1 className="h1">{adv ? 'My business' : 'Advertise with Us In It'}</h1>
+      <h1 className="h1">{adv ? 'My business' : 'Sponsor kindness'}</h1>
       {!adv && <p className="muted mt-2">Opportunity Ads: your ad meets a person, not a feed. Draw the zone around your business. Pay {money(price)} only for real scans by real people standing in your zone. No bidding, same price for everyone.</p>}
       {!adv && (
         <div className="mt-3 rounded-xl border-2 border-orange bg-orange/10 p-3">
@@ -421,7 +423,7 @@ export default function Advertise() {
           </>}
         </div>
       )}
-      {(session === null || adv === null) && (
+      {false && (session === null || adv === null) && (
         <Link to="/spotlight" className="group mt-5 flex flex-col gap-3 rounded-2xl border-2 border-orange bg-orange/10 p-4 shadow-sm transition hover:-translate-y-0.5 hover:bg-orange/20 hover:shadow-md sm:flex-row sm:items-center">
           <div className="flex-1">
             <p className="text-xs font-bold uppercase tracking-wide text-orange">New · Free</p>
@@ -477,17 +479,17 @@ export default function Advertise() {
                     ['Draw your zone', zoneCount > 0, () => setManagingZones(true)],
                     ['Add ad money', adv.balance_cents > 0, () => openSec('money')],
                     ['Make your first ad', ads.some((x) => x.ad_type !== 'outreach'), () => openSec('ads')],
-                    ...('redeem_pin_hash' in adv ? [['Set your store PIN', !!adv.redeem_pin_hash, () => openSec('coupons')]] : []),
+                    ...(SHOW_LATER && 'redeem_pin_hash' in adv ? [['Set your store PIN', !!adv.redeem_pin_hash, () => openSec('coupons')]] : []),
                   ]} />
                   <div className="grid grid-cols-2 gap-3">
                     <Tile icon="📢" title="My ads" sub="Make ads. Draw zones." onClick={() => openSec('ads')} />
                     <Tile icon="💵" title="My money" sub="Add money. Cash out." onClick={() => openSec('money')} />
-                    <Tile icon="🎟️" title="Coupons" sub="Deals + store PIN" onClick={() => openSec('coupons')} />
-                    <Tile icon="🔌" title="The Plug" sub="Carry other shops' codes. Get paid." to="/plug" />
+                    {SHOW_LATER && <Tile icon="🎟️" title="Coupons" sub="Deals + store PIN" onClick={() => openSec('coupons')} />}
+                    {SHOW_LATER && <Tile icon="🔌" title="The Plug" sub="Carry other shops' codes. Get paid." to="/plug" />}
                     <Tile icon="🌙" title="Tonight listing" sub="Your specials page" onClick={() => openSec('tonight')} />
-                    <Tile icon="⭐" title="Free Spotlight" sub="Show off for free" onClick={() => openSec('spotlight')} />
-                    <Tile icon="📅" title="Bookings" sub="Let people book you" onClick={() => openSec('bookings')} />
-                    <Tile icon="🤲" title="Nonprofit Plug" sub="For nonprofits only" onClick={() => openSec('plug')} />
+                    {SHOW_LATER && <Tile icon="⭐" title="Free Spotlight" sub="Show off for free" onClick={() => openSec('spotlight')} />}
+                    {SHOW_LATER && <Tile icon="📅" title="Bookings" sub="Let people book you" onClick={() => openSec('bookings')} />}
+                    {SHOW_LATER && <Tile icon="🤲" title="Nonprofit Plug" sub="For nonprofits only" onClick={() => openSec('plug')} />}
                   </div>
                 </>
               ) : (

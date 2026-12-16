@@ -64,7 +64,7 @@ export default function Give() {
           </div>
         )}
         {err && <Notice kind="error">{err}</Notice>}
-        <p className="text-sm">Don't know anyone's number? <Link to="/directory" className="font-bold underline">Find a holder</Link></p>
+        {false && <p className="text-sm">Don't know anyone's number? <Link to="/directory" className="font-bold underline">Find a holder</Link></p>}
       </div>
 
       {g && g.gifts > 0 && <p className="text-center font-bold">{g.gifts} gift{g.gifts === 1 ? '' : 's'} so far · {money(g.to_holders_cents)} straight to holders</p>}
