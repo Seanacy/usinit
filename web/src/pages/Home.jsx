@@ -34,8 +34,8 @@ export default function Home() {
   const stats = useStats()
   const impact = getImpact()
   const s = stats?.settings || {}
-  const headline = s.home_headline || 'Local businesses pay people on our streets to share their messages.'
-  const sub = s.home_subline || "Every scan of a holder's QR code shows a local ad, and the holder gets paid for it. A new, honest way to earn, and a new way for businesses to reach people nearby."
+  const headline = s.home_headline || 'Local people and businesses sponsor kindness. Locals get paid to share it.'
+  const sub = s.home_subline || 'Every scan of an Us In It code shows a positive local message, and the person holding it gets paid. Go Online. Get Scans.'
   const launch = s.home_launch_line || "We're launching now. Supporters are funding scans until local businesses come on board."
   return (
     <div>
@@ -49,15 +49,15 @@ export default function Home() {
             </p>
           )}
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
-            <Step n="1" title="A business buys an ad for its neighborhood." />
-            <Step n="2" title="A holder carries the QR code. People scan it and see the ad." />
+            <Step n="1" title="A local person or business sponsors a kind message for their neighborhood." />
+            <Step n="2" title="A holder carries the QR code. People scan it and see the message." />
             <Step n="3" title="The holder gets paid for every scan." />
           </div>
           {s.launch_line_on !== false && <p className="mt-5 rounded-xl border border-orange/50 px-4 py-3 text-sm text-orange">{launch}</p>}
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
-            <Link to="/advertise" className="btn-orange">Advertise with us</Link>
+            <Link to="/advertise" className="btn-orange">Sponsor kindness</Link>
             <Link to="/support" className="btn bg-white text-ink hover:bg-neutral-200">Support the launch</Link>
-            <Link to="/holder" className="btn border-2 border-white text-white hover:bg-neutral-800">Become a holder</Link>
+            <Link to="/holder" className="btn border-2 border-white text-white hover:bg-neutral-800">Start earning</Link>
           </div>
           <Link to="/how" className="mt-4 inline-block font-bold text-white underline hover:text-orange">New here? See how it works →</Link>
         </div>
