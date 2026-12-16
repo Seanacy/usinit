@@ -66,7 +66,7 @@ export default function Home() {
       <section className="mx-auto max-w-5xl space-y-6 px-4 py-10">
         <div className="card">
           <h2 className="h2">Just scanned a code?</h2>
-          <p className="muted mt-1">No cash? Scan instead. Every scan you make helps someone on our streets earn money, and it doesn't cost you anything.</p>
+          <p className="muted mt-1">Every scan is a small good deed. It costs you nothing, and the person holding the code gets paid.</p>
         </div>
         <GoalTracker stats={stats} />
         <div className="grid gap-4 sm:grid-cols-2">
@@ -87,14 +87,14 @@ export default function Home() {
             <Link to="/support" className="btn-orange mt-4">Support the launch</Link>
           </div>
           <div className="card">
-            <h2 className="h2">Opportunity Ads</h2>
-            <p className="muted mt-1">Your ad meets a person, not a feed. Pick your neighborhood and pay only for real scans by real people nearby.</p>
-            <Link to="/advertise" className="btn-black mt-4">Advertise with us</Link>
+            <h2 className="h2">Sponsor kindness</h2>
+            <p className="muted mt-1">Put a positive message out in your neighborhood. You pay only for real scans, and every scan pays a local.</p>
+            <Link to="/advertise" className="btn-black mt-4">Sponsor kindness</Link>
           </div>
           <div className="card">
             <h2 className="h2">Earn with Us In It</h2>
-            <p className="muted mt-1">Carry your own QR code and get paid for every scan. Make your own account to get started.</p>
-            <Link to="/holder" className="btn-black mt-4">Become a holder</Link>
+            <p className="muted mt-1">Go Online. Get Scans. Hold your Us In It code and get paid every time it's scanned. No boss. No set schedule.</p>
+            <Link to="/holder" className="btn-black mt-4">Start earning</Link>
           </div>
         </div>
       </section>
