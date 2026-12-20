@@ -106,3 +106,57 @@ export function splitLinks(message, links) {
   }
   return { parts, buttons }
 }
+
+// Draws the whole printed card (sentence, QR, "Scan.", usinit.com, border) as one PNG blob.
+const CARD_DIMS = { s: { w: 240, qr: 120, k: 0.8 }, m: { w: 300, qr: 170, k: 1 }, l: { w: 340, qr: 230, k: 1.15 } }
+export async function renderCardPng(d, code, size = 'm') {
+  const QRCode = (await import('qrcode')).default
+  loadKindnessFonts()
+  const t = CARD_DIMS[size] || CARD_DIMS.m
+  const S = 4
+  const fonts = [d.card_font ?? 0, d.scan_font ?? 0]
+  const fs = (i, px) => { const f = FONTS[i] || FONTS[0]; return { f, px: Math.round(px * f.scale) * S } }
+  const a = fs(fonts[0], 26 * t.k), b = fs(fonts[1], 34 * t.k)
+  const urlPx = Math.round(15 * t.k) * S
+  try {
+    await Promise.all([
+      document.fonts.load(`${a.f.weight} ${a.px}px ${a.f.family}`),
+      document.fonts.load(`${b.f.weight} ${b.px}px ${b.f.family}`),
+      document.fonts.load(`600 ${urlPx}px 'Inter'`),
+    ])
+  } catch { /* use fallback fonts */ }
+  const qrUrl = await QRCode.toDataURL(kindUrl(code), { width: 1000, margin: 1, errorCorrectionLevel: 'M', color: { dark: d.qr_color || '#111111', light: '#ffffff' } })
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = qrUrl })
+
+  const cw = t.w * S, padX = 12 * t.k * S, padY = 14 * t.k * S, border = 4 * S, margin = 24 * S
+  const measure = document.createElement('canvas').getContext('2d')
+  measure.font = `${a.f.weight} ${a.px}px ${a.f.family}`
+  const words = String(d.card_text || '').split(/\s+/).filter(Boolean)
+  const lines = []
+  let cur = ''
+  for (const w of words) {
+    const test = cur ? cur + ' ' + w : w
+    if (cur && measure.measureText(test).width > cw - 2 * padX - 2 * border) { lines.push(cur); cur = w } else cur = test
+  }
+  if (cur) lines.push(cur)
+  const lineH = a.px * 1.25, qrS = t.qr * S, gap = 12 * S
+  const ch = padY + Math.max(lines.length, 1) * lineH + gap + qrS + gap + b.px + 8 * S + urlPx * 1.2 + padY
+  const c = document.createElement('canvas')
+  c.width = cw + 2 * margin; c.height = Math.round(ch + 2 * margin)
+  const g = c.getContext('2d')
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height)
+  g.beginPath(); g.roundRect(margin + border / 2, margin + border / 2, cw - border, ch - border, 20 * S)
+  g.lineWidth = border; g.strokeStyle = '#111111'; g.stroke()
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic'
+  const cx = c.width / 2
+  let y = margin + padY
+  g.font = `${a.f.weight} ${a.px}px ${a.f.family}`; g.fillStyle = d.card_color || '#111111'
+  for (const ln of lines) { g.fillText(ln, cx, y + a.px * 1.0); y += lineH }
+  y += gap
+  g.drawImage(img, cx - qrS / 2, y, qrS, qrS); y += qrS + gap
+  g.font = `${b.f.weight} ${b.px}px ${b.f.family}`; g.fillStyle = d.scan_color || '#E85D04'
+  g.fillText('Scan.', cx, y + b.px * 0.85); y += b.px + 8 * S
+  g.font = `600 ${urlPx}px 'Inter', Arial, sans-serif`; g.fillStyle = d.url_color || '#444444'
+  g.fillText('usinit.com', cx, y + urlPx * 0.95)
+  return await new Promise((res) => c.toBlob(res, 'image/png'))
+}

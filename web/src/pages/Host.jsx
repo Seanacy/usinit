@@ -5,7 +5,7 @@ import AuthBox from '../components/AuthBox'
 import { Notice, Spinner } from '../components/Layout'
 import { KindnessCard, KindnessMessage, Swatches } from '../components/KindnessParts'
 import { FontSelect, MessageFields, Section, readLinks } from '../components/MessageFields'
-import { CARD_COLORS, FONTS, PAGE_COLORS, QR_COLORS, QR_SIZES, cleanLink, kindUrl, shrinkPhoto } from '../lib/kindness'
+import { CARD_COLORS, FONTS, PAGE_COLORS, QR_COLORS, QR_SIZES, cleanLink, kindUrl, renderCardPng, shrinkPhoto } from '../lib/kindness'
 
 // /host: Host sign in, Become a Host, and the Host's account page.
 export default function Host() {
@@ -166,8 +166,7 @@ function PlaceEditor({ place, userId, onSaved }) {
   }
 
   async function downloadQr() {
-    const u = await QRCode.toDataURL(url, { width: 1200, margin: 2, errorCorrectionLevel: 'M', color: { dark: d.qr_color, light: '#ffffff' } })
-    const blob = await (await fetch(u)).blob()
+    const blob = await renderCardPng(d, place.code, d.qr_size)
     const name = `kindness-${place.code}.png`
     const file = new File([blob], name, { type: 'image/png' })
     try {
@@ -237,7 +236,7 @@ function PlaceEditor({ place, userId, onSaved }) {
         <button type="button" className="btn-orange w-full py-3" disabled={busy} onClick={() => save(CARD_KEYS, 'Saved. Your card is updated.')}>{busy ? 'Saving…' : 'Save my card'}</button>
         <div className="grid grid-cols-2 gap-2">
           <button type="button" className="btn-black py-3" onClick={() => setPrinting(true)}>🖨️ Print card</button>
-          <button type="button" className="btn-outline py-3" onClick={downloadQr}>⬇️ QR image</button>
+          <button type="button" className="btn-outline py-3" onClick={downloadQr}>⬇️ Save card image</button>
         </div>
       </div>
 
