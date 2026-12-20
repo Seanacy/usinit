@@ -32,6 +32,22 @@ export function KindnessMessage({ d, preview = false }) {
   )
 }
 
+
+// Us In It's own message. Shown first on every other scan; the viewer swipes left for the Host's message.
+export function KindnessHouse({ h }) {
+  useEffect(() => { loadKindnessFonts() }, [])
+  return (
+    <div className="relative min-h-[100dvh] overflow-hidden bg-black text-white">
+      <p className="absolute left-5 top-5 text-sm font-bold text-orange">Us In It</p>
+      <div className="absolute inset-x-6 top-1/2 -translate-y-1/2 break-words">
+        <p className="leading-snug text-white" style={fontCss(1, 26)}>{'\u201C'}{h.message}{'\u201D'}</p>
+        {h.said_by && <p className="mt-4 leading-snug text-neutral-300" style={fontCss(1, 17)}>{h.said_by}</p>}
+      </div>
+      <Link to="/host" className="absolute bottom-2 left-3 p-2 text-xs text-neutral-400">Host sign in</Link>
+    </div>
+  )
+}
+
 // The printed card: sentence, QR code, "Scan.", usinit.com. Words "Scan." and usinit.com are locked.
 // d = { card_text, card_font, card_color, scan_font, scan_color, url_color, qr_color }
 const SCREEN = { s: { w: 240, qr: 120, k: 0.8 }, m: { w: 300, qr: 170, k: 1 }, l: { w: 340, qr: 230, k: 1.15 } }

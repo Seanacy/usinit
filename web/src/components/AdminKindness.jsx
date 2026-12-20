@@ -36,6 +36,7 @@ export default function AdminKindness() {
         {open.length > 0 && <button type="button" className="btn-black w-full py-3" onClick={() => setPrinting(open)}>🖨️ Print all {open.length} open codes</button>}
         {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
       </div>
+      <HouseMessages />
       {claimed.map((r) => (
         <div key={r.id} className="card space-y-2">
           <p className="text-lg font-extrabold">{r.business || 'No name'} <span className="muted text-sm font-normal">· {r.code}</span></p>
@@ -74,6 +75,50 @@ function ClaimSheet({ rows, onBack }) {
         {rows.map((r) => <KindnessCard key={r.id} d={DEFAULT_CARD} code={r.code} size="s" inches footer={`Kindness ${r.label} · ${r.code}`} />)}
       </div>
       <p className="no-print mt-4 text-center text-sm muted">Tip: {kindUrl('CODE')} is what each QR opens.</p>
+    </div>
+  )
+}
+
+// Us In It's own messages. They show first on every other scan; viewers swipe to the Host's message.
+function HouseMessages() {
+  const [rows, setRows] = useState(null)
+  const [text, setText] = useState('')
+  const [by, setBy] = useState('Us In It')
+  const [err, setErr] = useState(null)
+  const load = () => supabase.from('kindness_house_messages').select('*').order('created_at').then(({ data }) => setRows(data || []))
+  useEffect(() => { load() }, [])
+  async function save(id, message, said_by, active) {
+    setErr(null)
+    const { error } = await supabase.rpc('admin_house_msg_save', { p_id: id, p_message: message, p_said_by: said_by, p_active: active })
+    if (error) return setErr(error.message)
+    if (!id) setText('')
+    load()
+  }
+  async function del(id) {
+    if (!window.confirm('Delete this message?')) return
+    const { error } = await supabase.rpc('admin_house_msg_delete', { p_id: id })
+    if (error) setErr(error.message); load()
+  }
+  if (!rows) return null
+  return (
+    <div className="card space-y-3">
+      <h2 className="h2">Us In It messages</h2>
+      <p>These show first on every other scan. Viewers swipe left to see the Host's message. If you have several, one is picked at random.</p>
+      {rows.map((m) => (
+        <div key={m.id} className="space-y-1 rounded-xl border border-neutral-300 p-3 dark:border-neutral-600">
+          <p className={m.active ? '' : 'line-through opacity-60'}>{'\u201C'}{m.message}{'\u201D'} <span className="muted text-sm">{m.said_by}</span></p>
+          <div className="flex gap-2">
+            <button type="button" className="btn-outline py-1 text-sm" onClick={() => save(m.id, m.message, m.said_by, !m.active)}>{m.active ? 'Turn off' : 'Turn on'}</button>
+            <button type="button" className="btn-outline py-1 text-sm" onClick={() => del(m.id)}>Delete</button>
+          </div>
+        </div>
+      ))}
+      <label className="block"><span className="label">New message <span className="muted font-normal">({text.length}/120)</span></span>
+        <textarea rows={2} className="input text-lg" maxLength={120} value={text} onChange={(e) => setText(e.target.value)} /></label>
+      <label className="block"><span className="label">Who said it</span>
+        <input className="input" maxLength={30} value={by} onChange={(e) => setBy(e.target.value)} /></label>
+      {err && <Notice kind="error">{err}</Notice>}
+      <button type="button" className="btn-orange w-full py-3" disabled={!text.trim()} onClick={() => save(null, text, by, true)}>Add message</button>
     </div>
   )
 }

@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { supabase, useSession } from '../lib/supabase'
 import AuthBox from '../components/AuthBox'
 import { Notice, Spinner } from '../components/Layout'
-import { KindnessMessage } from '../components/KindnessParts'
+import { KindnessHouse, KindnessMessage } from '../components/KindnessParts'
 
 // /k/:code is what the QR code opens.
 //  - Nobody has claimed the code: the first person to scan it claims it (sign up, then name the place).
@@ -16,8 +16,45 @@ export default function KindnessScan() {
   if (!d) return <div className="min-h-[100dvh] bg-black" />
   if (d.status === 'none') return <div className="mx-auto max-w-md px-4 py-16 text-center"><h1 className="h2">This code wasn't found.</h1></div>
   if (d.status === 'open') return <ClaimKindness code={code} />
-  return <KindnessMessage d={d} />
+  return <Rotator d={d} />
 }
+
+// Every other scan (counted on this phone) shows an Us In It message first.
+// Swipe left, or tap the arrow, to see the Host's message. Swipe right to come back.
+function Rotator({ d }) {
+  const [houseFirst] = useState(() => {
+    if (!d.house) return false
+    let n = 0
+    try { n = Number(localStorage.getItem('kind_scans') || 0) + 1; localStorage.setItem('kind_scans', String(n)) } catch { n = Math.random() < 0.5 ? 1 : 2 }
+    return n % 2 === 1
+  })
+  const [on, setOn] = useState(houseFirst ? 0 : 1)
+  const [x0, setX0] = useState(null)
+  if (!houseFirst) return <KindnessMessage d={d} />
+  const end = (e) => {
+    if (x0 === null) return
+    const dx = e.changedTouches[0].clientX - x0
+    setX0(null)
+    if (dx < -50) setOn(1)
+    else if (dx > 50) setOn(0)
+  }
+  return (
+    <div className="relative min-h-[100dvh] overflow-hidden bg-black" onTouchStart={(e) => setX0(e.touches[0].clientX)} onTouchEnd={end}>
+      <div className="flex w-[200%] transition-transform duration-300" style={{ transform: `translateX(${on === 0 ? 0 : -50}%)` }}>
+        <div className="w-1/2"><KindnessHouse h={d.house} /></div>
+        <div className="w-1/2"><KindnessMessage d={d} /></div>
+      </div>
+      <div className="pointer-events-none fixed inset-x-0 bottom-3 flex items-center justify-center gap-2">
+        <span className={`h-2 w-2 rounded-full ${on === 0 ? 'bg-white' : 'bg-neutral-600'}`} />
+        <span className={`h-2 w-2 rounded-full ${on === 1 ? 'bg-white' : 'bg-neutral-600'}`} />
+      </div>
+      {on === 0
+        ? <button type="button" aria-label="See the Host's message" onClick={() => setOn(1)} className="fixed bottom-1 right-3 p-2 text-sm text-neutral-300">swipe ›</button>
+        : <button type="button" aria-label="Back" onClick={() => setOn(0)} className="fixed bottom-1 right-3 p-2 text-sm text-neutral-300">‹ back</button>}
+    </div>
+  )
+}
+
 
 function ClaimKindness({ code }) {
   const session = useSession()
