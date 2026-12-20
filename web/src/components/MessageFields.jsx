@@ -31,7 +31,7 @@ export function LinkBox({ message, links, onChange }) {
             {t && !inMsg && <p className="text-sm font-bold text-green-700 dark:text-green-400">This shows as a button under your message.</p>}
             {t && inMsg && <p className="text-sm font-bold text-green-700 dark:text-green-400">This word is in your message, so the word becomes the link.</p>}
             <label className="block" htmlFor={`lu${i}`}><span className="label">Where it goes</span>
-              <input id={`lu${i}`} className="input text-lg" inputMode="url" autoCapitalize="none" autoCorrect="off" maxLength={300} value={l.u || ''} onChange={(e) => upd(i, 'u', e.target.value)} placeholder="yourshop.com/book" /></label>
+              <input id={`lu${i}`} className="input text-lg" autoCapitalize="none" autoCorrect="off" maxLength={300} value={l.u || ''} onChange={(e) => upd(i, 'u', e.target.value)} placeholder="yourshop.com/book" /></label>
             <p className="muted text-sm">{!String(l.u || '').trim() ? 'Type a web address, a phone number, or an email.' : ok ? 'Looks good.' : 'That does not look like a web address, phone number or email.'}</p>
             <button type="button" className="btn-outline py-2" onClick={() => onChange(links.filter((_, j) => j !== i))}>Remove this link</button>
           </div>
