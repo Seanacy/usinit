@@ -82,7 +82,7 @@ function ClaimKindness({ code }) {
           <p className="mt-2 text-lg">This code is yours if you're first. You will write the kind message people see when they scan it. You can change it anytime.</p>
         </div>
         {session === undefined && <Spinner />}
-        {session === null && <AuthBox title="Sign up to claim it" intro="Takes one minute. We email you a link to confirm." startMode="signup" simple redirectPath={`/k/${code}`} />}
+        {session === null && <AuthBox title="Sign up to claim it" intro="Takes one minute. We email you a link to confirm." startMode="signup" simple noPhone redirectPath={`/k/${code}`} />}
         {session && (
           <form onSubmit={claim} className="card space-y-3">
             <label className="block"><span className="label">Business name</span>

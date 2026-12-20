@@ -16,12 +16,12 @@ export default function Host() {
       <div className="mx-auto max-w-md space-y-4 px-4 py-10">
         {newHere ? (
           <>
-            <AuthBox key="up" title="Become a Host" intro="Sign up to get your own kindness QR code. Print it and put it up anywhere. You write the message people see." allowSignup={false} startMode="signup" redirectPath="/host" />
+            <AuthBox key="up" title="Become a Host" intro="Sign up to get your own kindness QR code. Print it and put it up anywhere. You write the message people see." allowSignup={false} startMode="signup" noPhone redirectPath="/host" />
             <button type="button" className="mx-auto block font-bold underline" onClick={() => setNewHere(false)}>Already a Host? Sign in</button>
           </>
         ) : (
           <>
-            <AuthBox key="in" title="Host sign in" intro="Sign in to change your kindness message." allowSignup={false} startMode="login" redirectPath="/host" />
+            <AuthBox key="in" title="Host sign in" intro="Sign in to change your kindness message." allowSignup={false} startMode="login" noPhone redirectPath="/host" />
             <div className="card text-center">
               <p className="font-bold">New here?</p>
               <p className="muted mt-1 text-sm">Get your own kindness QR code to print and put up anywhere.</p>

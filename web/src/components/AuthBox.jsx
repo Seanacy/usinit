@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase, SUPABASE_URL, KEY as ANON_KEY } from '../lib/supabase'
 import { Notice } from './Layout'
 
-export default function AuthBox({ title = 'Log in or sign up', intro, redirectPath, allowSignup = true, role, startMode, simple = false }) {
+export default function AuthBox({ title = 'Log in or sign up', intro, redirectPath, allowSignup = true, role, startMode, simple = false, noPhone = false }) {
   const [mode, setMode] = useState(startMode || (allowSignup ? 'signup' : 'login'))
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -52,8 +52,8 @@ export default function AuthBox({ title = 'Log in or sign up', intro, redirectPa
     e.preventDefault()
     setMsg(null)
     if (mode === 'text') return textRequest()
-    if (mode === 'login' && !email.includes('@') && email.replace(/[^0-9]/g, '').length >= 10) return phoneLogin()
-    if (!email.includes('@')) return setMsg({ kind: 'error', text: mode === 'login' ? 'Type your email, or the 10-digit phone number on your account.' : 'Enter a real email address.' })
+    if (!noPhone && mode === 'login' && !email.includes('@') && email.replace(/[^0-9]/g, '').length >= 10) return phoneLogin()
+    if (!email.includes('@')) return setMsg({ kind: 'error', text: mode === 'login' && !noPhone ? 'Type your email, or the 10-digit phone number on your account.' : 'Enter a real email address.' })
     if (!['reset', 'link'].includes(mode) && password.length < 8) return setMsg({ kind: 'error', text: 'Password needs at least 8 characters.' })
     setBusy(true)
     try {
@@ -107,8 +107,8 @@ export default function AuthBox({ title = 'Log in or sign up', intro, redirectPa
           </div>
         ) : (
         <div>
-          <label className="label" htmlFor="email">{mode === 'login' ? 'Email or phone number' : 'Email'}</label>
-          <input id="email" type={mode === 'login' ? 'text' : 'email'} inputMode={mode === 'login' ? 'email' : undefined} autoCapitalize="none" autoComplete={mode === 'login' ? 'username' : 'email'} className="input" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={mode === 'login' ? 'name@email.com or (612) 555-0142' : 'name@email.com'} />
+          <label className="label" htmlFor="email">{mode === 'login' && !noPhone ? 'Email or phone number' : 'Email'}</label>
+          <input id="email" type={mode === 'login' && !noPhone ? 'text' : 'email'} inputMode={mode === 'login' ? 'email' : undefined} autoCapitalize="none" autoComplete={mode === 'login' ? 'username' : 'email'} className="input" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={mode === 'login' && !noPhone ? 'name@email.com or (612) 555-0142' : 'name@email.com'} />
         </div>
         )}
         {!['reset', 'link', 'text'].includes(mode) && (
@@ -125,7 +125,7 @@ export default function AuthBox({ title = 'Log in or sign up', intro, redirectPa
       {mode === 'login' && (
         <button type="button" className="btn-outline mt-3 w-full" onClick={() => { setMode('link'); setMsg(null) }}>No password? Email me a sign-in link</button>
       )}
-      {mode === 'login' && (
+      {mode === 'login' && !noPhone && (
         <button type="button" className="btn-outline mt-2 w-full" onClick={() => { setMode('text'); setMsg(null) }}>Signed up with a phone? Text me a sign-in link</button>
       )}
       {simple && mode === 'signup' && (
