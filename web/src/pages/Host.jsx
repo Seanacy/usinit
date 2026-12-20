@@ -167,7 +167,17 @@ function PlaceEditor({ place, userId, onSaved }) {
 
   async function downloadQr() {
     const u = await QRCode.toDataURL(url, { width: 1200, margin: 2, errorCorrectionLevel: 'M', color: { dark: d.qr_color, light: '#ffffff' } })
-    const a = document.createElement('a'); a.href = u; a.download = `kindness-${place.code}.png`; a.click()
+    const blob = await (await fetch(u)).blob()
+    const name = `kindness-${place.code}.png`
+    const file = new File([blob], name, { type: 'image/png' })
+    try {
+      // On phones this opens the share sheet, which has "Save Image" and "Save to Files".
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return }
+    } catch (e) { if (e && e.name === 'AbortError') return }
+    const href = URL.createObjectURL(blob)
+    const a = document.createElement('a'); a.href = href; a.download = name
+    document.body.appendChild(a); a.click(); a.remove()
+    setTimeout(() => URL.revokeObjectURL(href), 10000)
   }
   const copy = () => { try { navigator.clipboard.writeText(url); setMsg({ kind: 'ok', text: 'Link copied.' }) } catch { /* off */ } }
 
