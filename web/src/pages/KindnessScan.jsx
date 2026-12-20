@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
-import { supabase, useSession } from '../lib/supabase'
+import { Link, useParams } from 'react-router-dom'
+import { supabase, uploadPhoto, useSession } from '../lib/supabase'
 import AuthBox from '../components/AuthBox'
 import { Notice, Spinner } from '../components/Layout'
 import { KindnessHouse, KindnessMessage } from '../components/KindnessParts'
+import { MessageFields, readLinks } from '../components/MessageFields'
+import { DEFAULT_MESSAGE, cleanLink, kindUrl, shrinkPhoto } from '../lib/kindness'
 
 // /k/:code is what the QR code opens.
 //  - Nobody has claimed the code: the first person to scan it claims it (sign up, then name the place).
@@ -58,19 +60,65 @@ function Rotator({ d }) {
 
 function ClaimKindness({ code }) {
   const session = useSession()
-  const nav = useNavigate()
-  const [f, setF] = useState({ name: '', business: '' })
+  const [d, setD] = useState({ business_name: '', biz_color: '#FF6A00', biz_font: 0, message: DEFAULT_MESSAGE, links: [], msg_font: 1, said_by: '', by_font: 1, fade: 70, photo_url: null })
   const [err, setErr] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [live, setLive] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const set = (k, v) => setD((x) => ({ ...x, [k]: v }))
+  const url = kindUrl(code)
 
+  async function addPhoto(e) {
+    const file = e.target.files?.[0]; e.target.value = ''
+    if (!file) return
+    setErr(null); setBusy(true)
+    try {
+      const small = await shrinkPhoto(file)
+      set('photo_url', await uploadPhoto(small, session.user.id))
+    } catch (x) { setErr(x.message || 'That photo did not upload. Try a different one.') }
+    setBusy(false)
+  }
+
+  // Claim the code and save the whole message page in one go.
   async function claim(e) {
     e.preventDefault(); setErr(null)
-    if (f.business.trim().length < 2) return setErr('Type your business name.')
+    if (d.business_name.trim().length < 2) return setErr('Type your business name.')
+    const r = readLinks(d)
+    if (r.error) return setErr(r.error)
     setBusy(true)
-    const { error } = await supabase.rpc('claim_kindness', { p_code: code, p_name: f.name, p_business: f.business })
+    const { data, error } = await supabase.rpc('claim_kindness', { p_code: code, p_name: d.said_by, p_business: d.business_name })
+    if (error) { setBusy(false); return setErr(error.message) }
+    const p = { business_name: d.business_name, biz_color: d.biz_color, biz_font: d.biz_font, message: d.message, links: r.links, msg_font: d.msg_font, said_by: d.said_by, by_font: d.by_font, fade: d.fade }
+    if (d.photo_url) p.photo_url = d.photo_url
+    const { error: e2 } = await supabase.rpc('host_save_place', { p_id: data.id, p })
     setBusy(false)
-    if (error) return setErr(error.message)
-    nav('/host')
+    if (e2) return setErr(`Your code is claimed, but part of your page did not save: ${e2.message} You can fix it on your Host page.`)
+    setLive(true)
+  }
+  const copy = () => { try { navigator.clipboard.writeText(url); setCopied(true) } catch { /* off */ } }
+
+  const page = { business: d.business_name, message: d.message, said_by: d.said_by, photo: d.photo_url, fade: d.fade, biz_font: d.biz_font, msg_font: d.msg_font, by_font: d.by_font, biz_color: d.biz_color, links: (d.links || []).map((l) => ({ t: l.t, u: cleanLink(l.u) })), hidden: false }
+
+  if (live) {
+    return (
+      <div className="min-h-[100dvh] bg-white px-4 py-10 text-ink dark:bg-ink dark:text-white">
+        <div className="mx-auto max-w-md space-y-5">
+          <div>
+            <p className="text-sm font-bold uppercase tracking-wide text-orange">Us In It · Kindness</p>
+            <h1 className="h1">You're live!</h1>
+            <p className="mt-2 text-lg">Anyone who scans your QR code now sees your message.</p>
+          </div>
+          <KindnessMessage d={page} preview />
+          <div className="card space-y-3">
+            <p className="label mb-0">Your page link</p>
+            <p className="break-all text-lg font-bold">{url}</p>
+            <button type="button" className="btn-outline w-full py-3" onClick={copy}>{copied ? 'Link copied' : 'Copy link'}</button>
+            <a href={`/k/${code}`} className="btn-orange block w-full py-3 text-center">Open my page</a>
+            <Link to="/host" className="btn-outline block w-full py-3 text-center">Print my card and see my scans</Link>
+          </div>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -79,18 +127,18 @@ function ClaimKindness({ code }) {
         <div>
           <p className="text-sm font-bold uppercase tracking-wide text-orange">Us In It · Kindness</p>
           <h1 className="h1">Claim your place</h1>
-          <p className="mt-2 text-lg">This code is yours if you're first. You will write the kind message people see when they scan it. You can change it anytime.</p>
+          <p className="mt-2 text-lg">This code is yours if you're first. Set up the kind message people see when they scan it. You can change it anytime.</p>
         </div>
         {session === undefined && <Spinner />}
         {session === null && <AuthBox title="Sign up to claim it" intro="Takes one minute. We email you a link to confirm." startMode="signup" simple noPhone redirectPath={`/k/${code}`} />}
         {session && (
-          <form onSubmit={claim} className="card space-y-3">
-            <label className="block"><span className="label">Business name</span>
-              <input className="input text-lg" maxLength={30} value={f.business} onChange={(e) => setF({ ...f, business: e.target.value })} placeholder="Brownie's Barbershop" /></label>
-            <label className="block"><span className="label">Your name (shows under your message)</span>
-              <input className="input text-lg" maxLength={30} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Marcus, owner" /></label>
-            {err && <Notice kind="error">{err}</Notice>}
-            <button className="btn-orange w-full py-4 text-lg" disabled={busy}>{busy ? 'Claiming…' : 'Claim this code'}</button>
+          <form onSubmit={claim} className="space-y-4">
+            <KindnessMessage d={page} preview />
+            <div className="card space-y-4">
+              <MessageFields d={d} set={set} busy={busy} addPhoto={addPhoto} removePhoto={() => set('photo_url', null)} />
+              {err && <Notice kind="error">{err}</Notice>}
+              <button className="btn-orange w-full py-4 text-lg" disabled={busy}>{busy ? 'Working…' : 'Claim and go live'}</button>
+            </div>
           </form>
         )}
       </div>
