@@ -60,6 +60,12 @@ export default function AuthBox({ title = 'Log in or sign up', intro, redirectPa
       if (mode === 'signup') {
         const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: redirect, data: role ? { role } : undefined } })
         if (error) throw error
+        // Email already has an account: Supabase sends no email and returns a user with no identities.
+        if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          setPassword('')
+          setMode('login')
+          return setMsg({ kind: 'error', text: 'You already have an account with this email. No new email was sent. Type your password below and tap Log in. If you forgot it, tap "Forgot your password?".' })
+        }
         if (!data.session) setMsg({ kind: 'ok', text: 'Almost done! Check your email (look in Spam too) and tap the link to confirm. It will bring you right back here, logged in.' })
       } else if (mode === 'login') {
         const { error } = await supabase.auth.signInWithPassword({ email, password })
