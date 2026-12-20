@@ -92,3 +92,17 @@ export function cleanLink(raw) {
   }
   return isSafeLink(v) ? v : ''
 }
+
+// Words found in the message become links inside it. Anything else shows as a button under the message.
+export function splitLinks(message, links) {
+  const parts = messageParts(message, links)
+  const used = new Set(parts.filter((x) => x.href).map((x) => x.href + '|' + x.text.toLowerCase()))
+  const buttons = []
+  for (const l of Array.isArray(links) ? links : []) {
+    const t = String(l?.t || '').trim()
+    if (!t || !isSafeLink(l?.u)) continue
+    if (used.has(l.u + '|' + t.toLowerCase())) continue
+    buttons.push({ text: t, href: l.u })
+  }
+  return { parts, buttons }
+}

@@ -17,7 +17,7 @@ export function LinkBox({ message, links, onChange }) {
     <div className="space-y-3 rounded-2xl border border-neutral-300 p-3 dark:border-neutral-700">
       <div>
         <p className="label mb-0">Add a link (optional)</p>
-        <p className="muted text-sm">Make a word in your message clickable. Like "Book" going to your booking page.</p>
+        <p className="muted text-sm">Add a button like "Book me" under your message. Or type a word that is already in your message, and that word becomes the link.</p>
       </div>
       {links.map((l, i) => {
         const t = String(l.t || '').trim()
@@ -25,10 +25,10 @@ export function LinkBox({ message, links, onChange }) {
         const ok = !!cleanLink(l.u)
         return (
           <div key={i} className="space-y-2 rounded-xl bg-neutral-100 p-3 dark:bg-neutral-800">
-            <label className="block" htmlFor={`lt${i}`}><span className="label">Words people tap</span>
-              <input id={`lt${i}`} className="input text-lg" maxLength={40} value={l.t || ''} onChange={(e) => upd(i, 't', e.target.value)} placeholder="Book" /></label>
-            {t && !inMsg && <p className="text-sm font-bold text-red-600">Those words are not in your message yet. Type them in your message exactly the same.</p>}
-            {t && inMsg && <p className="text-sm font-bold text-green-700 dark:text-green-400">Found in your message.</p>}
+            <label className="block" htmlFor={`lt${i}`}><span className="label">Button name or word</span>
+              <input id={`lt${i}`} className="input text-lg" maxLength={40} value={l.t || ''} onChange={(e) => upd(i, 't', e.target.value)} placeholder="Book me" /></label>
+            {t && !inMsg && <p className="text-sm font-bold text-green-700 dark:text-green-400">This shows as a button under your message.</p>}
+            {t && inMsg && <p className="text-sm font-bold text-green-700 dark:text-green-400">This word is in your message, so the word becomes the link.</p>}
             <label className="block" htmlFor={`lu${i}`}><span className="label">Where it goes</span>
               <input id={`lu${i}`} className="input text-lg" inputMode="url" autoCapitalize="none" autoCorrect="off" maxLength={300} value={l.u || ''} onChange={(e) => upd(i, 'u', e.target.value)} placeholder="yourshop.com/book" /></label>
             <p className="muted text-sm">{!String(l.u || '').trim() ? 'Type a web address, a phone number, or an email.' : ok ? 'Looks good.' : 'That does not look like a web address, phone number or email.'}</p>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import QRCode from 'qrcode'
-import { DEFAULT_MESSAGE, fontCss, kindUrl, loadKindnessFonts, messageParts } from '../lib/kindness'
+import { DEFAULT_MESSAGE, fontCss, kindUrl, loadKindnessFonts, splitLinks } from '../lib/kindness'
 
 // What a person sees after scanning: business name, the Host's quoted message, who said it,
 // and an optional photo behind it that is faded so the message stays the focus.
@@ -15,6 +15,8 @@ export function KindnessMessage({ d, preview = false }) {
   const by = hidden ? '' : d.said_by
   const photo = hidden ? null : d.photo
   const k = preview ? 0.75 : 1
+  const { parts, buttons } = hidden ? { parts: [{ text: message }], buttons: [] } : splitLinks(message, d.links)
+  const accent = d.biz_color || '#FF6A00'
   return (
     <div className={`relative overflow-hidden bg-black text-white ${preview ? 'h-[380px] rounded-3xl' : 'min-h-[100dvh]'}`}>
       {photo && <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover" />}
@@ -22,12 +24,19 @@ export function KindnessMessage({ d, preview = false }) {
       <p className="absolute left-5 top-5 text-sm font-bold text-orange">Us In It</p>
       <div className="absolute inset-x-6 top-1/2 -translate-y-1/2 break-words">
         {business && <p className="mb-4 leading-tight" style={{ ...fontCss(d.biz_font ?? 0, 32 * k), color: d.biz_color || '#FF6A00' }}>{business}</p>}
-        <p className="leading-snug text-white" style={fontCss(d.msg_font ?? 1, 26 * k)}>{'\u201C'}{hidden ? message : messageParts(message, d.links).map((x, i) => x.href
+        <p className="leading-snug text-white" style={fontCss(d.msg_font ?? 1, 26 * k)}>{'\u201C'}{parts.map((x, i) => x.href
           ? (preview
             ? <span key={i} className="underline decoration-2 underline-offset-4" style={{ color: d.biz_color || '#FF6A00' }}>{x.text}</span>
             : <a key={i} href={x.href} target="_blank" rel="noopener noreferrer nofollow" className="underline decoration-2 underline-offset-4" style={{ color: d.biz_color || '#FF6A00' }}>{x.text}</a>)
           : <span key={i}>{x.text}</span>)}{'\u201D'}</p>
         {by && <p className="mt-4 leading-snug text-neutral-300" style={fontCss(d.by_font ?? 1, 17 * k)}>{by}</p>}
+        {buttons.length > 0 && (
+          <div className="mt-6 flex flex-wrap gap-3">
+            {buttons.map((b, i) => preview
+              ? <span key={i} className="rounded-full px-5 py-2 font-bold text-black" style={{ background: accent, fontSize: `${Math.round(17 * k)}px` }}>{b.text}</span>
+              : <a key={i} href={b.href} target="_blank" rel="noopener noreferrer nofollow" className="rounded-full px-6 py-3 text-lg font-bold text-black" style={{ background: accent }}>{b.text}</a>)}
+          </div>
+        )}
       </div>
       {preview
         ? <span className="absolute bottom-4 left-5 text-xs text-neutral-400">Host sign in</span>
