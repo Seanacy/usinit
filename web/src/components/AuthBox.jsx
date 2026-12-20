@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase, SUPABASE_URL, KEY as ANON_KEY } from '../lib/supabase'
 import { Notice } from './Layout'
 
-export default function AuthBox({ title = 'Log in or sign up', intro, redirectPath, allowSignup = true, role, startMode }) {
+export default function AuthBox({ title = 'Log in or sign up', intro, redirectPath, allowSignup = true, role, startMode, simple = false }) {
   const [mode, setMode] = useState(startMode || (allowSignup ? 'signup' : 'login'))
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -87,7 +87,7 @@ export default function AuthBox({ title = 'Log in or sign up', intro, redirectPa
       {intro && !['reset', 'link', 'text'].includes(mode) && <p className="muted mb-4">{intro}</p>}
       {mode === 'text' && <p className="muted mb-4">For accounts made with a phone number. Type it below and we'll text you a sign-in link.</p>}
       {mode === 'link' && <p className="muted mb-4">No password needed. We'll email you a link that signs you in.</p>}
-      {allowSignup && !['reset', 'link', 'text'].includes(mode) && (
+      {allowSignup && !simple && !['reset', 'link', 'text'].includes(mode) && (
         <div className="mb-4 grid grid-cols-2 gap-2">
           <button type="button" onClick={() => setMode('signup')} className={mode === 'signup' ? 'btn-black' : 'btn-outline'}>Sign up</button>
           <button type="button" onClick={() => setMode('login')} className={mode === 'login' ? 'btn-black' : 'btn-outline'}>Log in</button>
@@ -122,9 +122,17 @@ export default function AuthBox({ title = 'Log in or sign up', intro, redirectPa
       {mode === 'login' && (
         <button type="button" className="btn-outline mt-2 w-full" onClick={() => { setMode('text'); setMsg(null) }}>Signed up with a phone? Text me a sign-in link</button>
       )}
-      <button type="button" className="mt-3 block text-sm font-bold underline" onClick={() => { setMode(['reset', 'link', 'text'].includes(mode) ? 'login' : 'reset'); setMsg(null) }}>
-        {['reset', 'link', 'text'].includes(mode) ? 'Back to log in' : 'Forgot your password?'}
-      </button>
+      {simple && mode === 'signup' && (
+        <button type="button" className="mt-4 block text-base font-bold underline" onClick={() => { setMode('login'); setMsg(null) }}>Already a Host? Log in</button>
+      )}
+      {simple && mode === 'login' && (
+        <button type="button" className="mt-4 block text-base font-bold underline" onClick={() => { setMode('signup'); setMsg(null) }}>New here? Sign up</button>
+      )}
+      {!(simple && mode === 'signup') && (
+        <button type="button" className="mt-3 block text-sm font-bold underline" onClick={() => { setMode(['reset', 'link', 'text'].includes(mode) ? 'login' : 'reset'); setMsg(null) }}>
+          {['reset', 'link', 'text'].includes(mode) ? 'Back to log in' : 'Forgot your password?'}
+        </button>
+      )}
     </div>
   )
 }
