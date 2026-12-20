@@ -164,12 +164,14 @@ function PlaceEditor({ place, userId, onSaved }) {
       {place.hidden && <Notice kind="error">Us In It hid your message. Contact us if you think that's a mistake.</Notice>}
       {!place.hidden && place.photo_hidden && <Notice kind="error">Us In It hid your photo. Contact us if you think that's a mistake.</Notice>}
 
-      <KindnessMessage d={page} preview />
+      <div className="space-y-4">
+      <div className="sticky top-16 z-20 -mx-4 bg-white px-4 pb-2 pt-2 dark:bg-ink"><KindnessMessage d={page} preview compact /></div>
 
       <div className="card space-y-4">
         <h2 className="h2">Your message page</h2>
         <MessageFields d={d} set={set} busy={busy} addPhoto={addPhoto} removePhoto={removePhoto} />
         <button type="button" className="btn-orange w-full py-3" disabled={busy} onClick={() => save(PAGE_KEYS, 'Saved. Your page is updated.')}>{busy ? 'Saving…' : 'Save my message page'}</button>
+      </div>
       </div>
 
       <div className="card space-y-4">

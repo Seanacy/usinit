@@ -6,7 +6,7 @@ import { DEFAULT_MESSAGE, fontCss, kindUrl, loadKindnessFonts, splitLinks } from
 // What a person sees after scanning: business name, the Host's quoted message, who said it,
 // and an optional photo behind it that is faded so the message stays the focus.
 // d = { business, message, said_by, photo, fade, biz_font, msg_font, by_font, biz_color, hidden }
-export function KindnessMessage({ d, preview = false }) {
+export function KindnessMessage({ d, preview = false, compact = false }) {
   useEffect(() => { loadKindnessFonts() }, [])
   // When Us In It hides a page, everything the Host wrote is replaced by the default message.
   const hidden = !!d.hidden
@@ -14,11 +14,11 @@ export function KindnessMessage({ d, preview = false }) {
   const message = hidden ? DEFAULT_MESSAGE : (d.message || DEFAULT_MESSAGE)
   const by = hidden ? '' : d.said_by
   const photo = hidden ? null : d.photo
-  const k = preview ? 0.75 : 1
+  const k = compact ? 0.6 : preview ? 0.75 : 1
   const { parts, buttons } = hidden ? { parts: [{ text: message }], buttons: [] } : splitLinks(message, d.links)
   const accent = d.biz_color || '#FF6A00'
   return (
-    <div className={`relative overflow-hidden bg-black text-white ${preview ? 'h-[380px] rounded-3xl' : 'min-h-[100dvh]'}`}>
+    <div className={`relative overflow-hidden bg-black text-white ${compact ? 'h-[270px] rounded-3xl' : preview ? 'h-[380px] rounded-3xl' : 'min-h-[100dvh]'}`}>
       {photo && <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover" />}
       {photo && <div className="absolute inset-0 bg-black" style={{ opacity: (d.fade ?? 70) / 100 }} />}
       <p className="absolute left-5 top-5 text-sm font-bold text-orange">Us In It</p>

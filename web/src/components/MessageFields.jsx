@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Swatches } from './KindnessParts'
 import { FONTS, PAGE_COLORS, cleanLink } from '../lib/kindness'
 
@@ -43,41 +44,65 @@ export function LinkBox({ message, links, onChange }) {
 
 // Every message page field: business name, message, link, who said it, photo.
 // Used on the claim page and on the Host page.
-export function MessageFields({ d, set, busy, addPhoto, removePhoto }) {
+function Section({ id, title, hint, open, setOpen, children }) {
+  const on = open === id
   return (
-    <>
-      <label className="block" htmlFor="bn"><span className="label">Business name</span>
-        <input id="bn" className="input text-lg" maxLength={30} value={d.business_name || ''} onChange={(e) => set('business_name', e.target.value)} /></label>
-      <div><span className="label">Business name color</span><Swatches list={PAGE_COLORS} value={d.biz_color} onPick={(c) => set('biz_color', c)} label="Business name color" /></div>
-      <div><label className="label" htmlFor="bf">Business name font</label><FontSelect id="bf" value={d.biz_font} onChange={(v) => set('biz_font', v)} /></div>
+    <div className="rounded-2xl border border-neutral-300 dark:border-neutral-700">
+      <button type="button" aria-expanded={on} onClick={() => setOpen(on ? '' : id)} className="flex w-full items-center justify-between px-4 py-3 text-left">
+        <span className="text-lg font-bold">{title}{hint && <span className="muted ml-2 text-sm font-normal">{hint}</span>}</span>
+        <span aria-hidden className="text-2xl font-bold">{on ? '\u2212' : '+'}</span>
+      </button>
+      {on && <div className="space-y-4 px-4 pb-4">{children}</div>}
+    </div>
+  )
+}
 
-      <label className="block" htmlFor="m"><span className="label">Your message <span className="muted font-normal">({(d.message || '').length}/120)</span></span>
-        <textarea id="m" rows={3} className="input text-lg" maxLength={120} value={d.message || ''} onChange={(e) => set('message', e.target.value)} /></label>
-      <div><label className="label" htmlFor="mf">Message font</label><FontSelect id="mf" value={d.msg_font} onChange={(v) => set('msg_font', v)} /></div>
+export function MessageFields({ d, set, busy, addPhoto, removePhoto }) {
+  const [open, setOpen] = useState('name')
+  return (
+    <div className="space-y-3">
+      <Section id="name" title="Business name" open={open} setOpen={setOpen}>
+        <label className="block" htmlFor="bn"><span className="label">Business name</span>
+          <input id="bn" className="input text-lg" maxLength={30} value={d.business_name || ''} onChange={(e) => set('business_name', e.target.value)} /></label>
+        <div><span className="label">Business name color</span><Swatches list={PAGE_COLORS} value={d.biz_color} onPick={(c) => set('biz_color', c)} label="Business name color" /></div>
+        <div><label className="label" htmlFor="bf">Business name font</label><FontSelect id="bf" value={d.biz_font} onChange={(v) => set('biz_font', v)} /></div>
+      </Section>
 
-      <LinkBox message={d.message || ''} links={d.links || []} onChange={(l) => set('links', l)} />
+      <Section id="msg" title="Your message" open={open} setOpen={setOpen}>
+        <label className="block" htmlFor="m"><span className="label">Your message <span className="muted font-normal">({(d.message || '').length}/120)</span></span>
+          <textarea id="m" rows={3} className="input text-lg" maxLength={120} value={d.message || ''} onChange={(e) => set('message', e.target.value)} /></label>
+        <div><label className="label" htmlFor="mf">Message font</label><FontSelect id="mf" value={d.msg_font} onChange={(v) => set('msg_font', v)} /></div>
+      </Section>
 
-      <label className="block" htmlFor="by"><span className="label">Who said it</span>
-        <input id="by" className="input text-lg" maxLength={30} value={d.said_by || ''} onChange={(e) => set('said_by', e.target.value)} placeholder="Marcus, owner" /></label>
-      <div><label className="label" htmlFor="byf">Who said it font</label><FontSelect id="byf" value={d.by_font} onChange={(v) => set('by_font', v)} /></div>
+      <Section id="link" title="Add a link" hint="optional" open={open} setOpen={setOpen}>
+        <LinkBox message={d.message || ''} links={d.links || []} onChange={(l) => set('links', l)} />
+      </Section>
 
-      <div className="space-y-2">
-        <span className="label">Photo behind your message (optional)</span>
-        <div className="flex gap-2">
-          <label className="btn-outline flex-1 cursor-pointer py-2">{d.photo_url ? 'Change photo' : 'Add a photo'}
-            <input type="file" accept="image/*" className="hidden" onChange={addPhoto} disabled={busy} /></label>
-          {d.photo_url && <button type="button" className="btn-outline py-2" onClick={removePhoto} disabled={busy}>Remove</button>}
-        </div>
-        {d.photo_url && (
-          <div className="flex items-center gap-3">
-            <label htmlFor="fade" className="text-sm font-bold">Fade</label>
-            <input id="fade" type="range" min={55} max={85} step={5} className="flex-1" value={d.fade} onChange={(e) => set('fade', Number(e.target.value))} />
-            <span className="w-10 text-right text-sm font-bold">{d.fade}%</span>
+      <Section id="by" title="Who said it" open={open} setOpen={setOpen}>
+        <label className="block" htmlFor="by"><span className="label">Who said it</span>
+          <input id="by" className="input text-lg" maxLength={30} value={d.said_by || ''} onChange={(e) => set('said_by', e.target.value)} placeholder="Marcus, owner" /></label>
+        <div><label className="label" htmlFor="byf">Who said it font</label><FontSelect id="byf" value={d.by_font} onChange={(v) => set('by_font', v)} /></div>
+      </Section>
+
+      <Section id="photo" title="Photo" hint="optional" open={open} setOpen={setOpen}>
+        <div className="space-y-2">
+          <span className="label">Photo behind your message</span>
+          <div className="flex gap-2">
+            <label className="btn-outline flex-1 cursor-pointer py-2">{d.photo_url ? 'Change photo' : 'Add a photo'}
+              <input type="file" accept="image/*" className="hidden" onChange={addPhoto} disabled={busy} /></label>
+            {d.photo_url && <button type="button" className="btn-outline py-2" onClick={removePhoto} disabled={busy}>Remove</button>}
           </div>
-        )}
-        <p className="muted text-sm">The photo fades on its own so your message stays easy to read.</p>
-      </div>
-    </>
+          {d.photo_url && (
+            <div className="flex items-center gap-3">
+              <label htmlFor="fade" className="text-sm font-bold">Fade</label>
+              <input id="fade" type="range" min={55} max={85} step={5} className="flex-1" value={d.fade} onChange={(e) => set('fade', Number(e.target.value))} />
+              <span className="w-10 text-right text-sm font-bold">{d.fade}%</span>
+            </div>
+          )}
+          <p className="muted text-sm">The photo fades on its own so your message stays easy to read. Watch the preview at the top as you slide.</p>
+        </div>
+      </Section>
+    </div>
   )
 }
 

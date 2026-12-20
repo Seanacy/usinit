@@ -133,7 +133,7 @@ function ClaimKindness({ code }) {
         {session === null && <AuthBox title="Sign up to claim it" intro="Takes one minute. We email you a link to confirm." startMode="signup" simple noPhone redirectPath={`/k/${code}`} />}
         {session && (
           <form onSubmit={claim} className="space-y-4">
-            <KindnessMessage d={page} preview />
+            <div className="sticky top-0 z-20 -mx-4 bg-white px-4 pb-2 pt-2 dark:bg-ink"><KindnessMessage d={page} preview compact /></div>
             <div className="card space-y-4">
               <MessageFields d={d} set={set} busy={busy} addPhoto={addPhoto} removePhoto={() => set('photo_url', null)} />
               {err && <Notice kind="error">{err}</Notice>}
