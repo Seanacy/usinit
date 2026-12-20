@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import QRCode from 'qrcode'
 import { supabase, uploadPhoto, useSession } from '../lib/supabase'
 import AuthBox from '../components/AuthBox'
 import { Notice, Spinner } from '../components/Layout'
 import { KindnessCard, KindnessMessage, Swatches } from '../components/KindnessParts'
-import { FontSelect, MessageFields, readLinks } from '../components/MessageFields'
+import { FontSelect, MessageFields, Section, readLinks } from '../components/MessageFields'
 import { CARD_COLORS, FONTS, PAGE_COLORS, QR_COLORS, QR_SIZES, cleanLink, kindUrl, shrinkPhoto } from '../lib/kindness'
 
 // /host: Host sign in, Become a Host, and the Host's account page.
@@ -103,11 +103,30 @@ const PAGE_KEYS = ['business_name', 'biz_color', 'biz_font', 'message', 'links',
 const CARD_KEYS = ['card_text', 'card_font', 'card_color', 'scan_font', 'scan_color', 'url_color', 'qr_color', 'qr_size']
 
 
+// Shows the printed card smaller so it can stay pinned on screen while you edit it.
+function PinnedCard({ children }) {
+  const ref = useRef(null)
+  const [h, setH] = useState(320)
+  useEffect(() => {
+    if (!ref.current) return undefined
+    const ro = new ResizeObserver(() => setH(ref.current.offsetHeight || 320))
+    ro.observe(ref.current)
+    return () => ro.disconnect()
+  }, [])
+  const k = Math.min(0.62, 250 / h)
+  return (
+    <div className="overflow-hidden" style={{ height: Math.round(h * k) }}>
+      <div ref={ref} style={{ transform: `scale(${k})`, transformOrigin: 'top center' }}>{children}</div>
+    </div>
+  )
+}
+
 function PlaceEditor({ place, userId, onSaved }) {
   const [d, setD] = useState(place)
   const [msg, setMsg] = useState(null)
   const [busy, setBusy] = useState(false)
   const [printing, setPrinting] = useState(false)
+  const [cardOpen, setCardOpen] = useState('sentence')
   const set = (k, v) => setD((x) => ({ ...x, [k]: v }))
   const url = kindUrl(place.code)
 
@@ -176,22 +195,34 @@ function PlaceEditor({ place, userId, onSaved }) {
 
       <div className="card space-y-4">
         <h2 className="h2">Your printed card</h2>
-        <KindnessCard d={d} code={place.code} size={d.qr_size} />
-        <label className="block" htmlFor="ct"><span className="label">Top sentence <span className="muted font-normal">({(d.card_text || '').length}/40)</span></span>
-          <input id="ct" className="input text-lg" maxLength={40} value={d.card_text || ''} onChange={(e) => set('card_text', e.target.value)} /></label>
-        <div><label className="label" htmlFor="cf">Sentence font</label><FontSelect id="cf" value={d.card_font} onChange={(v) => set('card_font', v)} /></div>
-        <div><span className="label">Sentence color</span><Swatches list={CARD_COLORS} value={d.card_color} onPick={(c) => set('card_color', c)} label="Sentence color" /></div>
-        <div className="rounded-xl bg-neutral-100 p-3 text-sm dark:bg-neutral-800">🔒 The word "Scan." is locked. You can change its font and color.</div>
-        <div><label className="label" htmlFor="sf">"Scan." font</label><FontSelect id="sf" value={d.scan_font} onChange={(v) => set('scan_font', v)} /></div>
-        <div><span className="label">"Scan." color</span><Swatches list={CARD_COLORS} value={d.scan_color} onPick={(c) => set('scan_color', c)} label="Scan color" /></div>
-        <div className="rounded-xl bg-neutral-100 p-3 text-sm dark:bg-neutral-800">🔒 usinit.com is locked. You can change its color.</div>
-        <div><span className="label">usinit.com color</span><Swatches list={CARD_COLORS} value={d.url_color} onPick={(c) => set('url_color', c)} label="Website color" /></div>
-        <div><span className="label">QR code color <span className="muted font-normal">(dark colors scan best)</span></span><Swatches list={QR_COLORS} value={d.qr_color} onPick={(c) => set('qr_color', c)} label="QR code color" /></div>
-        <div>
-          <span className="label">QR code size</span>
-          <div className="grid grid-cols-3 gap-2">
-            {QR_SIZES.map(([k, n]) => <button key={k} type="button" aria-pressed={d.qr_size === k} onClick={() => set('qr_size', k)} className={`rounded-xl border-2 py-2 font-bold ${d.qr_size === k ? 'border-orange bg-orange/15' : 'border-neutral-300 dark:border-neutral-600'}`}>{n}</button>)}
-          </div>
+        <div className="sticky top-16 z-20 -mx-5 border-b border-neutral-200 bg-white px-5 pb-2 pt-2 dark:border-neutral-700 dark:bg-neutral-900">
+          <PinnedCard><KindnessCard d={d} code={place.code} size={d.qr_size} /></PinnedCard>
+        </div>
+        <div className="space-y-3">
+          <Section id="sentence" title="Top sentence" open={cardOpen} setOpen={setCardOpen}>
+            <label className="block" htmlFor="ct"><span className="label">Top sentence <span className="muted font-normal">({(d.card_text || '').length}/40)</span></span>
+              <input id="ct" className="input text-lg" maxLength={40} value={d.card_text || ''} onChange={(e) => set('card_text', e.target.value)} /></label>
+            <div><label className="label" htmlFor="cf">Sentence font</label><FontSelect id="cf" value={d.card_font} onChange={(v) => set('card_font', v)} /></div>
+            <div><span className="label">Sentence color</span><Swatches list={CARD_COLORS} value={d.card_color} onPick={(c) => set('card_color', c)} label="Sentence color" /></div>
+          </Section>
+          <Section id="scan" title={'"Scan." word'} open={cardOpen} setOpen={setCardOpen}>
+            <div className="rounded-xl bg-neutral-100 p-3 text-sm dark:bg-neutral-800">🔒 The word "Scan." is locked. You can change its font and color.</div>
+            <div><label className="label" htmlFor="sf">"Scan." font</label><FontSelect id="sf" value={d.scan_font} onChange={(v) => set('scan_font', v)} /></div>
+            <div><span className="label">"Scan." color</span><Swatches list={CARD_COLORS} value={d.scan_color} onPick={(c) => set('scan_color', c)} label="Scan color" /></div>
+          </Section>
+          <Section id="url" title="usinit.com color" open={cardOpen} setOpen={setCardOpen}>
+            <div className="rounded-xl bg-neutral-100 p-3 text-sm dark:bg-neutral-800">🔒 usinit.com is locked. You can change its color.</div>
+            <div><span className="label">usinit.com color</span><Swatches list={CARD_COLORS} value={d.url_color} onPick={(c) => set('url_color', c)} label="Website color" /></div>
+          </Section>
+          <Section id="qr" title="QR code" open={cardOpen} setOpen={setCardOpen}>
+            <div><span className="label">QR code color <span className="muted font-normal">(dark colors scan best)</span></span><Swatches list={QR_COLORS} value={d.qr_color} onPick={(c) => set('qr_color', c)} label="QR code color" /></div>
+            <div>
+              <span className="label">QR code size</span>
+              <div className="grid grid-cols-3 gap-2">
+                {QR_SIZES.map(([k, n]) => <button key={k} type="button" aria-pressed={d.qr_size === k} onClick={() => set('qr_size', k)} className={`rounded-xl border-2 py-2 font-bold ${d.qr_size === k ? 'border-orange bg-orange/15' : 'border-neutral-300 dark:border-neutral-600'}`}>{n}</button>)}
+              </div>
+            </div>
+          </Section>
         </div>
         <button type="button" className="btn-orange w-full py-3" disabled={busy} onClick={() => save(CARD_KEYS, 'Saved. Your card is updated.')}>{busy ? 'Saving…' : 'Save my card'}</button>
         <div className="grid grid-cols-2 gap-2">

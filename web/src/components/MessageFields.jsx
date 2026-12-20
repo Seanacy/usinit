@@ -44,7 +44,7 @@ export function LinkBox({ message, links, onChange }) {
 
 // Every message page field: business name, message, link, who said it, photo.
 // Used on the claim page and on the Host page.
-function Section({ id, title, hint, open, setOpen, children }) {
+export function Section({ id, title, hint, open, setOpen, children }) {
   const on = open === id
   return (
     <div className="rounded-2xl border border-neutral-300 dark:border-neutral-700">
