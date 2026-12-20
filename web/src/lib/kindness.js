@@ -50,3 +50,45 @@ export async function shrinkPhoto(file, max = 1400) {
     return new File([blob], 'photo.jpg', { type: 'image/jpeg' })
   } catch { return file }
 }
+
+// ---- Links inside a Host message ----
+// links = [{ t: 'Book', u: 'https://...' }]. The first time the words t show up in the message, they become the link.
+const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+export function messageParts(message, links) {
+  const found = []
+  for (const l of Array.isArray(links) ? links : []) {
+    const t = String(l?.t || '').trim()
+    if (!t || !isSafeLink(l?.u)) continue
+    const m = new RegExp(esc(t), 'i').exec(message)
+    if (!m) continue
+    const a = m.index, b = a + m[0].length
+    if (found.some((f) => a < f.b && b > f.a)) continue
+    found.push({ a, b, href: l.u })
+  }
+  found.sort((x, y) => x.a - y.a)
+  const out = []
+  let at = 0
+  for (const f of found) {
+    if (f.a > at) out.push({ text: message.slice(at, f.a) })
+    out.push({ text: message.slice(f.a, f.b), href: f.href })
+    at = f.b
+  }
+  if (at < message.length) out.push({ text: message.slice(at) })
+  return out.length ? out : [{ text: message }]
+}
+// Same rule the database uses: https web addresses, phone numbers, email addresses.
+export const isSafeLink = (u) => typeof u === 'string' && u.length <= 300 && /^(https:\/\/[^\s<>"]+|tel:\+?[0-9][0-9 ().-]{5,19}|mailto:[^\s<>"@]+@[^\s<>"@]+)$/.test(u)
+// Turns what a Host types into a safe address. Returns '' if it can't.
+export function cleanLink(raw) {
+  let v = String(raw || '').trim()
+  if (!v) return ''
+  if (/^tel:/i.test(v) || /^mailto:/i.test(v)) return isSafeLink(v) ? v : ''
+  if (/^[+()\d][\d\s().+-]{5,}$/.test(v)) v = 'tel:' + v.replace(/[^\d+]/g, '')
+  else if (/^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(v)) v = 'mailto:' + v
+  else {
+    v = v.replace(/^http:\/\//i, '')
+    if (!/^https:\/\//i.test(v)) v = 'https://' + v.replace(/^\/+/, '')
+    if (!/^https:\/\/[^\s/]+\.[^\s/]+/i.test(v)) return ''
+  }
+  return isSafeLink(v) ? v : ''
+}

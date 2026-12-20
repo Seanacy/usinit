@@ -42,6 +42,7 @@ export default function AdminKindness() {
           <p className="text-lg font-extrabold">{r.business || 'No name'} <span className="muted text-sm font-normal">· {r.code}</span></p>
           <p className="text-sm">{r.host_name || 'No name'} · {r.email || 'no email'} · {r.scans} scans</p>
           <p className={r.hidden ? 'line-through opacity-60' : ''}>{'\u201C'}{r.message}{'\u201D'}{r.said_by ? ` ${r.said_by}` : ''}</p>
+          {Array.isArray(r.links) && r.links.length > 0 && <p className="break-all text-sm text-neutral-500">Links: {r.links.map((l) => `${l.t} → ${l.u}`).join('  |  ')}</p>}
           <p className="text-sm">Card sentence: <b>{r.card_text}</b></p>
           {r.photo && <img src={r.photo} alt="" className={`h-24 rounded-lg object-cover ${r.photo_hidden ? 'opacity-30' : ''}`} />}
           <div className="flex flex-wrap gap-2">

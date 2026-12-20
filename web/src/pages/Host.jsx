@@ -4,7 +4,7 @@ import { supabase, uploadPhoto, useSession } from '../lib/supabase'
 import AuthBox from '../components/AuthBox'
 import { Notice, Spinner } from '../components/Layout'
 import { KindnessCard, KindnessMessage, Swatches } from '../components/KindnessParts'
-import { CARD_COLORS, FONTS, PAGE_COLORS, QR_COLORS, QR_SIZES, kindUrl, shrinkPhoto } from '../lib/kindness'
+import { CARD_COLORS, FONTS, PAGE_COLORS, QR_COLORS, QR_SIZES, cleanLink, kindUrl, shrinkPhoto } from '../lib/kindness'
 
 // /host: Host sign in, Become a Host, and the Host's account page.
 export default function Host() {
@@ -98,7 +98,7 @@ function MakePlace({ first, onDone, onCancel }) {
   )
 }
 
-const PAGE_KEYS = ['business_name', 'biz_color', 'biz_font', 'message', 'msg_font', 'said_by', 'by_font', 'fade']
+const PAGE_KEYS = ['business_name', 'biz_color', 'biz_font', 'message', 'links', 'msg_font', 'said_by', 'by_font', 'fade']
 const CARD_KEYS = ['card_text', 'card_font', 'card_color', 'scan_font', 'scan_color', 'url_color', 'qr_color', 'qr_size']
 
 function FontSelect({ id, value, onChange }) {
@@ -106,6 +106,38 @@ function FontSelect({ id, value, onChange }) {
     <select id={id} className="input" value={value} onChange={(e) => onChange(Number(e.target.value))}>
       {FONTS.map((f, i) => <option key={f.name} value={i}>{f.name}</option>)}
     </select>
+  )
+}
+
+
+// Up to 3 links. The Host types the words from their message that should be clickable, and where it goes.
+function LinkBox({ message, links, onChange }) {
+  const upd = (i, k, v) => onChange(links.map((l, j) => (j === i ? { ...l, [k]: v } : l)))
+  return (
+    <div className="space-y-3 rounded-2xl border border-neutral-300 p-3 dark:border-neutral-700">
+      <div>
+        <p className="label mb-0">Add a link (optional)</p>
+        <p className="muted text-sm">Make a word in your message clickable. Like "Book" going to your booking page.</p>
+      </div>
+      {links.map((l, i) => {
+        const t = String(l.t || '').trim()
+        const inMsg = t && message.toLowerCase().includes(t.toLowerCase())
+        const ok = !!cleanLink(l.u)
+        return (
+          <div key={i} className="space-y-2 rounded-xl bg-neutral-100 p-3 dark:bg-neutral-800">
+            <label className="block" htmlFor={`lt${i}`}><span className="label">Words people tap</span>
+              <input id={`lt${i}`} className="input text-lg" maxLength={40} value={l.t || ''} onChange={(e) => upd(i, 't', e.target.value)} placeholder="Book" /></label>
+            {t && !inMsg && <p className="text-sm font-bold text-red-600">Those words are not in your message yet. Type them in your message exactly the same.</p>}
+            {t && inMsg && <p className="text-sm font-bold text-green-700 dark:text-green-400">Found in your message.</p>}
+            <label className="block" htmlFor={`lu${i}`}><span className="label">Where it goes</span>
+              <input id={`lu${i}`} className="input text-lg" inputMode="url" autoCapitalize="none" autoCorrect="off" maxLength={300} value={l.u || ''} onChange={(e) => upd(i, 'u', e.target.value)} placeholder="yourshop.com/book" /></label>
+            <p className="muted text-sm">{!String(l.u || '').trim() ? 'Type a web address, a phone number, or an email.' : ok ? 'Looks good.' : 'That does not look like a web address, phone number or email.'}</p>
+            <button type="button" className="btn-outline py-2" onClick={() => onChange(links.filter((_, j) => j !== i))}>Remove this link</button>
+          </div>
+        )
+      })}
+      {links.length < 3 && <button type="button" className="btn-outline w-full py-2" onClick={() => onChange([...links, { t: '', u: '' }])}>+ Add a link</button>}
+    </div>
   )
 }
 
@@ -120,6 +152,12 @@ function PlaceEditor({ place, userId, onSaved }) {
   async function save(keys, ok) {
     setMsg(null); setBusy(true)
     const p = Object.fromEntries(keys.map((k) => [k, d[k]]))
+    if (keys.includes('links')) {
+      const rows = (d.links || []).filter((l) => String(l.t || '').trim() || String(l.u || '').trim())
+      const bad = rows.find((l) => !String(l.t || '').trim() || !cleanLink(l.u))
+      if (bad) { setBusy(false); return setMsg({ kind: 'error', text: 'Check your links. Each one needs the words to click and a web address, phone number or email.' }) }
+      p.links = rows.map((l) => ({ t: String(l.t).trim(), u: cleanLink(l.u) }))
+    }
     const { error } = await supabase.rpc('host_save_place', { p_id: place.id, p })
     setBusy(false)
     if (error) return setMsg({ kind: 'error', text: error.message })
@@ -155,7 +193,7 @@ function PlaceEditor({ place, userId, onSaved }) {
 
   if (printing) return <PrintCard d={d} code={place.code} onBack={() => setPrinting(false)} />
 
-  const page = { business: d.business_name, message: d.message, said_by: d.said_by, photo: d.photo_hidden ? null : d.photo_url, fade: d.fade, biz_font: d.biz_font, msg_font: d.msg_font, by_font: d.by_font, biz_color: d.biz_color, hidden: false }
+  const page = { business: d.business_name, message: d.message, said_by: d.said_by, photo: d.photo_hidden ? null : d.photo_url, fade: d.fade, biz_font: d.biz_font, msg_font: d.msg_font, by_font: d.by_font, biz_color: d.biz_color, links: (d.links || []).map((l) => ({ t: l.t, u: cleanLink(l.u) })), hidden: false }
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 text-center">
@@ -177,6 +215,8 @@ function PlaceEditor({ place, userId, onSaved }) {
         <label className="block" htmlFor="m"><span className="label">Your message <span className="muted font-normal">({(d.message || '').length}/120)</span></span>
           <textarea id="m" rows={3} className="input text-lg" maxLength={120} value={d.message || ''} onChange={(e) => set('message', e.target.value)} /></label>
         <div><label className="label" htmlFor="mf">Message font</label><FontSelect id="mf" value={d.msg_font} onChange={(v) => set('msg_font', v)} /></div>
+
+        <LinkBox message={d.message || ''} links={d.links || []} onChange={(l) => set('links', l)} />
 
         <label className="block" htmlFor="by"><span className="label">Who said it</span>
           <input id="by" className="input text-lg" maxLength={30} value={d.said_by || ''} onChange={(e) => set('said_by', e.target.value)} placeholder="Marcus, owner" /></label>

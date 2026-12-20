@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import QRCode from 'qrcode'
-import { DEFAULT_MESSAGE, fontCss, kindUrl, loadKindnessFonts } from '../lib/kindness'
+import { DEFAULT_MESSAGE, fontCss, kindUrl, loadKindnessFonts, messageParts } from '../lib/kindness'
 
 // What a person sees after scanning: business name, the Host's quoted message, who said it,
 // and an optional photo behind it that is faded so the message stays the focus.
@@ -22,7 +22,11 @@ export function KindnessMessage({ d, preview = false }) {
       <p className="absolute left-5 top-5 text-sm font-bold text-orange">Us In It</p>
       <div className="absolute inset-x-6 top-1/2 -translate-y-1/2 break-words">
         {business && <p className="mb-4 leading-tight" style={{ ...fontCss(d.biz_font ?? 0, 32 * k), color: d.biz_color || '#FF6A00' }}>{business}</p>}
-        <p className="leading-snug text-white" style={fontCss(d.msg_font ?? 1, 26 * k)}>{'\u201C'}{message}{'\u201D'}</p>
+        <p className="leading-snug text-white" style={fontCss(d.msg_font ?? 1, 26 * k)}>{'\u201C'}{hidden ? message : messageParts(message, d.links).map((x, i) => x.href
+          ? (preview
+            ? <span key={i} className="underline decoration-2 underline-offset-4" style={{ color: d.biz_color || '#FF6A00' }}>{x.text}</span>
+            : <a key={i} href={x.href} target="_blank" rel="noopener noreferrer nofollow" className="underline decoration-2 underline-offset-4" style={{ color: d.biz_color || '#FF6A00' }}>{x.text}</a>)
+          : <span key={i}>{x.text}</span>)}{'\u201D'}</p>
         {by && <p className="mt-4 leading-snug text-neutral-300" style={fontCss(d.by_font ?? 1, 17 * k)}>{by}</p>}
       </div>
       {preview
