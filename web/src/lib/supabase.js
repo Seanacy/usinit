@@ -105,6 +105,8 @@ export async function homeFor(user) {
   if (cr) return '/creator'
   const { data: am } = await supabase.from('ambassadors').select('id').eq('user_id', user.id).maybeSingle()
   if (am) return '/ambassador'
+  const { data: kp } = await supabase.from('kindness_places').select('id').eq('user_id', user.id).limit(1)
+  if (kp && kp.length) return '/host'
   const r = user.user_metadata?.role
   if (r === 'champion') return '/champion'
   if (r === 'creator') return '/creator'

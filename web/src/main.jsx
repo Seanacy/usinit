@@ -43,6 +43,8 @@ import Partner from './pages/Partner'
 import Partners from './pages/Partners'
 import StartAd, { StartAdDone } from './pages/StartAd'
 import Connect from './pages/Connect'
+import KindnessScan from './pages/KindnessScan'
+import Host from './pages/Host'
 const Holder = lazy(() => import('./pages/Holder'))
 const Advertise = lazy(() => import('./pages/Advertise'))
 const Admin = lazy(() => import('./pages/Admin'))
@@ -78,6 +80,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>
       <Routes>
+        <Route path="/k/:code" element={<KindnessScan />} />
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
           <Route path="/s/:code" element={<Scan />} />
@@ -130,6 +133,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <Route path="/in/:code" element={<ImInBadge />} />
           <Route path="/news/:id" element={<NewsPost />} />
           <Route path="/thanks" element={<Thanks />} />
+          <Route path="/host" element={<Host />} />
           <Route path="/holder" element={<Suspense fallback={<Spinner />}><Holder /></Suspense>} />
           <Route path="/advertise" element={<Suspense fallback={<Spinner />}><Advertise /></Suspense>} />
           <Route path="/admin" element={<Suspense fallback={<Spinner />}><Admin /></Suspense>} />
