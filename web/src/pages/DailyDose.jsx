@@ -160,7 +160,7 @@ function HostCard({ c, device }) {
         <Avatar c={c} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-lg font-extrabold">{c.name}</p>
-          {c.own && <p className="text-xs text-orange-400">Your code is from this Host</p>}
+          {c.own && <p className="text-xs text-orange-400">The Host you scanned</p>}
         </div>
       </div>
       <p className="my-8 text-center text-3xl font-extrabold leading-snug">{'\u201C'}{c.message}{'\u201D'}</p>
