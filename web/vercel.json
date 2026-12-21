@@ -1,1 +1,19 @@
-{ "rewrites": [{ "source": "/((?!assets/|api/|.*\\.(?:svg|png|ico|txt|webmanifest)$).*)", "destination": "/index.html" }] }
+{
+  "rewrites": [
+    {
+      "source": "/((?!assets/|api/|.*\\.(?:svg|png|ico|txt|webmanifest)$).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/dose/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ]
+}

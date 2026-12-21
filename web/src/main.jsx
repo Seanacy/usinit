@@ -44,6 +44,7 @@ import Partners from './pages/Partners'
 import StartAd, { StartAdDone } from './pages/StartAd'
 import Connect from './pages/Connect'
 import KindnessScan from './pages/KindnessScan'
+import DailyDose from './pages/DailyDose'
 import Host from './pages/Host'
 const Holder = lazy(() => import('./pages/Holder'))
 const Advertise = lazy(() => import('./pages/Advertise'))
@@ -81,6 +82,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <Routes>
         <Route path="/k/:code" element={<KindnessScan />} />
+        <Route path="/dose/:code" element={<DailyDose />} />
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
           <Route path="/s/:code" element={<Scan />} />
