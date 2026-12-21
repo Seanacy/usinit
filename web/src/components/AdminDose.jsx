@@ -110,7 +110,7 @@ function HostRow({ r, onEdit, set }) {
         <p className="break-all text-sm">{url}</p>
         <div className="flex flex-wrap gap-2">
           <button type="button" className="btn-black py-2" onClick={copy}>{copied ? 'Copied ✓' : 'Copy link'}</button>
-          <a className="btn-outline py-2" href={`/dose/${r.code}`} target="_blank" rel="noreferrer">Open it</a>
+          <a className="btn-outline py-2" href={`/dose/${r.code}?look=1`} target="_blank" rel="noreferrer">Open it</a>
           {qr && <a className="btn-outline py-2" href={qr} download={`daily-dose-${r.code}.png`}>Save QR</a>}
         </div>
         {qr && <img src={qr} alt={`QR for ${r.name}`} className="h-40 w-40 rounded-lg bg-white" />}

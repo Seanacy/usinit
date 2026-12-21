@@ -49,14 +49,16 @@ export default function DailyDose() {
   const code = String(raw || '').toUpperCase()
   const [d, setD] = useState(null)
   const [streak, setStreak] = useState(0)
-  const device = useMemo(() => deviceId(), [])
+  // ?look=1 is Admin peeking: nothing is counted.
+  const look = useMemo(() => new URLSearchParams(window.location.search).has('look'), [])
+  const device = useMemo(() => (look ? 'look' : deviceId()), [look])
   useEffect(() => {
     setD(null)
     supabase.rpc('dose_open', { p_code: code, p_device: device }).then(({ data }) => {
       setD(data || { status: 'none' })
-      if (data?.status === 'ok') setStreak(bumpStreak())
+      if (data?.status === 'ok' && !look) setStreak(bumpStreak())
     })
-  }, [code, device])
+  }, [code, device, look])
   if (!d) return <div className="min-h-[100dvh] bg-black" />
   if (d.status !== 'ok') return (
     <div className="flex min-h-[100dvh] items-center justify-center bg-black px-6 text-center text-white">
