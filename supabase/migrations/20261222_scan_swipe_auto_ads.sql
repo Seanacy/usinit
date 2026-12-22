@@ -1,0 +1,3 @@
+-- Paid kind messages (ad_type 'message', active, approved, advertiser approved, inside the ad's days and hours)
+-- now show at EVERY claimed placed QR automatically. An ad with a place list shows only at those places.
+-- Applied via the Supabase tool as scan_swipe_auto_ads; see kindness_swipe in the database for the full body.
