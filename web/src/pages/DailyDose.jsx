@@ -172,7 +172,7 @@ function React({ c, device }) {
   )
 }
 
-function HostCard({ c, device, code }) {
+export function HostCard({ c, device, code, more = false }) {
   const [followed, setFollowed] = useState(false)
   const follow = () => {
     setFollowed(true)
@@ -192,6 +192,7 @@ function HostCard({ c, device, code }) {
       {c.social
         ? <a href={c.social} target="_blank" rel="noopener noreferrer nofollow" onClick={follow} className="block w-full rounded-full bg-orange-600 py-3 text-center text-lg font-bold">{followed ? 'Following ✓' : `Follow ${c.name}`}</a>
         : null}
+      {more && <Link to={`/dose/${c.code}`} className="mt-4 block text-center text-sm font-bold text-orange-400 underline">See more kind messages ›</Link>}
       <CreateLink code={code} />
     </div>
   )

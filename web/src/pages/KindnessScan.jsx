@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { supabase, uploadPhoto, useSession } from '../lib/supabase'
+import { deviceId, supabase, uploadPhoto, useSession } from '../lib/supabase'
+import { HostCard } from './DailyDose'
+import { ContentCard } from './Scan'
 import AuthBox from '../components/AuthBox'
 import { Notice, Spinner } from '../components/Layout'
 import { KindnessHouse, KindnessMessage } from '../components/KindnessParts'
@@ -18,43 +20,76 @@ export default function KindnessScan() {
   if (!d) return <div className="min-h-[100dvh] bg-black" />
   if (d.status === 'none') return <div className="mx-auto max-w-md px-4 py-16 text-center"><h1 className="h2">This code wasn't found.</h1></div>
   if (d.status === 'open') return <ClaimKindness code={code} />
-  return <Rotator d={d} />
+  return <Rotator d={d} code={code} />
 }
 
-// Every other scan (counted on this phone) shows an Us In It message first.
-// Swipe left, or tap the arrow, to see the Host's message. Swipe right to come back.
-function Rotator({ d }) {
-  const [houseFirst] = useState(() => {
-    if (!d.house) return false
-    let n = 0
-    try { n = Number(localStorage.getItem('kind_scans') || 0) + 1; localStorage.setItem('kind_scans', String(n)) } catch { n = Math.random() < 0.5 ? 1 : 2 }
-    return n % 2 === 1
-  })
-  const [on, setOn] = useState(houseFirst ? 0 : 1)
+// Scan shows the place's own kind message. One swipe left (or tap the arrow) shows ONE more card, then it ends:
+// a paid ad for this place, else one kind message from a Daily Dose Host, else an Us In It message.
+// Swipe right to come back. There is no chain of cards.
+function Rotator({ d, code }) {
+  const [card, setCard] = useState(null)
+  const [on, setOn] = useState(0)
+  const [busy, setBusy] = useState(false)
   const [x0, setX0] = useState(null)
-  if (!houseFirst) return <KindnessMessage d={d} />
+  const device = useMemo(() => deviceId(), [])
+  const forward = async () => {
+    if (busy) return
+    if (card) return setOn(1)
+    setBusy(true)
+    const { data } = await supabase.rpc('kindness_swipe', { p_code: code, p_device: device })
+    setCard(data || { kind: 'none' })
+    setBusy(false)
+    setOn(1)
+  }
   const end = (e) => {
     if (x0 === null) return
     const dx = e.changedTouches[0].clientX - x0
     setX0(null)
-    if (dx < -50) setOn(1)
+    if (dx < -50) forward()
     else if (dx > 50) setOn(0)
   }
   return (
     <div className="relative min-h-[100dvh] overflow-hidden bg-black" onTouchStart={(e) => setX0(e.touches[0].clientX)} onTouchEnd={end}>
       <div className="flex w-[200%] transition-transform duration-300" style={{ transform: `translateX(${on === 0 ? 0 : -50}%)` }}>
-        <div className="w-1/2"><KindnessHouse h={d.house} /></div>
         <div className="w-1/2"><KindnessMessage d={d} /></div>
+        <div className="w-1/2">{card && <SwipeCard card={card} device={device} />}</div>
       </div>
       <div className="pointer-events-none fixed inset-x-0 bottom-3 flex items-center justify-center gap-2">
         <span className={`h-2 w-2 rounded-full ${on === 0 ? 'bg-white' : 'bg-neutral-600'}`} />
         <span className={`h-2 w-2 rounded-full ${on === 1 ? 'bg-white' : 'bg-neutral-600'}`} />
       </div>
       {on === 0
-        ? <button type="button" aria-label="See the Host's message" onClick={() => setOn(1)} className="fixed bottom-1 right-3 p-2 text-sm text-neutral-300">swipe ›</button>
+        ? <button type="button" aria-label="See one more" onClick={forward} className="fixed bottom-1 right-3 p-2 text-sm text-neutral-300">{busy ? '…' : 'swipe ›'}</button>
         : <button type="button" aria-label="Back" onClick={() => setOn(0)} className="fixed bottom-1 right-3 p-2 text-sm text-neutral-300">‹ back</button>}
     </div>
   )
+}
+
+// The one card after the swipe.
+function SwipeCard({ card, device }) {
+  if (card.kind === 'house') return <KindnessHouse h={card.house} />
+  const shell = 'flex min-h-[100dvh] items-center justify-center bg-black px-5 pb-16 pt-12 text-white'
+  if (card.kind === 'ad') {
+    return (
+      <div className={shell}>
+        <div className="w-full max-w-md">
+          <p className="mb-3 text-xs font-bold uppercase tracking-wide text-orange">Sponsored</p>
+          <ContentCard content={card.ad} />
+        </div>
+      </div>
+    )
+  }
+  if (card.kind === 'dose') {
+    return (
+      <div className={shell}>
+        <div className="w-full max-w-md">
+          <p className="mb-3 text-xs font-bold uppercase tracking-wide text-orange">A kind word from the Daily Dose</p>
+          <HostCard c={{ ...card.host, own: false }} device={device} code={card.host.code} more />
+        </div>
+      </div>
+    )
+  }
+  return <div className={shell}><p className="text-center text-2xl font-extrabold">Thanks for scanning.</p></div>
 }
 
 

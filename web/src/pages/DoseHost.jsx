@@ -118,9 +118,10 @@ function Dashboard({ me, session, reload }) {
       <div className="card space-y-3">
         <p className="font-bold">Your numbers</p>
         <div className="grid grid-cols-3 gap-2">
-          <Stat n={(me.own_views || 0) + (me.views_used || 0)} label="times your message was seen" />
+          <Stat n={(me.own_views || 0) + (me.views_used || 0) + (me.scan_views || 0)} label="times your message was seen" />
           <Stat n={me.brought_in} label="people your link brought in" />
           <Stat n={me.views_used} label="seen through other Hosts" />
+          <Stat n={me.scan_views || 0} label="seen in real places" />
           <Stat n={me.follows} label="Follow taps" />
           <Stat n={me.likes} label="👍 liked" />
           <Stat n={me.loves} label="👍👍 really liked" />

@@ -547,6 +547,7 @@ function Ads() {
             <p className="muted text-sm">{advName(a.advertiser_id)} · {(a.zone_ids || []).length} zone{(a.zone_ids || []).length === 1 ? '' : 's'} · {a.views} scans · {a.clicks} taps · {a.button_url}</p>
             {a.ad_type === 'political' && <p className="text-sm font-bold">Disclaimer: Prepared and paid for by the {a.political_committee}, {a.political_address}. Reg: {a.political_registration || 'none'}</p>}
             <TrialControls a={a} reload={loadAds} />
+            <AdPlaces a={a} />
             <div className="mt-2 flex gap-2">
               {a.status !== 'active' && <button className="btn-orange py-2" onClick={() => adStatus(a, 'active')}>Approve and run</button>}
               {a.status === 'active' && <button className="btn-outline py-2" onClick={() => adStatus(a, 'paused')}>Pause</button>}
@@ -555,6 +556,31 @@ function Ads() {
           </div>
         ))}
       </div>
+    </div>
+  )
+}
+
+// Which placed QR codes show this ad after the one swipe. Codes from the Host page, comma separated.
+function AdPlaces({ a }) {
+  const [codes, setCodes] = useState('')
+  const [msg, setMsg] = useState(null)
+  useEffect(() => {
+    supabase.rpc('admin_ad_places', { p_ad: a.id }).then(({ data }) => setCodes(data?.codes || ''))
+  }, [a.id])
+  async function save() {
+    setMsg(null)
+    const { data, error } = await supabase.rpc('admin_ad_places', { p_ad: a.id, p_codes: codes })
+    if (error) return setMsg(error.message)
+    setMsg(`Saved. Shows at ${data.set} place${data.set === 1 ? '' : 's'}.${data.unknown?.length ? ` Not found or not claimed: ${data.unknown.join(', ')}.` : ''} It only shows once the ad is running.`)
+  }
+  return (
+    <div className="mt-2">
+      <p className="text-sm font-bold">📍 Show at these QR places (one swipe after the place's message):</p>
+      <div className="mt-1 flex flex-wrap gap-2">
+        <input className="input min-w-0 flex-1" placeholder="Codes, like ABC123, XYZ789 (empty = none)" value={codes} onChange={(e) => setCodes(e.target.value)} />
+        <button type="button" className="btn-outline py-1 text-sm" onClick={save}>Save places</button>
+      </div>
+      {msg && <p className="mt-1 text-sm">{msg}</p>}
     </div>
   )
 }
