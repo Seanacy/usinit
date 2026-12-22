@@ -1,0 +1,3 @@
+-- Applied via tool as dose_host_look.
+-- dose_hosts: bg_url, bg_fade, name_font, msg_font, accent, bg_hidden. RPCs: dose_look (owner), admin_dose_hide_bg (admin).
+-- dose_open, kindness_swipe and dose_my now return the look fields. Look changes apply instantly; messages still need OK.

@@ -39,6 +39,12 @@ export default function AdminDose() {
     setMsg(error ? { kind: 'error', text: error.message } : { kind: 'ok', text: ok }); load()
   }
 
+  async function hideBg(r, hidden) {
+    setMsg(null)
+    const { error } = await supabase.rpc('admin_dose_hide_bg', { p_id: r.id, p_hidden: hidden })
+    setMsg(error ? { kind: 'error', text: error.message } : { kind: 'ok', text: hidden ? `${r.name}: background picture hidden.` : `${r.name}: background picture shows again.` }); load()
+  }
+
   async function decide(m, ok, text) {
     setMsg(null)
     const { error } = await supabase.rpc('admin_dose_decide', { p_msg: m.id, p_ok: ok })
@@ -76,12 +82,12 @@ export default function AdminDose() {
       <p className="font-bold">{rows.length} Hosts · {live} live · {rows.reduce((a, r) => a + (r.brought_in || 0), 0)} scans brought in</p>
       <p className="muted text-sm">Us In It's own kind messages fill in after the Hosts. Change those in the Kindness cards tab.</p>
 
-      {rows.map((r) => <HostRow key={r.id} r={r} onEdit={() => { setF({ id: r.id, name: r.name, photo: r.photo_url || '', message: r.message, social: r.social_url || '' }); window.scrollTo(0, 0) }} set={set} decide={decide} />)}
+      {rows.map((r) => <HostRow key={r.id} r={r} hideBg={hideBg} onEdit={() => { setF({ id: r.id, name: r.name, photo: r.photo_url || '', message: r.message, social: r.social_url || '' }); window.scrollTo(0, 0) }} set={set} decide={decide} />)}
     </div>
   )
 }
 
-function HostRow({ r, onEdit, set, decide }) {
+function HostRow({ r, onEdit, set, decide, hideBg }) {
   const [qr, setQr] = useState(null)
   const [copied, setCopied] = useState(false)
   const url = doseUrl(r.code)
@@ -130,6 +136,7 @@ function HostRow({ r, onEdit, set, decide }) {
         {r.active && r.approved && <button type="button" className="btn-outline py-2" onClick={() => set(r, false, true, `${r.name} is hidden until you approve again.`)}>Unapprove</button>}
         <button type="button" className={r.active ? 'btn-outline py-2' : 'btn-orange py-2'} onClick={() => set(r, r.approved, !r.active, r.active ? `${r.name} is off. Their link and QR stop working.` : `${r.name} is back on.`)}>{r.active ? 'Turn off' : 'Turn on'}</button>
         <button type="button" className="btn-outline py-2" onClick={onEdit}>Change</button>
+        {r.bg_url && <button type="button" className="btn-outline py-2" onClick={() => hideBg(r, !r.bg_hidden)}>{r.bg_hidden ? 'Show background picture' : 'Hide background picture'}</button>}
       </div>
       <div className="space-y-2 rounded-xl bg-neutral-50 p-3 dark:bg-neutral-900">
         <p className="text-sm font-bold">Their link and QR (both count the same)</p>

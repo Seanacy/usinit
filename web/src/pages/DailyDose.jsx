@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { CENTRAL_TZ, deviceId, supabase } from '../lib/supabase'
+import { fontCss, loadKindnessFonts } from '../lib/kindness'
 
 // /dose/:code opens from a Host's own link or QR. There is no public page that lists it.
 // The Host's own message shows first, then other Hosts (most scans brought in first), then Us In It's messages.
@@ -144,9 +145,9 @@ function Deck({ d, code, device, streak }) {
   )
 }
 
-function Avatar({ c }) {
-  if (c.photo) return <img src={c.photo} alt="" className="h-16 w-16 rounded-full border-2 border-orange-500 object-cover" />
-  return <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-orange-500 bg-neutral-800 text-2xl font-extrabold">{(c.name || '?').slice(0, 1).toUpperCase()}</div>
+function Avatar({ c, accent = '#FF6A00' }) {
+  if (c.photo) return <img src={c.photo} alt="" className="h-16 w-16 rounded-full border-2 object-cover" style={{ borderColor: accent }} />
+  return <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 bg-neutral-800 text-2xl font-extrabold" style={{ borderColor: accent }}>{(c.name || '?').slice(0, 1).toUpperCase()}</div>
 }
 
 // Small gray corner link on every message. Opens sign up so anyone can post their own.
@@ -174,26 +175,32 @@ function React({ c, device }) {
 
 export function HostCard({ c, device, code, more = false }) {
   const [followed, setFollowed] = useState(false)
+  useEffect(() => { loadKindnessFonts() }, [])
   const follow = () => {
     setFollowed(true)
     supabase.rpc('dose_follow', { p_host: c.id, p_device: device })
   }
+  const accent = c.accent || '#FF6A00'
   return (
-    <div className="relative rounded-3xl bg-neutral-900 p-6 pb-10 shadow-xl">
-      <div className="flex items-center gap-4">
-        <Avatar c={c} />
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-lg font-extrabold">{c.name}</p>
-          {c.own && <p className="text-xs text-orange-400">The Host you scanned</p>}
+    <div className="relative overflow-hidden rounded-3xl bg-neutral-900 shadow-xl">
+      {c.bg && <img src={c.bg} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+      {c.bg && <div className="absolute inset-0 bg-black" style={{ opacity: (c.fade ?? 70) / 100 }} />}
+      <div className="relative p-6 pb-10">
+        <div className="flex items-center gap-4">
+          <Avatar c={c} accent={accent} />
+          <div className="min-w-0 flex-1">
+            <p className="truncate leading-tight" style={{ ...fontCss(c.name_font ?? 0, 20), color: accent }}>{c.name}</p>
+            {c.own && <p className="text-xs text-orange-400">The Host you scanned</p>}
+          </div>
         </div>
+        <p className="my-8 text-center leading-snug text-white" style={fontCss(c.msg_font ?? 0, 30)}>{'\u201C'}{c.message}{'\u201D'}</p>
+        <React c={c} device={device} />
+        {c.social
+          ? <a href={c.social} target="_blank" rel="noopener noreferrer nofollow" onClick={follow} className="block w-full rounded-full py-3 text-center text-lg font-bold text-black" style={{ background: accent }}>{followed ? 'Following ✓' : `Follow ${c.name}`}</a>
+          : null}
+        {more && <Link to={`/dose/${c.code}`} className="mt-4 block text-center text-sm font-bold underline" style={{ color: accent }}>See more kind messages ›</Link>}
+        <CreateLink code={code} />
       </div>
-      <p className="my-8 text-center text-3xl font-extrabold leading-snug">{'\u201C'}{c.message}{'\u201D'}</p>
-      <React c={c} device={device} />
-      {c.social
-        ? <a href={c.social} target="_blank" rel="noopener noreferrer nofollow" onClick={follow} className="block w-full rounded-full bg-orange-600 py-3 text-center text-lg font-bold">{followed ? 'Following ✓' : `Follow ${c.name}`}</a>
-        : null}
-      {more && <Link to={`/dose/${c.code}`} className="mt-4 block text-center text-sm font-bold text-orange-400 underline">See more kind messages ›</Link>}
-      <CreateLink code={code} />
     </div>
   )
 }

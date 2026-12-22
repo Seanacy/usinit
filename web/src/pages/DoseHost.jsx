@@ -4,7 +4,10 @@ import QRCode from 'qrcode'
 import { supabase, uploadPhoto, useSession } from '../lib/supabase'
 import AuthBox from '../components/AuthBox'
 import { Notice, Spinner } from '../components/Layout'
-import { cleanSocial, doseUrl, shrinkPhoto } from '../lib/kindness'
+import { FONTS, PAGE_COLORS, cleanSocial, doseUrl, shrinkPhoto } from '../lib/kindness'
+import { Swatches } from '../components/KindnessParts'
+import { FontSelect } from '../components/MessageFields'
+import { HostCard } from './DailyDose'
 
 // /dose-host: post your own Daily Dose message. Sign up, write it, Us In It approves it, then it shows.
 // After that this is the Host's own page: numbers, every message they have had, and a box to change it.
@@ -91,6 +94,56 @@ function MessageForm({ session, first, initial, onDone }) {
   )
 }
 
+
+function LookEditor({ me, session, reload }) {
+  const [f, setF] = useState({ bg: me.bg || '', fade: me.fade ?? 70, name_font: me.name_font ?? 0, msg_font: me.msg_font ?? 0, accent: me.accent || '#FF6A00' })
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState(null)
+  const set = (k, v) => setF((x) => ({ ...x, [k]: v }))
+  async function pickBg(e) {
+    const file = e.target.files?.[0]; e.target.value = ''
+    if (!file) return
+    setBusy(true); setMsg(null)
+    try { set('bg', await uploadPhoto(await shrinkPhoto(file), session.user.id)) }
+    catch (err) { setMsg({ kind: 'error', text: err.message || 'That photo did not upload. Try a different one.' }) }
+    setBusy(false)
+  }
+  async function save() {
+    setBusy(true); setMsg(null)
+    const { error } = await supabase.rpc('dose_look', { p_bg: f.bg, p_fade: f.fade, p_name_font: f.name_font, p_msg_font: f.msg_font, p_accent: f.accent })
+    setBusy(false)
+    if (error) return setMsg({ kind: 'error', text: error.message })
+    setMsg({ kind: 'ok', text: 'Saved. Your new look is live now.' })
+    reload()
+  }
+  const card = { id: me.code, code: me.code, name: me.name, photo: me.photo, message: me.message, social: me.social, bg: me.bg_hidden ? null : f.bg, fade: f.fade, name_font: f.name_font, msg_font: f.msg_font, accent: f.accent }
+  return (
+    <div className="card space-y-3">
+      <h2 className="h2">Make it yours</h2>
+      <p className="text-sm">Pick a background picture, fonts and a color. Look changes show right away. You do not need an OK for these.</p>
+      <div className="pointer-events-none"><HostCard c={card} device="preview" code={me.code} /></div>
+      {me.bg_hidden && <Notice kind="error">Us In It hid your background picture. Contact us if you think that's a mistake.</Notice>}
+      <span className="label">Background picture (optional)</span>
+      <div className="flex gap-2">
+        <label className="btn-outline flex-1 cursor-pointer py-2">{busy ? 'Working…' : f.bg ? 'Change picture' : 'Add a picture'}<input type="file" accept="image/*" className="hidden" onChange={pickBg} disabled={busy} /></label>
+        {f.bg && <button type="button" className="btn-outline py-2" onClick={() => set('bg', '')} disabled={busy}>Remove</button>}
+      </div>
+      {f.bg && (
+        <div className="flex items-center gap-3">
+          <label htmlFor="dfade" className="text-sm font-bold">Fade</label>
+          <input id="dfade" type="range" min={55} max={85} step={5} className="flex-1" value={f.fade} onChange={(e) => set('fade', Number(e.target.value))} />
+          <span className="w-10 text-right text-sm font-bold">{f.fade}%</span>
+        </div>
+      )}
+      <div><label className="label" htmlFor="dnf">Name font</label><FontSelect id="dnf" value={f.name_font} onChange={(v) => set('name_font', v)} /></div>
+      <div><label className="label" htmlFor="dmf">Message font</label><FontSelect id="dmf" value={f.msg_font} onChange={(v) => set('msg_font', v)} /></div>
+      <div><span className="label">Name and button color</span><Swatches list={PAGE_COLORS} value={f.accent} onPick={(c) => set('accent', c)} label="Name and button color" /></div>
+      {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
+      <button type="button" className="btn-orange w-full py-3" disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save my look'}</button>
+    </div>
+  )
+}
+
 function Dashboard({ me, session, reload }) {
   const url = doseUrl(me.code)
   const [copied, setCopied] = useState(false)
@@ -138,6 +191,8 @@ function Dashboard({ me, session, reload }) {
         </div>
         {me.approved && <Link to={`/dose/${me.code}?look=1`} className="block text-center text-sm font-bold underline">See how it looks</Link>}
       </div>
+
+      <LookEditor key={`${me.bg || ''}|${me.accent}|${me.name_font}|${me.msg_font}|${me.fade}`} me={me} session={session} reload={reload} />
 
       <MessageForm key={waiting?.id || me.current_msg_id || 'x'} session={session} initial={waiting || { name: me.name, photo_url: me.photo, message: me.message, social_url: me.social }} onDone={reload} />
 
