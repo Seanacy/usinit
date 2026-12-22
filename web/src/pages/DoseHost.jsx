@@ -1,0 +1,163 @@
+import { useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import QRCode from 'qrcode'
+import { supabase, uploadPhoto, useSession } from '../lib/supabase'
+import AuthBox from '../components/AuthBox'
+import { Notice, Spinner } from '../components/Layout'
+import { cleanSocial, doseUrl, shrinkPhoto } from '../lib/kindness'
+
+// /dose-host: post your own Daily Dose message. Sign up, write it, Us In It approves it, then it shows.
+// After that this is the Host's own page: numbers, every message they have had, and a box to change it.
+export default function DoseHost() {
+  const session = useSession()
+  const [q] = useSearchParams()
+  if (session === undefined) return <Spinner />
+  if (!session) {
+    return (
+      <div className="mx-auto max-w-md space-y-4 px-4 py-10">
+        <AuthBox title="Post your own kind message" intro="Sign up in one minute. You write one kind message. Us In It checks it, then it shows in the Daily Dose and you get your own link and QR." startMode="signup" simple noPhone redirectPath={`/dose-host${q.get('from') ? `?from=${encodeURIComponent(q.get('from'))}` : ''}`} />
+        {q.get('from') && <Link to={`/dose/${q.get('from')}`} className="mx-auto block text-center font-bold underline">‹ Back to the Daily Dose</Link>}
+      </div>
+    )
+  }
+  return <Home session={session} from={q.get('from')} />
+}
+
+function Home({ session, from }) {
+  const [me, setMe] = useState(undefined)
+  const load = () => supabase.rpc('dose_my').then(({ data }) => setMe(data || null))
+  useEffect(() => { load() }, [])
+  if (me === undefined) return <Spinner />
+  return (
+    <div className="mx-auto max-w-md space-y-4 px-4 py-6">
+      <div className="flex items-center justify-between">
+        <div><p className="text-sm font-bold uppercase tracking-wide text-orange">Daily Dose Host</p><p className="muted text-sm">{session.user.email}</p></div>
+        <button type="button" className="text-sm font-bold underline" onClick={() => supabase.auth.signOut()}>Sign out</button>
+      </div>
+      {me ? <Dashboard me={me} session={session} reload={load} /> : <MessageForm session={session} first onDone={load} />}
+      {from && <Link to={`/dose/${from}`} className="block text-center font-bold underline">‹ Back to the Daily Dose</Link>}
+    </div>
+  )
+}
+
+function Stat({ n, label }) {
+  return <div className="rounded-xl bg-neutral-100 p-3 text-center dark:bg-neutral-800"><p className="text-2xl font-extrabold">{n ?? 0}</p><p className="text-xs leading-tight">{label}</p></div>
+}
+
+function MessageForm({ session, first, initial, onDone }) {
+  const [f, setF] = useState({ name: initial?.name || '', photo: initial?.photo_url || initial?.photo || '', message: initial?.message || '', social: initial?.social_url || initial?.social || '' })
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState(null)
+  async function pick(e) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setBusy(true); setMsg(null)
+    try { const url = await uploadPhoto(await shrinkPhoto(file, 600), session.user.id); setF((x) => ({ ...x, photo: url })) }
+    catch (err) { setMsg({ kind: 'error', text: err.message }) }
+    setBusy(false)
+  }
+  async function save() {
+    setMsg(null)
+    if (!f.name.trim()) return setMsg({ kind: 'error', text: 'Type your name.' })
+    if (!f.message.trim()) return setMsg({ kind: 'error', text: 'Type your kind message.' })
+    setBusy(true)
+    const p = { p_name: f.name, p_photo: f.photo, p_message: f.message, p_social: cleanSocial(f.social) }
+    const { data, error } = await supabase.rpc(first ? 'dose_signup' : 'dose_edit', p)
+    setBusy(false)
+    if (error) return setMsg({ kind: 'error', text: error.message })
+    if (!first && data && data.changed === false) return setMsg({ kind: 'ok', text: 'Nothing changed.' })
+    setMsg({ kind: 'ok', text: first ? 'Sent! Us In It will check it. Your link and QR are below once you are in.' : 'Sent. Us In It will check it. Your old message keeps showing until then.' })
+    onDone()
+  }
+  return (
+    <div className="card space-y-3">
+      <h2 className="h2">{first ? 'Write your kind message' : 'Change your message'}</h2>
+      {first && <p className="text-sm">One short, kind message for people to read. Us In It checks every message before it shows.</p>}
+      <label className="label" htmlFor="dn">Your name or page name</label>
+      <input id="dn" className="input" maxLength={40} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Name people will see" />
+      <span className="label">Photo (optional)</span>
+      <div className="flex items-center gap-3">
+        {f.photo ? <img src={f.photo} alt="" className="h-16 w-16 rounded-full object-cover" /> : <div className="h-16 w-16 rounded-full bg-neutral-200 dark:bg-neutral-800" />}
+        <label className="btn-outline cursor-pointer py-2">{busy ? 'Working…' : f.photo ? 'Change photo' : 'Add photo'}<input type="file" accept="image/*" className="hidden" onChange={pick} /></label>
+        {f.photo && <button type="button" className="text-sm underline" onClick={() => setF({ ...f, photo: '' })}>Remove</button>}
+      </div>
+      <label className="label" htmlFor="dm">Kind message <span className="muted font-normal">({120 - f.message.length} letters left)</span></label>
+      <textarea id="dm" className="input" rows={3} maxLength={120} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} placeholder="Example: You are doing better than you think." />
+      <label className="label" htmlFor="ds">Your social link (optional, for the Follow button)</label>
+      <input id="ds" className="input" autoCapitalize="none" autoCorrect="off" value={f.social} onChange={(e) => setF({ ...f, social: e.target.value })} placeholder="instagram.com/yourname" />
+      {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
+      <button type="button" className="btn-orange w-full py-3" disabled={busy} onClick={save}>{busy ? 'Saving…' : first ? 'Go live' : 'Send for OK'}</button>
+    </div>
+  )
+}
+
+function Dashboard({ me, session, reload }) {
+  const url = doseUrl(me.code)
+  const [copied, setCopied] = useState(false)
+  const copy = () => { try { navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1500) } catch { /* off */ } }
+  async function saveQr() {
+    const u = await QRCode.toDataURL(url, { width: 1200, margin: 2, errorCorrectionLevel: 'M', color: { dark: '#111111', light: '#ffffff' } })
+    const blob = await (await fetch(u)).blob()
+    const name = `daily-dose-${me.code}.png`
+    const file = new File([blob], name, { type: 'image/png' })
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return } } catch (e) { if (e && e.name === 'AbortError') return }
+    const href = URL.createObjectURL(blob)
+    const a = document.createElement('a'); a.href = href; a.download = name; document.body.appendChild(a); a.click(); a.remove()
+    setTimeout(() => URL.revokeObjectURL(href), 10000)
+  }
+  const msgs = me.messages || []
+  const best = msgs.length > 1 ? msgs.reduce((a, m) => (m.views > (a?.views || 0) ? m : a), null) : null
+  const waiting = me.pending
+  return (
+    <div className="space-y-4">
+      {!me.approved && <Notice kind="ok">Waiting for Us In It to check your message. It shows in the Daily Dose once it is approved.</Notice>}
+      {me.approved && waiting && <Notice kind="ok">Your new message is waiting for Us In It's OK. Your old one keeps showing until then.</Notice>}
+      {me.approved && !me.active && <Notice kind="error">Your page is turned off. Contact Us In It if you think that's a mistake.</Notice>}
+      {msgs.some((m) => m.status === 'rejected' && m.id === msgs[0]?.id) && !waiting && <Notice kind="error">Your last change was not approved. Try a different message below.</Notice>}
+
+      <div className="card space-y-3">
+        <p className="font-bold">Your numbers</p>
+        <div className="grid grid-cols-3 gap-2">
+          <Stat n={(me.own_views || 0) + (me.views_used || 0)} label="times your message was seen" />
+          <Stat n={me.brought_in} label="people your link brought in" />
+          <Stat n={me.views_used} label="seen through other Hosts" />
+          <Stat n={me.follows} label="Follow taps" />
+          <Stat n={me.likes} label="👍 liked" />
+          <Stat n={me.loves} label="👍👍 really liked" />
+        </div>
+        <p className="muted text-xs">The more people you bring in with your link and QR, the more other Hosts' doses show your message.</p>
+      </div>
+
+      <div className="card space-y-2">
+        <p className="font-bold">Your link and QR</p>
+        <p className="break-all text-sm">{url}</p>
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" className="btn-black py-2" onClick={copy}>{copied ? 'Copied ✓' : 'Copy link'}</button>
+          <button type="button" className="btn-outline py-2" onClick={saveQr}>Save QR</button>
+        </div>
+        {me.approved && <Link to={`/dose/${me.code}?look=1`} className="block text-center text-sm font-bold underline">See how it looks</Link>}
+      </div>
+
+      <MessageForm key={waiting?.id || me.current_msg_id || 'x'} session={session} initial={waiting || { name: me.name, photo_url: me.photo, message: me.message, social_url: me.social }} onDone={reload} />
+
+      <div className="card space-y-3">
+        <p className="font-bold">Your messages</p>
+        {msgs.map((m) => {
+          const live = m.id === me.current_msg_id
+          const tag = live ? ['Live', 'bg-green-600 text-white'] : m.status === 'pending' ? ['Waiting for OK', 'bg-yellow-300 text-black'] : m.status === 'rejected' ? ['Not approved', 'bg-red-600 text-white'] : ['Earlier', 'bg-neutral-300 text-black']
+          return (
+            <div key={m.id} className="rounded-xl border border-neutral-200 p-3 dark:border-neutral-700">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${tag[1]}`}>{tag[0]}</span>
+                {best && best.id === m.id && best.views > 0 && <span className="rounded-full bg-orange px-2 py-0.5 text-xs font-bold text-white">Most seen</span>}
+                <span className="muted text-xs">{new Date(m.created_at).toLocaleDateString()}</span>
+              </div>
+              <p className="mt-2 text-lg">{'\u201C'}{m.message}{'\u201D'}</p>
+              {m.status !== 'pending' && m.status !== 'rejected' && <p className="muted mt-1 text-sm">{m.views} seen · {m.likes} 👍 · {m.loves} 👍👍</p>}
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}

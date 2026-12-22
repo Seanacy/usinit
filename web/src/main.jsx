@@ -45,6 +45,7 @@ import StartAd, { StartAdDone } from './pages/StartAd'
 import Connect from './pages/Connect'
 import KindnessScan from './pages/KindnessScan'
 import DailyDose from './pages/DailyDose'
+import DoseHost from './pages/DoseHost'
 import Host from './pages/Host'
 const Holder = lazy(() => import('./pages/Holder'))
 const Advertise = lazy(() => import('./pages/Advertise'))
@@ -136,6 +137,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <Route path="/news/:id" element={<NewsPost />} />
           <Route path="/thanks" element={<Thanks />} />
           <Route path="/host" element={<Host />} />
+          <Route path="/dose-host" element={<DoseHost />} />
           <Route path="/holder" element={<Suspense fallback={<Spinner />}><Holder /></Suspense>} />
           <Route path="/advertise" element={<Suspense fallback={<Spinner />}><Advertise /></Suspense>} />
           <Route path="/admin" element={<Suspense fallback={<Spinner />}><Admin /></Suspense>} />

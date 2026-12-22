@@ -39,13 +39,20 @@ export default function AdminDose() {
     setMsg(error ? { kind: 'error', text: error.message } : { kind: 'ok', text: ok }); load()
   }
 
+  async function decide(m, ok, text) {
+    setMsg(null)
+    const { error } = await supabase.rpc('admin_dose_decide', { p_msg: m.id, p_ok: ok })
+    setMsg(error ? { kind: 'error', text: error.message } : { kind: 'ok', text }); load()
+  }
+
   if (!rows || !session) return <Spinner />
+  const waiting = rows.filter((r) => r.pending || (r.active && !r.approved)).length
   const live = rows.filter((r) => r.approved && r.active).length
   return (
     <div className="space-y-4">
       <div className="card space-y-3">
         <h2 className="h2">{f.id ? 'Change Host' : 'Add a Daily Dose Host'}</h2>
-        <p className="text-sm">Hosts are people or pages online who share kind messages. Only you add them. Nothing shows until you tap Approve. There is no public page for this. It only opens from a Host's own link or QR.</p>
+        <p className="text-sm">Hosts are people or pages online who share kind messages. People can also sign up themselves from the CREATE? corner. Nothing shows until you tap Approve. There is no public page for this. It only opens from a Host's own link or QR.</p>
         <label className="label">Host name</label>
         <input className="input" maxLength={40} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Their name or page name" />
         <label className="label">Photo</label>
@@ -65,15 +72,16 @@ export default function AdminDose() {
         {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
       </div>
 
+      {waiting > 0 && <Notice kind="ok">{waiting} {waiting === 1 ? 'message is' : 'messages are'} waiting for your OK. They are at the top.</Notice>}
       <p className="font-bold">{rows.length} Hosts · {live} live · {rows.reduce((a, r) => a + (r.brought_in || 0), 0)} scans brought in</p>
       <p className="muted text-sm">Us In It's own kind messages fill in after the Hosts. Change those in the Kindness cards tab.</p>
 
-      {rows.map((r) => <HostRow key={r.id} r={r} onEdit={() => { setF({ id: r.id, name: r.name, photo: r.photo_url || '', message: r.message, social: r.social_url || '' }); window.scrollTo(0, 0) }} set={set} />)}
+      {rows.map((r) => <HostRow key={r.id} r={r} onEdit={() => { setF({ id: r.id, name: r.name, photo: r.photo_url || '', message: r.message, social: r.social_url || '' }); window.scrollTo(0, 0) }} set={set} decide={decide} />)}
     </div>
   )
 }
 
-function HostRow({ r, onEdit, set }) {
+function HostRow({ r, onEdit, set, decide }) {
   const [qr, setQr] = useState(null)
   const [copied, setCopied] = useState(false)
   const url = doseUrl(r.code)
@@ -89,7 +97,23 @@ function HostRow({ r, onEdit, set }) {
           <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${status[1]}`}>{status[0]}</span>
         </div>
       </div>
+      {r.owner_email && <p className="text-sm text-neutral-500">Signed up by: {r.owner_email}</p>}
       <p className="text-lg">{'\u201C'}{r.message}{'\u201D'}</p>
+      {r.pending && (
+        <div className="space-y-2 rounded-xl border-2 border-yellow-400 bg-yellow-50 p-3 text-black">
+          <p className="text-sm font-bold">{r.approved ? 'New message waiting for your OK (old one keeps showing)' : 'First message waiting for your OK'}</p>
+          <div className="flex items-center gap-3">
+            {r.pending.photo_url && <img src={r.pending.photo_url} alt="" className="h-12 w-12 rounded-full object-cover" />}
+            <p className="font-extrabold">{r.pending.name}</p>
+          </div>
+          <p className="text-lg">{'\u201C'}{r.pending.message}{'\u201D'}</p>
+          {r.pending.social_url && <p className="break-all text-sm">Follow goes to: {r.pending.social_url}</p>}
+          <div className="flex gap-2">
+            <button type="button" className="btn-orange flex-1 py-2" onClick={() => decide(r.pending, true, `${r.name}: message approved and live.`)}>Approve message</button>
+            <button type="button" className="btn-outline flex-1 py-2" onClick={() => decide(r.pending, false, 'Rejected. Their old message stays.')}>Reject</button>
+          </div>
+        </div>
+      )}
       {r.social_url && <p className="break-all text-sm text-neutral-500">Follow goes to: {r.social_url}</p>}
       <div className="grid grid-cols-3 gap-2 text-center text-sm">
         <Stat n={r.brought_in} label="scans brought in" />
@@ -98,6 +122,8 @@ function HostRow({ r, onEdit, set }) {
         <Stat n={r.own_views} label="views on own dose" />
         <Stat n={r.follows} label="follow taps" />
         <Stat n={r.scans_today} label="scans today" />
+        <Stat n={r.likes} label="👍 liked" />
+        <Stat n={r.loves} label="👍👍 really liked" />
       </div>
       <div className="flex flex-wrap gap-2">
         {r.active && !r.approved && <button type="button" className="btn-orange py-2" onClick={() => set(r, true, true, `${r.name} is live.`)}>Approve</button>}

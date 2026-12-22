@@ -160,3 +160,14 @@ export async function renderCardPng(d, code, size = 'm') {
   g.fillText('usinit.com', cx, y + urlPx * 0.95)
   return await new Promise((res) => c.toBlob(res, 'image/png'))
 }
+
+export const doseUrl = (code) => `${KIND_BASE}/dose/${code}`
+// Make a typed social link safe: https only. Empty stays empty.
+export function cleanSocial(s) {
+  const t = String(s || '').trim()
+  if (!t) return ''
+  if (/^https:\/\//i.test(t)) return t
+  if (/^http:\/\//i.test(t)) return 'https://' + t.slice(7)
+  if (/^[a-z][a-z0-9+.-]*:/i.test(t)) return t
+  return 'https://' + t.replace(/^\/+/, '')
+}

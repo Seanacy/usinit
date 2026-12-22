@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { CENTRAL_TZ, deviceId, supabase } from '../lib/supabase'
 
 // /dose/:code opens from a Host's own link or QR. There is no public page that lists it.
 // The Host's own message shows first, then other Hosts (most scans brought in first), then Us In It's messages.
 // A view counts only after a card stays on screen about 2 seconds.
 const PAUSE_AFTER = 5
-const GET_CODE = 'mailto:team@usinit.com?subject=Daily%20Dose%20code&body=Hi%2C%20I%20would%20like%20my%20own%20Daily%20Dose%20code.'
 
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: CENTRAL_TZ })
 const yesterday = () => new Date(Date.now() - 86400000).toLocaleDateString('en-CA', { timeZone: CENTRAL_TZ })
@@ -128,10 +127,10 @@ function Deck({ d, code, device, streak }) {
       </div>
       <div className="flex flex-1 items-center justify-center px-5 py-6">
         <div key={card.id} className="w-full max-w-md animate-[fadein_.25s_ease-out]">
-          {card.kind === 'host' && <HostCard c={card} device={device} />}
-          {card.kind === 'house' && <HouseCard h={card} />}
+          {card.kind === 'host' && <HostCard c={card} device={device} code={code} />}
+          {card.kind === 'house' && <HouseCard h={card} code={code} />}
           {card.kind === 'pause' && <PauseCard onGo={next} />}
-          {card.kind === 'end' && <EndCard />}
+          {card.kind === 'end' && <EndCard code={code} />}
         </div>
       </div>
       {(card.kind === 'host' || card.kind === 'house') && (
@@ -150,14 +149,37 @@ function Avatar({ c }) {
   return <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-orange-500 bg-neutral-800 text-2xl font-extrabold">{(c.name || '?').slice(0, 1).toUpperCase()}</div>
 }
 
-function HostCard({ c, device }) {
+// Small gray corner link on every message. Opens sign up so anyone can post their own.
+function CreateLink({ code, dark = false }) {
+  return <Link to={`/dose-host?from=${code}`} className={`absolute bottom-3 right-4 text-[11px] font-bold tracking-widest ${dark ? 'text-black/40' : 'text-neutral-500'}`}>CREATE?</Link>
+}
+
+// One tap = thumbs up, second tap = two thumbs up (really liked), third tap takes it back. Remembered on this phone.
+function React({ c, device }) {
+  const key = `${c.id}|${c.message}`
+  const [level, setLevel] = useState(() => readJson('dose_react', {})[key] || 0)
+  const tap = () => {
+    const n = (level + 1) % 3
+    setLevel(n)
+    const all = readJson('dose_react', {}); if (n) all[key] = n; else delete all[key]
+    writeJson('dose_react', all)
+    supabase.rpc('dose_react', { p_host: c.id, p_device: device, p_level: n })
+  }
+  return (
+    <button type="button" onClick={tap} className={`mx-auto mb-4 block rounded-full px-5 py-2 text-lg font-bold ${level ? 'bg-white text-black' : 'bg-neutral-800 text-white'}`}>
+      {level === 0 ? '👍' : level === 1 ? '👍 Liked' : '👍👍 Really liked'}
+    </button>
+  )
+}
+
+function HostCard({ c, device, code }) {
   const [followed, setFollowed] = useState(false)
   const follow = () => {
     setFollowed(true)
     supabase.rpc('dose_follow', { p_host: c.id, p_device: device })
   }
   return (
-    <div className="rounded-3xl bg-neutral-900 p-6 shadow-xl">
+    <div className="relative rounded-3xl bg-neutral-900 p-6 pb-10 shadow-xl">
       <div className="flex items-center gap-4">
         <Avatar c={c} />
         <div className="min-w-0 flex-1">
@@ -166,18 +188,21 @@ function HostCard({ c, device }) {
         </div>
       </div>
       <p className="my-8 text-center text-3xl font-extrabold leading-snug">{'\u201C'}{c.message}{'\u201D'}</p>
+      <React c={c} device={device} />
       {c.social
         ? <a href={c.social} target="_blank" rel="noopener noreferrer nofollow" onClick={follow} className="block w-full rounded-full bg-orange-600 py-3 text-center text-lg font-bold">{followed ? 'Following ✓' : `Follow ${c.name}`}</a>
         : null}
+      <CreateLink code={code} />
     </div>
   )
 }
 
-function HouseCard({ h }) {
+function HouseCard({ h, code }) {
   return (
-    <div className="rounded-3xl bg-orange-600 p-6 shadow-xl">
+    <div className="relative rounded-3xl bg-orange-600 p-6 pb-10 shadow-xl">
       <p className="text-sm font-bold uppercase tracking-wide text-orange-100">A kind word from Us In It</p>
       <p className="my-8 text-center text-3xl font-extrabold leading-snug">{'\u201C'}{h.message}{'\u201D'}</p>
+      <CreateLink code={code} dark />
     </div>
   )
 }
@@ -193,13 +218,13 @@ function PauseCard({ onGo }) {
   )
 }
 
-function EndCard() {
+function EndCard({ code }) {
   return (
     <div className="rounded-3xl bg-neutral-900 p-8 text-center shadow-xl">
       <p className="text-5xl">🌙</p>
       <p className="mt-4 text-2xl font-extrabold">You've seen every message today.</p>
       <p className="mt-2 text-xl text-neutral-300">New ones tomorrow.</p>
-      <a href={GET_CODE} className="mt-8 block w-full rounded-full bg-white py-3 text-lg font-bold text-black">Get your own code</a>
+      <Link to={`/dose-host?from=${code}`} className="mt-8 block w-full rounded-full bg-white py-3 text-lg font-bold text-black">Post your own message</Link>
     </div>
   )
 }
