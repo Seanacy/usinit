@@ -36,6 +36,8 @@ export const DEFAULT_CARD_TEXT = 'One good deed today?'
 // Same address as the printed codes, so the QR on screen matches the paper.
 export const KIND_BASE = IS_FINAL_DOMAIN ? 'https://usinit.com' : SITE_URL
 export const kindUrl = (code) => `${KIND_BASE}/k/${code}`
+// Links people copy or share carry a mark, so a shared link is never counted (or billed) as a printed QR scan.
+export const kindShareUrl = (code) => `${KIND_BASE}/k/${code}?via=link`
 
 // Phone photos are big. Shrink to a width that loads fast for people scanning.
 export async function shrinkPhoto(file, max = 1400) {

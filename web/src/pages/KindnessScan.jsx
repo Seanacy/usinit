@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { deviceId, supabase, uploadPhoto, useSession } from '../lib/supabase'
 import { HostCard } from './DailyDose'
 import { ContentCard } from './Scan'
@@ -7,16 +7,18 @@ import AuthBox from '../components/AuthBox'
 import { Notice, Spinner } from '../components/Layout'
 import { KindnessHouse, KindnessMessage } from '../components/KindnessParts'
 import { MessageFields, readLinks } from '../components/MessageFields'
-import { DEFAULT_MESSAGE, cleanLink, kindUrl, shrinkPhoto } from '../lib/kindness'
+import { DEFAULT_MESSAGE, cleanLink, kindShareUrl, shrinkPhoto } from '../lib/kindness'
 
 // /k/:code is what the QR code opens.
 //  - Nobody has claimed the code: the first person to scan it claims it (sign up, then name the place).
 //  - Claimed: everyone sees the Host's message, with a small "Host sign in" link in the corner.
 export default function KindnessScan() {
   const { code: raw } = useParams()
+  const [sp] = useSearchParams()
+  const via = sp.get('via') === 'link' ? 'link' : null
   const code = String(raw || '').toUpperCase()
   const [d, setD] = useState(null)
-  useEffect(() => { setD(null); supabase.rpc('kindness_page', { p_code: code }).then(({ data }) => setD(data || { status: 'none' })) }, [code])
+  useEffect(() => { setD(null); supabase.rpc('kindness_page', { p_code: code, p_via: via }).then(({ data }) => setD(data || { status: 'none' })) }, [code, via])
   if (!d) return <div className="min-h-[100dvh] bg-black" />
   if (d.status === 'none') return <div className="mx-auto max-w-md px-4 py-16 text-center"><h1 className="h2">This code wasn't found.</h1></div>
   if (d.status === 'open') return <ClaimKindness code={code} />
@@ -27,6 +29,8 @@ export default function KindnessScan() {
 // a paid ad for this place, else one kind message from a Daily Dose Host, else an Us In It message.
 // Swipe right to come back. There is no chain of cards.
 function Rotator({ d, code }) {
+  const [sp] = useSearchParams()
+  const via = sp.get('via') === 'link' ? 'link' : null
   const [card, setCard] = useState(null)
   const [on, setOn] = useState(0)
   const [busy, setBusy] = useState(false)
@@ -36,7 +40,7 @@ function Rotator({ d, code }) {
     if (busy) return
     if (card) return setOn(1)
     setBusy(true)
-    const { data } = await supabase.rpc('kindness_swipe', { p_code: code, p_device: device })
+    const { data } = await supabase.rpc('kindness_swipe', { p_code: code, p_device: device, p_via: via })
     setCard(data || { kind: 'none' })
     setBusy(false)
     setOn(1)
@@ -101,7 +105,7 @@ function ClaimKindness({ code }) {
   const [live, setLive] = useState(false)
   const [copied, setCopied] = useState(false)
   const set = (k, v) => setD((x) => ({ ...x, [k]: v }))
-  const url = kindUrl(code)
+  const url = kindShareUrl(code)
 
   async function addPhoto(e) {
     const file = e.target.files?.[0]; e.target.value = ''

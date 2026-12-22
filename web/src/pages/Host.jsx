@@ -5,7 +5,7 @@ import AuthBox from '../components/AuthBox'
 import { Notice, Spinner } from '../components/Layout'
 import { KindnessCard, KindnessMessage, Swatches } from '../components/KindnessParts'
 import { FontSelect, MessageFields, Section, readLinks } from '../components/MessageFields'
-import { CARD_COLORS, FONTS, PAGE_COLORS, QR_COLORS, QR_SIZES, cleanLink, kindUrl, renderCardPng, shrinkPhoto } from '../lib/kindness'
+import { CARD_COLORS, FONTS, PAGE_COLORS, QR_COLORS, QR_SIZES, cleanLink, kindShareUrl, renderCardPng, shrinkPhoto } from '../lib/kindness'
 
 // /host: Host sign in, Become a Host, and the Host's account page.
 export default function Host() {
@@ -128,7 +128,7 @@ function PlaceEditor({ place, userId, onSaved }) {
   const [printing, setPrinting] = useState(false)
   const [cardOpen, setCardOpen] = useState('sentence')
   const set = (k, v) => setD((x) => ({ ...x, [k]: v }))
-  const url = kindUrl(place.code)
+  const url = kindShareUrl(place.code)
 
   async function save(keys, ok) {
     setMsg(null); setBusy(true)
@@ -185,8 +185,9 @@ function PlaceEditor({ place, userId, onSaved }) {
   const page = { business: d.business_name, message: d.message, said_by: d.said_by, photo: d.photo_hidden ? null : d.photo_url, fade: d.fade, biz_font: d.biz_font, msg_font: d.msg_font, by_font: d.by_font, biz_color: d.biz_color, links: (d.links || []).map((l) => ({ t: l.t, u: cleanLink(l.u) })), hidden: false }
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 text-center">
-        <div className="card"><p className="text-3xl font-black">{place.scans}</p><p className="muted text-sm">Total scans</p></div>
+      <div className="grid grid-cols-3 gap-3 text-center">
+        <div className="card"><p className="text-3xl font-black">{Math.max(0, (place.scans || 0) - (place.link_scans || 0))}</p><p className="muted text-sm">QR scans</p></div>
+        <div className="card"><p className="text-3xl font-black">{place.link_scans || 0}</p><p className="muted text-sm">Link opens</p></div>
         <div className="card"><p className="text-3xl font-black">{place.scans_7d}</p><p className="muted text-sm">Last 7 days</p></div>
       </div>
       {place.hidden && <Notice kind="error">Us In It hid your message. Contact us if you think that's a mistake.</Notice>}

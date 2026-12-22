@@ -1,0 +1,4 @@
+-- Applied via tool as scan_source_qr_vs_link and scan_swipe_charge_paid_ads.
+-- link_scans / link_n columns; kindness_page(p_code, p_via) and kindness_swipe(p_code, p_device, p_via).
+-- Shared links (?via=link) show cards but are never counted or charged. Real QR swipes charge the advertiser
+-- the normal per-scan price from balance; an ad with no balance (or past daily budget) does not show.
