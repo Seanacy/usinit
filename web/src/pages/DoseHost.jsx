@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import QRCode from 'qrcode'
-import { supabase, uploadPhoto, useSession } from '../lib/supabase'
+import { deviceId, supabase, uploadPhoto, useSession } from '../lib/supabase'
 import AuthBox from '../components/AuthBox'
 import { Notice, Spinner } from '../components/Layout'
 import { FONTS, PAGE_COLORS, cleanSocial, doseUrl, shrinkPhoto } from '../lib/kindness'
 import { Swatches } from '../components/KindnessParts'
 import { FontSelect } from '../components/MessageFields'
-import { HostCard } from './DailyDose'
+import { HostCard, React as Thumbs } from './DailyDose'
 
 // /dose-host: post your own Daily Dose message. Sign up, write it, Us In It approves it, then it shows.
 // After that this is the Host's own page: numbers, every message they have had, and a box to change it.
@@ -63,7 +63,8 @@ function DoseSwipe({ onAdd }) {
             <div className="rounded-3xl bg-orange-600 p-6 shadow-xl">
               <p className="text-sm font-bold uppercase tracking-wide text-orange-100">A positive message</p>
               <p className="my-8 text-center text-3xl font-extrabold leading-snug">{'\u201C'}{m.message}{'\u201D'}</p>
-              <p className="text-center text-lg font-bold text-orange-100">{m.said_by}</p>
+              <p className="mb-6 text-center text-lg font-bold text-orange-100">{m.said_by}</p>
+              <Thumbs house c={{ id: m.id, message: m.message, likes: m.likes, loves: m.loves }} device={deviceId()} />
             </div>
           ) : (
             <div className="rounded-3xl bg-neutral-900 p-8 text-center shadow-xl">

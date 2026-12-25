@@ -129,7 +129,7 @@ function Deck({ d, code, device, streak }) {
       <div className="flex flex-1 items-center justify-center px-5 py-6">
         <div key={card.id} className="w-full max-w-md animate-[fadein_.25s_ease-out]">
           {card.kind === 'host' && <HostCard c={card} device={device} code={code} />}
-          {card.kind === 'house' && <HouseCard h={card} code={code} />}
+          {card.kind === 'house' && <HouseCard h={card} code={code} device={device} />}
           {card.kind === 'pause' && <PauseCard onGo={next} />}
           {card.kind === 'end' && <EndCard code={code} />}
         </div>
@@ -156,7 +156,7 @@ function CreateLink({ code, dark = false }) {
 }
 
 // Two buttons: 👍 liked, 👍👍 really liked, each with the total count under it. Tap the one that is on to take it back. Your pick is remembered on this phone.
-function React({ c, device }) {
+export function React({ c, device, house = false }) {
   const key = `${c.id}|${c.message}`
   const [level, setLevel] = useState(() => readJson('dose_react', {})[key] || 0)
   const [counts, setCounts] = useState({ 1: c.likes || 0, 2: c.loves || 0 })
@@ -166,7 +166,7 @@ function React({ c, device }) {
     setLevel(n)
     const all = readJson('dose_react', {}); if (n) all[key] = n; else delete all[key]
     writeJson('dose_react', all)
-    supabase.rpc('dose_react', { p_host: c.id, p_device: device, p_level: n }).then(({ data }) => {
+    (house ? supabase.rpc('dose_react_house', { p_msg: c.id, p_device: device, p_level: n }) : supabase.rpc('dose_react', { p_host: c.id, p_device: device, p_level: n })).then(({ data }) => {
       if (data && typeof data.likes === 'number') setCounts({ 1: data.likes, 2: data.loves })
     })
   }
@@ -175,11 +175,11 @@ function React({ c, device }) {
     <div className="mx-auto mb-4 flex items-start justify-center gap-4">
       <div className="text-center">
         <button type="button" onClick={() => pick(1)} aria-pressed={level === 1} className={cls(level === 1)}>👍</button>
-        <p className="mt-1 text-sm font-bold text-neutral-300">{counts[1]}</p>
+        <p className={`mt-1 text-sm font-bold ${house ? 'text-orange-100' : 'text-neutral-300'}`}>{counts[1]}</p>
       </div>
       <div className="text-center">
         <button type="button" onClick={() => pick(2)} aria-pressed={level === 2} className={cls(level === 2)}>👍👍</button>
-        <p className="mt-1 text-sm font-bold text-neutral-300">{counts[2]}</p>
+        <p className={`mt-1 text-sm font-bold ${house ? 'text-orange-100' : 'text-neutral-300'}`}>{counts[2]}</p>
       </div>
     </div>
   )
@@ -217,11 +217,12 @@ export function HostCard({ c, device, code, more = false }) {
   )
 }
 
-function HouseCard({ h, code }) {
+function HouseCard({ h, code, device }) {
   return (
     <div className="relative rounded-3xl bg-orange-600 p-6 pb-10 shadow-xl">
       <p className="text-sm font-bold uppercase tracking-wide text-orange-100">A kind word from Us In It</p>
       <p className="my-8 text-center text-3xl font-extrabold leading-snug">{'\u201C'}{h.message}{'\u201D'}</p>
+      <React house c={{ id: String(h.id).replace(/^h/, ''), message: h.message, likes: h.likes, loves: h.loves }} device={device} />
       <CreateLink code={code} dark />
     </div>
   )
