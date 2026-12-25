@@ -18,12 +18,33 @@ export default function DoseHost() {
   if (!session) {
     return (
       <div className="mx-auto max-w-md space-y-4 px-4 py-10">
-        <AuthBox title="Post your own kind message" intro="Sign up in one minute. You write one kind message. Us In It checks it, then it shows in the Daily Dose and you get your own link and QR." startMode="signup" simple noPhone redirectPath={`/dose-host${q.get('from') ? `?from=${encodeURIComponent(q.get('from'))}` : ''}`} />
+        <DosePreview />
+        <AuthBox title="Post your own positive message" intro="Sign up in one minute. You write one positive message. Us In It checks it, then it shows in the Daily Dose and you get your own link and QR." startMode="signup" simple noPhone redirectPath={`/dose-host${q.get('from') ? `?from=${encodeURIComponent(q.get('from'))}` : ''}`} />
         {q.get('from') && <Link to={`/dose/${q.get('from')}`} className="mx-auto block text-center font-bold underline">‹ Back to the Daily Dose</Link>}
       </div>
     )
   }
   return <Home session={session} from={q.get('from')} />
+}
+
+// A few real messages from the Daily Dose, so a new Host sees what they are joining before they sign up.
+function DosePreview() {
+  const [list, setList] = useState(null)
+  useEffect(() => { supabase.rpc('dose_preview').then(({ data }) => setList(Array.isArray(data) ? data : [])) }, [])
+  if (!list || !list.length) return null
+  return (
+    <div className="space-y-3">
+      <h1 className="h2 text-center">The Daily Dose</h1>
+      <p className="text-center text-sm">Positive messages that locals see when they scan. Yours could be next.</p>
+      {list.map((m, i) => (
+        <div key={i} className="rounded-2xl bg-black px-5 py-5 text-white">
+          <p className="text-lg font-bold leading-snug">{'\u201C'}{m.message}{'\u201D'}</p>
+          <p className="mt-2 text-sm text-neutral-300">{m.said_by}</p>
+        </div>
+      ))}
+      <p className="text-center text-sm font-bold">Add yours below. It's free.</p>
+    </div>
+  )
 }
 
 function Home({ session, from }) {
