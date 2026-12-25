@@ -156,30 +156,38 @@ function CreateLink({ code, dark = false }) {
 }
 
 // Two buttons: 👍 liked, 👍👍 really liked, each with the total count under it. Tap the one that is on to take it back. Your pick is remembered on this phone.
+// Remembers each card's pick and counts while the page is open, so swiping away and back shows them again.
+const reactCache = new Map()
+
 export function React({ c, device, house = false }) {
   const key = `${c.id}|${c.message}`
-  const [level, setLevel] = useState(() => readJson('dose_react', {})[key] || 0)
-  const [counts, setCounts] = useState({ 1: c.likes || 0, 2: c.loves || 0 })
+  const first = reactCache.get(key) || { level: readJson('dose_react', {})[key] || 0, counts: { 1: c.likes || 0, 2: c.loves || 0 } }
+  const [level, setLevel] = useState(first.level)
+  const [counts, setCounts] = useState(first.counts)
+  const save = (lv, cs) => reactCache.set(key, { level: lv, counts: cs })
   const pick = (want) => {
     const n = level === want ? 0 : want
-    setCounts((x) => { const y = { ...x }; if (level) y[level] = Math.max(0, y[level] - 1); if (n) y[n] += 1; return y })
-    setLevel(n)
+    const y = { ...counts }
+    if (level) y[level] = Math.max(0, y[level] - 1)
+    if (n) y[n] += 1
+    setCounts(y); setLevel(n); save(n, y)
     const all = readJson('dose_react', {}); if (n) all[key] = n; else delete all[key]
     writeJson('dose_react', all)
-    (house ? supabase.rpc('dose_react_house', { p_msg: c.id, p_device: device, p_level: n }) : supabase.rpc('dose_react', { p_host: c.id, p_device: device, p_level: n })).then(({ data }) => {
-      if (data && typeof data.likes === 'number') setCounts({ 1: data.likes, 2: data.loves })
+    ;(house ? supabase.rpc('dose_react_house', { p_msg: c.id, p_device: device, p_level: n }) : supabase.rpc('dose_react', { p_host: c.id, p_device: device, p_level: n })).then(({ data }) => {
+      if (data && typeof data.likes === 'number') { const z = { 1: data.likes, 2: data.loves }; setCounts(z); save(n, z) }
     })
   }
   const cls = (on) => `rounded-full px-5 py-2 text-lg font-bold ${on ? 'bg-white text-black' : 'bg-neutral-800 text-white'}`
+  const num = `mt-1 text-sm font-bold ${house ? 'text-orange-100' : 'text-neutral-300'}`
   return (
     <div className="mx-auto mb-4 flex items-start justify-center gap-4">
       <div className="text-center">
         <button type="button" onClick={() => pick(1)} aria-pressed={level === 1} className={cls(level === 1)}>👍</button>
-        <p className={`mt-1 text-sm font-bold ${house ? 'text-orange-100' : 'text-neutral-300'}`}>{counts[1]}</p>
+        <p className={num}>{counts[1]}</p>
       </div>
       <div className="text-center">
         <button type="button" onClick={() => pick(2)} aria-pressed={level === 2} className={cls(level === 2)}>👍👍</button>
-        <p className={`mt-1 text-sm font-bold ${house ? 'text-orange-100' : 'text-neutral-300'}`}>{counts[2]}</p>
+        <p className={num}>{counts[2]}</p>
       </div>
     </div>
   )
