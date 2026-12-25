@@ -15,34 +15,77 @@ export default function DoseHost() {
   const session = useSession()
   const [q] = useSearchParams()
   if (session === undefined) return <Spinner />
-  if (!session) {
-    return (
-      <div className="mx-auto max-w-md space-y-4 px-4 py-10">
-        <DosePreview />
-        <AuthBox title="Post your own positive message" intro="Sign up in one minute. You write one positive message. Us In It checks it, then it shows in the Daily Dose and you get your own link and QR." startMode="signup" simple noPhone redirectPath={`/dose-host${q.get('from') ? `?from=${encodeURIComponent(q.get('from'))}` : ''}`} />
-        {q.get('from') && <Link to={`/dose/${q.get('from')}`} className="mx-auto block text-center font-bold underline">‹ Back to the Daily Dose</Link>}
-      </div>
-    )
-  }
+  if (!session) return <LoggedOut q={q} />
   return <Home session={session} from={q.get('from')} />
 }
 
-// A few real messages from the Daily Dose, so a new Host sees what they are joining before they sign up.
-function DosePreview() {
-  const [list, setList] = useState(null)
-  useEffect(() => { supabase.rpc('dose_preview').then(({ data }) => setList(Array.isArray(data) ? data : [])) }, [])
-  if (!list || !list.length) return null
+// Public swipe page: locals swipe through positive messages, and the last card lets them add their own.
+// Logged out: people with a Host link (?from=) go straight to sign up. Everyone else swipes first.
+function LoggedOut({ q }) {
+  const [signup, setSignup] = useState(!!q.get('from'))
+  if (!signup) return <DoseSwipe onAdd={() => { setSignup(true); window.scrollTo(0, 0) }} />
   return (
-    <div className="space-y-3">
-      <h1 className="h2 text-center">The Daily Dose</h1>
-      <p className="text-center text-sm">Positive messages that locals see when they scan. Yours could be next.</p>
-      {list.map((m, i) => (
-        <div key={i} className="rounded-2xl bg-black px-5 py-5 text-white">
-          <p className="text-lg font-bold leading-snug">{'\u201C'}{m.message}{'\u201D'}</p>
-          <p className="mt-2 text-sm text-neutral-300">{m.said_by}</p>
+    <div className="mx-auto max-w-md space-y-4 px-4 py-10">
+        <AuthBox title="Post your own positive message" intro="Sign up in one minute. You write one positive message. Us In It checks it, then it shows in the Daily Dose and you get your own link and QR." startMode="signup" simple noPhone redirectPath={`/dose-host${q.get('from') ? `?from=${encodeURIComponent(q.get('from'))}` : ''}`} />
+        {q.get('from') && <Link to={`/dose/${q.get('from')}`} className="mx-auto block text-center font-bold underline">‹ Back to the Daily Dose</Link>}
+    </div>
+  )
+}
+
+function DoseSwipe({ onAdd }) {
+  const [list, setList] = useState(null)
+  const [i, setI] = useState(0)
+  const [x0, setX0] = useState(null)
+  useEffect(() => { supabase.rpc('dose_preview_all').then(({ data }) => setList(Array.isArray(data) ? data : [])) }, [])
+  if (list === null) return <div className="min-h-[100dvh] bg-black" />
+  if (!list.length) { onAdd(); return null }
+  const total = list.length
+  const onEnd = i >= total
+  const next = () => setI((n) => Math.min(n + 1, total))
+  const back = () => setI((n) => Math.max(n - 1, 0))
+  const end = (e) => {
+    if (x0 === null) return
+    const dx = e.changedTouches[0].clientX - x0
+    setX0(null)
+    if (dx < -50) next()
+    else if (dx > 50) back()
+  }
+  const m = list[i]
+  return (
+    <div className="flex min-h-[100dvh] select-none flex-col bg-black text-white" onTouchStart={(e) => setX0(e.touches[0].clientX)} onTouchEnd={end}>
+      <div className="flex items-center justify-between px-5 pt-5 text-sm">
+        <span className="font-extrabold tracking-wide">Us In It</span>
+        <span className="font-bold text-orange-400">Daily Dose</span>
+      </div>
+      <div className="flex flex-1 items-center justify-center px-5 py-6">
+        <div key={i} className="w-full max-w-md animate-[fadein_.25s_ease-out]">
+          {!onEnd ? (
+            <div className="rounded-3xl bg-orange-600 p-6 shadow-xl">
+              <p className="text-sm font-bold uppercase tracking-wide text-orange-100">A positive message</p>
+              <p className="my-8 text-center text-3xl font-extrabold leading-snug">{'\u201C'}{m.message}{'\u201D'}</p>
+              <p className="text-center text-lg font-bold text-orange-100">{m.said_by}</p>
+            </div>
+          ) : (
+            <div className="rounded-3xl bg-neutral-900 p-8 text-center shadow-xl">
+              <p className="text-5xl">☀️</p>
+              <p className="mt-4 text-2xl font-extrabold">That's the Daily Dose.</p>
+              <p className="mt-2 text-xl text-neutral-300">Want your message in it?</p>
+              <button type="button" onClick={onAdd} className="mt-8 w-full rounded-full bg-orange-600 py-3 text-lg font-bold">Add yours. It's free.</button>
+              <button type="button" onClick={() => setI(0)} className="mt-4 text-sm font-bold underline text-neutral-300">Start over</button>
+            </div>
+          )}
         </div>
-      ))}
-      <p className="text-center text-sm font-bold">Add yours below. It's free.</p>
+      </div>
+      {!onEnd && (
+        <div className="px-5 pb-6">
+          <div className="flex items-center justify-between">
+            <button type="button" onClick={back} disabled={i === 0} className="p-2 text-neutral-400 disabled:opacity-0">‹ back</button>
+            <span className="text-sm text-neutral-400">{i + 1} of {total}</span>
+            <button type="button" onClick={next} className="rounded-full bg-white px-5 py-2 font-bold text-black">Next ›</button>
+          </div>
+          <button type="button" onClick={onAdd} className="mt-4 block w-full text-center text-sm font-bold text-neutral-400 underline">Add your own message</button>
+        </div>
+      )}
     </div>
   )
 }
