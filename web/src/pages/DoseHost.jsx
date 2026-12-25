@@ -71,6 +71,7 @@ function DoseSwipe({ onAdd }) {
               <p className="mt-4 text-2xl font-extrabold">That's the Daily Dose.</p>
               <p className="mt-2 text-xl text-neutral-300">Want your message in it?</p>
               <button type="button" onClick={onAdd} className="mt-8 w-full rounded-full bg-orange-600 py-3 text-lg font-bold">Add yours. It's free.</button>
+              <a href="instagram://app" className="mt-4 block w-full rounded-full border-2 border-white py-3 text-lg font-bold text-white">Back to Instagram</a>
               <button type="button" onClick={() => setI(0)} className="mt-4 text-sm font-bold underline text-neutral-300">Start over</button>
             </div>
           )}
