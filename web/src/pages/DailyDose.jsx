@@ -155,22 +155,32 @@ function CreateLink({ code, dark = false }) {
   return <Link to={`/dose-host?from=${code}`} className={`absolute bottom-3 right-4 text-[11px] font-bold tracking-widest ${dark ? 'text-black/40' : 'text-neutral-500'}`}>CREATE?</Link>
 }
 
-// Two buttons: 👍 liked, 👍👍 really liked. Tap the one that is on to take it back. Remembered on this phone.
+// Two buttons: 👍 liked, 👍👍 really liked, each with the total count under it. Tap the one that is on to take it back. Your pick is remembered on this phone.
 function React({ c, device }) {
   const key = `${c.id}|${c.message}`
   const [level, setLevel] = useState(() => readJson('dose_react', {})[key] || 0)
+  const [counts, setCounts] = useState({ 1: c.likes || 0, 2: c.loves || 0 })
   const pick = (want) => {
     const n = level === want ? 0 : want
+    setCounts((x) => { const y = { ...x }; if (level) y[level] = Math.max(0, y[level] - 1); if (n) y[n] += 1; return y })
     setLevel(n)
     const all = readJson('dose_react', {}); if (n) all[key] = n; else delete all[key]
     writeJson('dose_react', all)
-    supabase.rpc('dose_react', { p_host: c.id, p_device: device, p_level: n })
+    supabase.rpc('dose_react', { p_host: c.id, p_device: device, p_level: n }).then(({ data }) => {
+      if (data && typeof data.likes === 'number') setCounts({ 1: data.likes, 2: data.loves })
+    })
   }
   const cls = (on) => `rounded-full px-5 py-2 text-lg font-bold ${on ? 'bg-white text-black' : 'bg-neutral-800 text-white'}`
   return (
-    <div className="mx-auto mb-4 flex items-center justify-center gap-3">
-      <button type="button" onClick={() => pick(1)} aria-pressed={level === 1} className={cls(level === 1)}>👍{level === 1 ? ' Liked' : ''}</button>
-      <button type="button" onClick={() => pick(2)} aria-pressed={level === 2} className={cls(level === 2)}>👍👍{level === 2 ? ' Really liked' : ''}</button>
+    <div className="mx-auto mb-4 flex items-start justify-center gap-4">
+      <div className="text-center">
+        <button type="button" onClick={() => pick(1)} aria-pressed={level === 1} className={cls(level === 1)}>👍</button>
+        <p className="mt-1 text-sm font-bold text-neutral-300">{counts[1]}</p>
+      </div>
+      <div className="text-center">
+        <button type="button" onClick={() => pick(2)} aria-pressed={level === 2} className={cls(level === 2)}>👍👍</button>
+        <p className="mt-1 text-sm font-bold text-neutral-300">{counts[2]}</p>
+      </div>
     </div>
   )
 }
