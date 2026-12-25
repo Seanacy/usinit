@@ -100,7 +100,7 @@ export async function homeFor(user) {
   const { data: a } = await supabase.from('advertisers').select('id').eq('user_id', user.id).maybeSingle()
   if (a) return '/advertise'
   const { data: c } = await supabase.from('champions').select('id').eq('user_id', user.id).maybeSingle()
-  if (c) return '/champion'
+  if (c) return '/hero'
   const { data: cr } = await supabase.from('creators').select('id').eq('user_id', user.id).maybeSingle()
   if (cr) return '/creator'
   const { data: am } = await supabase.from('ambassadors').select('id').eq('user_id', user.id).maybeSingle()
@@ -108,7 +108,7 @@ export async function homeFor(user) {
   const { data: kp } = await supabase.from('kindness_places').select('id').eq('user_id', user.id).limit(1)
   if (kp && kp.length) return '/host'
   const r = user.user_metadata?.role
-  if (r === 'champion') return '/champion'
+  if (r === 'champion') return '/hero'
   if (r === 'creator') return '/creator'
   if (r === 'holder') return '/holder'
   if (r === 'business') return '/advertise'

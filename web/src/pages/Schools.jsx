@@ -127,7 +127,7 @@ export function KindnessPage() {
       </div>
       <div className="card space-y-2">
         <p className="font-extrabold">Join your team</p>
-        <p className="text-sm">1. Get your team code from your team leader. 2. <Link to="/champion" className="font-bold underline">Become a Champion</Link> and pick a holder. 3. Type your team code on your Champion page. Every scan of your Champion code counts for your team.</p>
+        <p className="text-sm">1. Get your team code from your team leader. 2. <Link to="/hero" className="font-bold underline">Become a Hero</Link> and pick a holder. 3. Type your team code on your Hero page. Every scan of your Hero code counts for your team.</p>
       </div>
     </div>
   )

@@ -11,7 +11,7 @@ const LIGHT = {
   EARNING_AD: ['bg-green-500', 'Earning from ads'],
   AD_LIMIT_SPOT_NO_LOVE_NOTES: ['bg-yellow-400', 'This spot is maxed out. Move at least 200 feet to a new spot and ads will pay again.'],
   NOTHING_RUNNING_AREA: ['bg-neutral-400', 'No paid messages are running here right now. Tips still work.'],
-  OZA: ['bg-red-500', 'You\'re outside the business zones. Champion scans earn only inside a zone.'],
+  OZA: ['bg-red-500', 'You\'re outside the business zones. Hero scans earn only inside a zone.'],
   HOLDER_DAILY_CAP: ['bg-orange', 'They hit their max for today. Scans earn again at midnight.'],
 }
 
@@ -25,7 +25,7 @@ export function Directory() {
   if (printing) return (
     <div className="mx-auto max-w-3xl px-4 py-8">
       <button className="no-print mb-4 font-bold underline" onClick={() => setPrinting(null)}>← Back to the directory</button>
-      {printing.allow_champions && <div className="no-print mb-4"><Notice>Want credit for the scans you bring in? <Link className="font-bold underline" to={`/champion?holder=${printing.code}`}>Become a Champion</Link> and print your own Champion code instead.</Notice></div>}
+      {printing.allow_champions && <div className="no-print mb-4"><Notice>Want credit for the scans you bring in? <Link className="font-bold underline" to={`/hero?holder=${printing.code}`}>Become a Hero</Link> and print your own Hero code instead.</Notice></div>}
       <Printables holder={{ holder_code: printing.code, first_name: printing.first_name }} />
     </div>
   )
@@ -47,7 +47,7 @@ export function Directory() {
             {h.story && <p className="text-sm">{h.story}{h.story.length >= 160 ? '…' : ''}</p>}
             <div className="flex flex-wrap gap-2">
               <button className="btn-black py-2" onClick={() => setPrinting(h)}>Print this code</button>
-              {h.allow_champions && <Link className="btn-outline py-2" to={`/champion?holder=${h.code}`}>Become a Champion</Link>}
+              {h.allow_champions && <Link className="btn-outline py-2" to={`/hero?holder=${h.code}`}>Become a Hero</Link>}
             </div>
           </div>
         ))}
@@ -56,7 +56,7 @@ export function Directory() {
   )
 }
 
-// ================= Champion page: /champion =================
+// ================= Hero page: /hero =================
 function ChampionRules() {
   const [r, setR] = useState({ ft: 200, max: 2, hrs: 24 })
   useEffect(() => {
@@ -64,13 +64,13 @@ function ChampionRules() {
   }, [])
   return (
     <div className="card space-y-2">
-      <h2 className="h2">Champion rules</h2>
+      <h2 className="h2">Hero rules</h2>
       <ul className="list-disc space-y-1 pl-5 text-sm">
-        <li><b>{r.max} paid scans per spot.</b> Each Champion code can earn the holder money from {r.max} scans per spot every {r.hrs} hours. A spot is about {r.ft} feet across, around half a city block.</li>
+        <li><b>{r.max} paid scans per spot.</b> Each Hero code can earn the holder money from {r.max} scans per spot every {r.hrs} hours. A spot is about {r.ft} feet across, around half a city block.</li>
         <li><b>Move to keep earning.</b> After {r.max} paid scans, share your code somewhere new, like another class, another event, or another part of the building.</li>
-        <li><b>Business ads pay for Champion scans.</b> Only ads that allow Champion scans pay. The Community Fund doesn't pay for Champion scans.</li>
+        <li><b>Business ads pay for Hero scans.</b> Only ads that allow Hero scans pay. The Community Fund doesn't pay for Hero scans.</li>
         <li><b>Inside an Us In It zone only.</b> Scans outside a zone don't earn.</li>
-        <li><b>Champions are never paid.</b> All the money goes to the holder.</li>
+        <li><b>Heroes are never paid.</b> All the money goes to the holder.</li>
         <li><b>No fake scans.</b> Don't scan your own code or pressure anyone to scan.</li>
       </ul>
     </div>
@@ -83,15 +83,15 @@ function SignupForm({ onDone }) {
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
   async function save(e) {
     e.preventDefault(); setErr(null)
-    if (!f.terms) return setErr('Please agree to the Champion rules.')
+    if (!f.terms) return setErr('Please agree to the Hero rules.')
     const { error } = await supabase.rpc('become_champion', { p_name: f.name, p_phone: f.phone, p_notify: f.notify, p_minor: f.minor, p_parent_name: f.parent_name, p_parent_email: f.parent_email })
     if (error) return setErr(error.message)
     onDone()
   }
   return (
     <form onSubmit={save} className="card space-y-3">
-      <h2 className="h2">Become a Champion</h2>
-      <p className="muted">Champions print a holder's code and share it at school, at work, at church, at games, or on a livestream. Every scan inside an Us In It zone can earn for the holder. Champions are never paid.</p>
+      <h2 className="h2">Become a Hero</h2>
+      <p className="muted">Heroes print a holder's code and share it at school, at work, at church, at games, or on a livestream. Every scan inside an Us In It zone can earn for the holder. Heroes are never paid.</p>
       <input className="input" placeholder="Your name" value={f.name} onChange={set('name')} />
       <input className="input" type="tel" placeholder="Phone for text alerts (optional)" value={f.phone} onChange={set('phone')} />
       <select className="input" value={f.notify} onChange={set('notify')}><option value="email">Send my alerts by email</option><option value="sms">Send my alerts by text</option></select>
@@ -104,9 +104,9 @@ function SignupForm({ onDone }) {
         </div>
       )}
       <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-1 h-5 w-5 accent-[#FF6A00]" checked={f.terms} onChange={set('terms')} />
-        <span>I won't fake scans or pressure anyone to scan. I understand Champions are not paid. (<Link to="/terms" target="_blank" className="underline">Terms</Link>)</span></label>
+        <span>I won't fake scans or pressure anyone to scan. I understand Heroes are not paid. (<Link to="/terms" target="_blank" className="underline">Terms</Link>)</span></label>
       {err && <Notice kind="error">{err}</Notice>}
-      <button className="btn-orange w-full">Become a Champion</button>
+      <button className="btn-orange w-full">Become a Hero</button>
     </form>
   )
 }
@@ -125,7 +125,7 @@ function AddHolder({ preset, onDone }) {
   }
   return (
     <div className="card space-y-3">
-      <h2 className="h2">Champion a holder</h2>
+      <h2 className="h2">Be a hero for a holder</h2>
       <select className="input" value={list.some((x) => x.code === h) ? h : ''} onChange={(e) => setH(e.target.value)}>
         <option value="">Pick a holder from the directory…</option>
         {list.map((x) => <option key={x.code} value={x.code}>{x.first_name} #{x.code}{x.general_area ? ` · ${x.general_area}` : ''}</option>)}
@@ -134,7 +134,7 @@ function AddHolder({ preset, onDone }) {
       <label className="label">Where will you share it?</label>
       <select className="input" value={crowd} onChange={(e) => setCrowd(e.target.value)}>{CROWDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
       {err && <Notice kind="error">{err}</Notice>}
-      <button className="btn-orange w-full" disabled={!h} onClick={add}>Get my Champion code</button>
+      <button className="btn-orange w-full" disabled={!h} onClick={add}>Get my Hero code</button>
     </div>
   )
 }
@@ -168,7 +168,7 @@ export default function ChampionPage() {
   if (session === undefined) return <Spinner />
   if (!session) return (
     <div className="px-4 py-8">
-      <AuthBox title="Become a Champion" intro="Make a free account. Then print a holder's code and get scans for them at school, at work, or online." redirectPath={`/champion${preset ? `?holder=${preset}` : ''}`} role="champion" />
+      <AuthBox title="Become a Hero" intro="Make a free account. Then print a holder's code and get scans for them at school, at work, or online." redirectPath={`/hero${preset ? `?holder=${preset}` : ''}`} role="champion" />
       <div className="mx-auto mt-5 max-w-xl"><ChampionRules /></div>
     </div>
   )
@@ -181,11 +181,11 @@ export default function ChampionPage() {
   )
   return (
     <div className="mx-auto max-w-xl space-y-5 px-4 py-8">
-      <h1 className="h1">Champion</h1>
+      <h1 className="h1">Hero</h1>
       {!d ? <SignupForm onDone={load} /> : (
         <>
           {d.status === 'pending_parent' && <Notice>Thanks, {d.name}! Your account turns on once your parent or guardian says OK. Us In It will contact them.</Notice>}
-          {d.status === 'suspended' && <Notice kind="error">Your Champion account is turned off. Contact Us In It for help.</Notice>}
+          {d.status === 'suspended' && <Notice kind="error">Your Hero account is turned off. Contact Us In It for help.</Notice>}
           {d.status === 'active' && <AddHolder preset={preset} onDone={load} />}
           {d.codes.map((c) => {
             const light = LIGHT[c.last_status]
@@ -204,7 +204,7 @@ export default function ChampionPage() {
                 </select>
                 {c.team ? <p className="text-sm font-bold">💛 Team: {c.team} · <Link className="underline" to={`/kindness/${c.team_slug}`}>leaderboard</Link></p> : <TeamJoin codeId={c.id} onDone={load} />}
                 <div className="flex flex-wrap gap-2">
-                  <button className="btn-black py-2" onClick={() => setPrinting(c)}>Print my Champion code</button>
+                  <button className="btn-black py-2" onClick={() => setPrinting(c)}>Print my Hero code</button>
                   <button className="btn-outline py-2" onClick={() => { navigator.clipboard?.writeText(brag); setCopied(c.id); setTimeout(() => setCopied(null), 1500) }}>{copied === c.id ? 'Copied!' : 'Copy "I\'ve helped…" to share'}</button>
                 </div>
               </div>
@@ -217,7 +217,7 @@ export default function ChampionPage() {
   )
 }
 
-// ================= Admin: Champions tab =================
+// ================= Admin: Heroes tab =================
 export function AdminChampions() {
   const [rows, setRows] = useState(null)
   const load = () => supabase.rpc('admin_champions').then(({ data }) => setRows(data || []))
@@ -226,8 +226,8 @@ export function AdminChampions() {
   if (!rows) return <Spinner />
   return (
     <div className="space-y-3">
-      <p className="muted">Champions print a holder's code and share it. Champion scans pay only from ads that turned on Champion scans ($0.25 per scan, holder gets $0.20), at most 2 paid scans per 200 ft spot per code per 24 hours. The Community Fund never pays Champion scans.</p>
-      {rows.length === 0 && <p className="muted">No Champions yet.</p>}
+      <p className="muted">Heroes print a holder's code and share it. Hero scans pay only from ads that turned on Hero scans ($0.25 per scan, holder gets $0.20), at most 2 paid scans per 200 ft spot per code per 24 hours. The Community Fund never pays Hero scans.</p>
+      {rows.length === 0 && <p className="muted">No Heroes yet.</p>}
       {rows.map((c) => (
         <div key={c.id} className="card space-y-1">
           <p className="font-bold">{c.name} <span className="pill ml-1 bg-neutral-200 text-neutral-800">{c.status === 'pending_parent' ? 'waiting for parent OK' : c.status}</span>{c.circles_24h >= 5 ? <span className="pill ml-1 bg-red-100 text-red-800">{c.circles_24h} spots in 24h</span> : null}</p>

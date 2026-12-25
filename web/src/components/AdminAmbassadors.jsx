@@ -171,7 +171,7 @@ export default function AdminAmbassadors() {
         <p className="text-sm">Now: <b>{totalScans.toLocaleString()}</b> a day</p>
         <p className="text-sm">Goal 1: {d.goal_1.toLocaleString()} a day ($300/day take-home)</p><Bar value={totalScans} goal={d.goal_1} />
         <p className="text-sm">Goal 2: {d.goal_2.toLocaleString()} a day ($500/day take-home)</p><Bar value={totalScans} goal={d.goal_2} />
-        <p className="muted text-xs">Street {Math.round(sc.street)} · Champions {Math.round(sc.champion)} · Digital {Math.round(sc.digital)} · Gift Tree {Math.round(sc.gifttree)} · Plug {Math.round(sc.plug)}</p>
+        <p className="muted text-xs">Street {Math.round(sc.street)} · Heroes {Math.round(sc.champion)} · Digital {Math.round(sc.digital)} · Gift Tree {Math.round(sc.gifttree)} · Plug {Math.round(sc.plug)}</p>
       </div>
 
       <div className="flex flex-wrap gap-2">

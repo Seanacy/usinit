@@ -26,7 +26,7 @@ import AdminTonight from '../components/AdminTonight'
 import TrialReport from '../components/TrialReport'
 import { Notice, Spinner } from '../components/Layout'
 
-const TABS = ['Overview', 'Messages', 'Ambassadors', 'Holders', 'Starters', 'Shop starters', 'Kindness cards', 'Daily Dose', 'Champions', 'Creators', 'Posts', 'Updates', 'Zones', 'Ads', 'Spotlights', 'Tonight', 'Gift Tree', 'Nonprofits', 'Partners', 'Ad emails', 'Workplaces', 'Schools', 'Fund', 'House messages', 'Openers', 'Payouts', 'Scans', 'Location data', 'Supporters', 'Settings']
+const TABS = ['Overview', 'Messages', 'Ambassadors', 'Holders', 'Starters', 'Shop starters', 'Kindness cards', 'Daily Dose', 'Heroes', 'Creators', 'Posts', 'Updates', 'Zones', 'Ads', 'Spotlights', 'Tonight', 'Gift Tree', 'Nonprofits', 'Partners', 'Ad emails', 'Workplaces', 'Schools', 'Fund', 'House messages', 'Openers', 'Payouts', 'Scans', 'Location data', 'Supporters', 'Settings']
 const when = (t) => new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
 
 function useTable(table, order = 'created_at', deps = []) {
@@ -328,7 +328,7 @@ function HolderEdit({ h, onDone }) {
       <label className="block text-sm font-bold">Daily scan goal (blank = default)<input className="input" inputMode="numeric" value={f.daily_goal} onChange={set('daily_goal')} /></label>
       {f.photo_url && <div className="flex items-center gap-3"><img src={f.photo_url} alt="" className="h-16 w-16 rounded-full object-cover" /><button className="btn-outline py-2" onClick={() => setF({ ...f, photo_url: '' })}>Remove photo</button></div>}
       <label className="flex items-center gap-3"><input type="checkbox" className="h-5 w-5 accent-[#FF6A00]" checked={f.listed_in_directory} onChange={set('listed_in_directory')} />Listed in public directory</label>
-      <label className="flex items-center gap-3"><input type="checkbox" className="h-5 w-5 accent-[#FF6A00]" checked={f.allow_champions} onChange={set('allow_champions')} />Allows Champions</label>
+      <label className="flex items-center gap-3"><input type="checkbox" className="h-5 w-5 accent-[#FF6A00]" checked={f.allow_champions} onChange={set('allow_champions')} />Allows Heroes</label>
       <label className="block text-sm font-bold">What scans show for {h.first_name || 'this holder'}
         <select className="input" value={f.give_mode} onChange={set('give_mode')}>
           <option value="follow">Follow the main switch</option>
@@ -921,7 +921,7 @@ export default function Admin() {
       </div>
     </div>
   )
-  const C = { Overview, Messages: AdminMessages, Ambassadors: AdminAmbassadors, Holders, Starters: AdminStarters, 'Shop starters': AdminShopStarters, 'Kindness cards': AdminKindness, 'Daily Dose': AdminDose, Champions: AdminChampions, Creators: AdminCreators, Posts: AdminPosts, Updates, Zones, Ads, Spotlights: AdminSpotlights, Tonight: AdminTonight, 'Gift Tree': AdminGiftTree, Nonprofits, Partners: AdminPartners, 'Ad emails': AdminAdEmails, Workplaces: AdminWorkplaces, Schools: AdminSchools, Fund, 'House messages': HouseMessages, Openers, Payouts, Scans, 'Location data': LocationData, Supporters, Settings }[tab]
+  const C = { Overview, Messages: AdminMessages, Ambassadors: AdminAmbassadors, Holders, Starters: AdminStarters, 'Shop starters': AdminShopStarters, 'Kindness cards': AdminKindness, 'Daily Dose': AdminDose, Heroes: AdminChampions, Creators: AdminCreators, Posts: AdminPosts, Updates, Zones, Ads, Spotlights: AdminSpotlights, Tonight: AdminTonight, 'Gift Tree': AdminGiftTree, Nonprofits, Partners: AdminPartners, 'Ad emails': AdminAdEmails, Workplaces: AdminWorkplaces, Schools: AdminSchools, Fund, 'House messages': HouseMessages, Openers, Payouts, Scans, 'Location data': LocationData, Supporters, Settings }[tab]
   return (
     <div className="mx-auto max-w-5xl px-4 py-6">
       <div className="no-print mb-5 flex gap-2 overflow-x-auto pb-1">

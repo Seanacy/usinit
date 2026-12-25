@@ -64,7 +64,7 @@ function AdForm({ advertiser, existing, prefill, onDone }) {
     if (!f.days.length) return setErr('Pick at least one day.')
     if (!isMsg && f.coupon_on && !f.coupon_text.trim()) return setErr('Write your deal, like "$2 off entry", or turn the coupon off.')
     if (f.digital_on && !f.digital_kinds.length) return setErr('Pick who your online scans help: holders, creators, or both.')
-    if (f.champion_scans && !f.crowd_types.length) return setErr('Pick at least one Champion crowd type, or turn Champion scans off.')
+    if (f.champion_scans && !f.crowd_types.length) return setErr('Pick at least one Hero crowd type, or turn Hero scans off.')
     setBusy(true)
     const row = {
       advertiser_id: advertiser.id, ad_type: f.ad_type, headline: f.headline.trim(), body: f.body.trim() || null, image_url: f.image_url.trim() || null,
@@ -162,11 +162,11 @@ function AdForm({ advertiser, existing, prefill, onDone }) {
         <p className="label">Scan sources</p>
         <div className="grid grid-cols-2 gap-2">
           <button type="button" onClick={() => setF({ ...f, champion_scans: false })} className={!f.champion_scans ? 'btn-black' : 'btn-outline'}>Street scans only</button>
-          <button type="button" onClick={() => setF({ ...f, champion_scans: true })} className={f.champion_scans ? 'btn-black' : 'btn-outline'}>Street + Champion scans</button>
+          <button type="button" onClick={() => setF({ ...f, champion_scans: true })} className={f.champion_scans ? 'btn-black' : 'btn-outline'}>Street + Hero scans</button>
         </div>
         {f.champion_scans && (
           <div className="space-y-2 rounded-xl bg-neutral-100 p-3 dark:bg-neutral-800">
-            <p className="text-sm">Champions share a holder's code at school, work, church, games, or online. Champion scans cost $0.25 each (street scans $0.50), at most 2 paid scans per spot per Champion code per day. Which crowds do you want?</p>
+            <p className="text-sm">Heroes share a holder's code at school, work, church, games, or online. Hero scans cost $0.25 each (street scans $0.50), at most 2 paid scans per spot per Hero code per day. Which crowds do you want?</p>
             <div className="flex flex-wrap gap-2">
               {CROWDS.map(([k, l]) => (
                 <button type="button" key={k} onClick={() => setF({ ...f, crowd_types: f.crowd_types.includes(k) ? f.crowd_types.filter((x) => x !== k) : [...f.crowd_types, k] })}

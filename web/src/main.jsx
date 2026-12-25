@@ -98,6 +98,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <Route path="/ambassadors/:slug" element={<AmbassadorProfile />} />
           <Route path="/ambassador" element={<MyAmbassador />} />
           <Route path="/launch" element={<Launch />} />
+          <Route path="/hero" element={<ChampionPage />} />
           <Route path="/champion" element={<ChampionPage />} />
           <Route path="/school/:slug" element={<SchoolPage />} />
           <Route path="/d/:code" element={<DigitalScan />} />
