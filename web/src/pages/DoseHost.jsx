@@ -36,13 +36,15 @@ function DoseSwipe({ onAdd }) {
   const [list, setList] = useState(null)
   const [i, setI] = useState(0)
   const [x0, setX0] = useState(null)
+  const [moved, setMoved] = useState(() => { try { return localStorage.getItem('dose_swiped') === '1' } catch { return false } })
   useEffect(() => { supabase.rpc('dose_preview_all').then(({ data }) => setList(Array.isArray(data) ? data : [])) }, [])
   if (list === null) return <div className="min-h-[100dvh] bg-black" />
   if (!list.length) { onAdd(); return null }
   const total = list.length
   const onEnd = i >= total
-  const next = () => setI((n) => Math.min(n + 1, total))
-  const back = () => setI((n) => Math.max(n - 1, 0))
+  const learn = () => { if (!moved) { setMoved(true); try { localStorage.setItem('dose_swiped', '1') } catch { /* ignore */ } } }
+  const next = () => { learn(); setI((n) => Math.min(n + 1, total)) }
+  const back = () => { learn(); setI((n) => Math.max(n - 1, 0)) }
   const end = (e) => {
     if (x0 === null) return
     const dx = e.changedTouches[0].clientX - x0
@@ -57,8 +59,8 @@ function DoseSwipe({ onAdd }) {
         <span className="font-extrabold tracking-wide">Us In It</span>
         <span className="font-bold text-orange-400">Daily Dose</span>
       </div>
-      <div className="flex flex-1 items-center justify-center px-5 py-6">
-        <div key={i} className="w-full max-w-md animate-[fadein_.25s_ease-out]">
+      <div className="mx-auto w-full max-w-md px-5 pt-6 pb-10">
+        <div key={i} className="animate-[fadein_.25s_ease-out]">
           {!onEnd ? (
             <div className="rounded-3xl bg-orange-600 p-6 shadow-xl">
               <p className="text-sm font-bold uppercase tracking-wide text-orange-100">A positive message</p>
@@ -77,17 +79,20 @@ function DoseSwipe({ onAdd }) {
             </div>
           )}
         </div>
-      </div>
-      {!onEnd && (
-        <div className="px-5 pb-6">
-          <div className="flex items-center justify-between">
-            <button type="button" onClick={back} disabled={i === 0} className="p-2 text-neutral-400 disabled:opacity-0">‹ back</button>
-            <span className="text-sm text-neutral-400">{i + 1} of {total}</span>
-            <button type="button" onClick={next} className="rounded-full bg-white px-5 py-2 font-bold text-black">Next ›</button>
+        {!onEnd && (
+          <div className="mt-5">
+            {!moved && i === 0 && (
+              <p className="mb-3 animate-[nudge_1.4s_ease-in-out_infinite] text-center text-lg font-extrabold text-orange-400">{'\u2039'} Swipe for the next one {'\u203A'}</p>
+            )}
+            <button type="button" onClick={next} className="block w-full rounded-full bg-orange-600 py-4 text-xl font-extrabold text-white shadow-lg active:scale-[.98]">Next message {'\u203A'}</button>
+            <div className="mt-3 flex items-center justify-between">
+              <button type="button" onClick={back} disabled={i === 0} className="p-2 font-bold text-neutral-300 disabled:opacity-0">{'\u2039'} Back</button>
+              <span className="text-sm font-bold text-neutral-400">{i + 1} of {total}</span>
+              <button type="button" onClick={onAdd} className="p-2 text-sm font-bold text-neutral-300 underline">Add your own</button>
+            </div>
           </div>
-          <button type="button" onClick={onAdd} className="mt-4 block w-full text-center text-sm font-bold text-neutral-400 underline">Add your own message</button>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   )
 }

@@ -24,3 +24,4 @@
   .print-page { break-after: page; }
 }
 @keyframes fadein { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+@keyframes nudge { 0%, 100% { transform: translateX(0) } 25% { transform: translateX(-14px) } 75% { transform: translateX(14px) } }
