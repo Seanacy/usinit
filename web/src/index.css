@@ -46,3 +46,38 @@
 @keyframes sb-beat{0%,100%{transform:scale(1)}35%{transform:scale(1.3)}60%{transform:scale(1.05)}}
 @keyframes sb-fall{0%{top:-6%;transform:translateX(0)}25%{transform:translateX(8px)}50%{transform:translateX(-6px)}75%{transform:translateX(8px)}100%{top:106%;transform:translateX(0)}}
 @media (prefers-reduced-motion: reduce){.sb-scroll,.sb-spin,.sb-legA,.sb-legB,.sb-bob,.sb-scarf,.sb-beat,.sb-flake{animation:none}}
+
+/* Wagon of hearts scene */
+.wg-frame{background:#c5dfe6}
+.wg-scroll{animation:wg-scroll 3s linear infinite}
+.wg-spin{transform-origin:0 0;animation:wg-spin 1.26s linear infinite}
+.wg-legA,.wg-legB{transform-origin:0 0;animation:wg-walk 1.2s ease-in-out infinite}
+.wg-legB{animation-delay:-0.6s}
+.wg-arm{transform-origin:0 0;animation:wg-swing 1.2s ease-in-out infinite}
+.wg-bob{animation:wg-bob .6s ease-in-out infinite}
+.wg-scarf{transform-origin:-26px -176px;animation:wg-flutter .6s ease-in-out infinite alternate}
+.wg-hop{transform-origin:0 0;animation:wg-hop .7s ease-in-out infinite}
+.wg-float{transform-origin:0 0;animation:wg-floatup 2.4s ease-out infinite}
+@keyframes wg-scroll{from{transform:translateX(0)}to{transform:translateX(-480px)}}
+@keyframes wg-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes wg-walk{0%,100%{transform:rotate(22deg)}50%{transform:rotate(-22deg)}}
+@keyframes wg-swing{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(16deg)}}
+@keyframes wg-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes wg-flutter{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+@keyframes wg-hop{0%,100%{transform:translateY(0) rotate(0deg)}30%{transform:translateY(-18px) rotate(7deg)}55%{transform:translateY(-18px) rotate(-7deg)}80%{transform:translateY(0) rotate(0deg)}}
+@keyframes wg-floatup{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-90px) scale(1);opacity:0}}
+@media (prefers-reduced-motion: reduce){.wg-scroll,.wg-spin,.wg-legA,.wg-legB,.wg-arm,.wg-bob,.wg-scarf,.wg-hop,.wg-float{animation:none}}
+
+/* Six people holding a rocking heart */
+.hv-frame{background:#b9d9e4}
+.hv-heart{transform-origin:672px 412px;animation:hv-rock 1.8s ease-in-out infinite alternate}
+.hv-armS{animation:hv-armk 1.8s ease-in-out infinite alternate}
+.hv-mit{animation:hv-armt 1.8s ease-in-out infinite alternate}
+.hv-sway{animation:hv-sway 1.8s ease-in-out infinite alternate}
+.hv-twinkle{animation:hv-tw 2.2s ease-in-out infinite alternate}
+@keyframes hv-rock{from{transform:rotate(-3.5deg)}to{transform:rotate(3.5deg)}}
+@keyframes hv-armk{from{transform:scaleY(calc(1 + var(--k)))}to{transform:scaleY(calc(1 - var(--k)))}}
+@keyframes hv-armt{from{transform:translateY(calc(var(--a) * -1))}to{transform:translateY(var(--a))}}
+@keyframes hv-sway{from{transform:rotate(-1deg)}to{transform:rotate(1deg)}}
+@keyframes hv-tw{from{opacity:.35}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.hv-heart,.hv-armS,.hv-mit,.hv-sway,.hv-twinkle{animation:none}}

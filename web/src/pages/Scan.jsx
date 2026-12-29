@@ -11,6 +11,8 @@ import Support from './Support'
 import { ProfileCard } from './Profile'
 import { MessageCard } from '../components/SponsorMessage'
 import SnowballScene from '../components/SnowballScene'
+import WagonScene from '../components/WagonScene'
+import HeartsScene from '../components/HeartsScene'
 
 const MILESTONES = [10, 25, 50, 100]
 
@@ -135,7 +137,9 @@ function TipPanel({ code, firstName, scanId, stats }) {
 }
 
 // Data only codes (the owner's own signs): never pay, kept apart from paid scans on the server.
-// Shows the walking snowball scene, the real data scan number, and the thank-you message.
+// Shows one of three animated scenes (snowball, wagon, six people) in order by scan number:
+// scan 1 snowball, 2 wagon, 3 six people, 4 snowball again, and so on. Plus the real number and the thank-you message.
+const SCENES = [SnowballScene, WagonScene, HeartsScene]
 function DataScan({ code }) {
   const [ready, setReady] = useState(false)
   const [num, setNum] = useState(null)
@@ -146,18 +150,19 @@ function DataScan({ code }) {
     ;(async () => {
       const loc = await getLocation()
       const { data } = await supabase.rpc('process_any_scan', { p_code: code, p_lat: loc?.lat ?? null, p_lng: loc?.lng ?? null, p_device: deviceId(), p_champ: null, p_acc: loc?.acc ?? null, p_geo: null })
-      setReady(true)
       if (data?.scan_id) {
         const { data: n } = await supabase.rpc('data_scan_number', { p_scan: data.scan_id })
         if (typeof n === 'number') setNum(n)
       }
+      setReady(true)
     })()
   }, [code])
   if (!ready) return <div className="mx-auto max-w-md px-4 py-16 text-center"><Spinner /><p className="muted mt-3">One moment…</p></div>
+  const Scene = SCENES[(((typeof num === 'number' ? num : 1) - 1) % 3 + 3) % 3]
   return (
     <div className="mx-auto max-w-md px-4 py-8">
       <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white text-ink dark:border-neutral-700 dark:bg-neutral-900 dark:text-white">
-        <SnowballScene />
+        <Scene />
         {num !== null && (
           <div className="flex justify-center pt-3">
             <span className="rounded-full bg-neutral-100 px-4 py-1 text-sm font-bold dark:bg-neutral-800">You are scan number {num}</span>
