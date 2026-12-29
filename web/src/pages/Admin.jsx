@@ -797,6 +797,15 @@ function Payouts() {
     const { error } = await supabase.rpc('admin_record_payout', { p_holder: h.id, p_cents: Math.round(Number(amt) * 100), p_method: method, p_note: note })
     setErr(error?.message || null); load(); loadPaid()
   }
+  async function cashPaid(h) {
+    const amt = prompt(`Cash paid to ${h.first_name}. How much? Balance ${money(h.balance_cents)}`, (h.balance_cents / 100).toFixed(2))
+    if (!amt) return
+    const cents = Math.round(Number(amt) * 100)
+    if (!(cents > 0)) return setErr('Type an amount like 10.00')
+    if (!confirm(`Mark ${money(cents)} as paid in cash to ${h.first_name}? Their balance goes down by that much.`)) return
+    const { error } = await supabase.rpc('admin_record_payout', { p_holder: h.id, p_cents: cents, p_method: 'cash', p_note: 'cash on the spot' })
+    setErr(error?.message || null); load(); loadPaid()
+  }
   async function undoPayout(p) {
     if (!confirm(`Undo this ${money(p.amount_cents)} payout? The money goes back on the holder's balance.`)) return
     const { error } = await supabase.rpc('admin_undo_payout', { p_payout: p.id })
@@ -811,7 +820,7 @@ function Payouts() {
       {err && <Notice kind="error">{err}</Notice>}
       {o.balances.length === 0 && <p className="muted">Nobody has a balance yet.</p>}
       {o.balances.map((h) => (
-        <div key={h.id} className="card flex items-center justify-between"><span className="font-bold">{h.first_name} #{h.holder_code} · {money(h.balance_cents)}</span><button className="btn-orange py-2" onClick={() => pay(h)}>Record payout</button></div>
+        <div key={h.id} className="card flex items-center justify-between"><span className="font-bold">{h.first_name} #{h.holder_code} · {money(h.balance_cents)}</span><span className="flex gap-2"><button className="btn-orange py-2" onClick={() => cashPaid(h)}>Cash paid</button><button className="btn-outline py-2" onClick={() => pay(h)}>Other</button></span></div>
       ))}
       <div className="card"><p className="font-bold">Past payouts</p><ul className="mt-2 divide-y divide-neutral-200 text-sm dark:divide-neutral-700">{(paid || []).map((p) => (
         <li key={p.id} className="flex items-center justify-between gap-2 py-2">
