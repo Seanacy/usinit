@@ -2,7 +2,7 @@ import { LaunchGiveBox, useLaunchGive } from '../components/LaunchGive'
 import StayUpdated from '../components/StayUpdated'
 import { CouponOffer } from './Coupon'
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { deviceId, money, startCheckout, supabase, useStats, withCardFee } from '../lib/supabase'
 import { recordScan } from '../lib/impact'
 import { CampaignCard } from './Schools'
@@ -168,7 +168,8 @@ function DataScan({ code }) {
             <span className="rounded-full bg-neutral-100 px-4 py-1 text-sm font-bold dark:bg-neutral-800">You are scan number {num}</span>
           </div>
         )}
-        <p className="px-5 pb-5 pt-3 text-center text-base leading-relaxed">❤️ Your scan helps prove a concept that lets locals earn money through the scans they receive</p>
+        <p className="px-5 pt-3 text-center text-base leading-relaxed">❤️ Your scan helps prove a concept that lets locals earn money through the scans they receive</p>
+        <p className="px-5 pb-5 pt-3 text-center"><Link to="/how" className="text-sm font-bold underline">Want to learn more?</Link></p>
       </div>
       <p className="muted mt-6 text-center text-xs">Do not use your phone while driving.</p>
     </div>
