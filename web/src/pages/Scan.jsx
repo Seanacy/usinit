@@ -10,6 +10,7 @@ import { Notice, Spinner } from '../components/Layout'
 import Support from './Support'
 import { ProfileCard } from './Profile'
 import { MessageCard } from '../components/SponsorMessage'
+import SnowballScene from '../components/SnowballScene'
 
 const MILESTONES = [10, 25, 50, 100]
 
@@ -133,18 +134,11 @@ function TipPanel({ code, firstName, scanId, stats }) {
   )
 }
 
-// Data only codes (the owner's own signs): a kind line, never pay, kept apart from paid scans on the server.
-const DATA_LINES = [
-  ['Thanks for stopping. The world needs more people like you.', 'Maria'],
-  ['You took a second to care today. That counts.', 'DeShawn'],
-  ["Whatever you're carrying today, you don't have to carry it alone.", 'Kevin'],
-  ['Kindness looks good on you.', 'Aisha'],
-  ['Somebody out here is glad you scanned. Have a blessed day.', 'Tom'],
-  ['You made today a little better just now.', 'Rosa'],
-]
-
+// Data only codes (the owner's own signs): never pay, kept apart from paid scans on the server.
+// Shows the walking snowball scene, the real data scan number, and the thank-you message.
 function DataScan({ code }) {
-  const [line, setLine] = useState(null)
+  const [ready, setReady] = useState(false)
+  const [num, setNum] = useState(null)
   const ran = useRef(false)
   useEffect(() => {
     if (ran.current) return
@@ -152,20 +146,26 @@ function DataScan({ code }) {
     ;(async () => {
       const loc = await getLocation()
       const { data } = await supabase.rpc('process_any_scan', { p_code: code, p_lat: loc?.lat ?? null, p_lng: loc?.lng ?? null, p_device: deviceId(), p_champ: null, p_acc: loc?.acc ?? null, p_geo: null })
-      const pick = DATA_LINES[Math.floor(Math.random() * DATA_LINES.length)]
-      setLine(data?.content?.body ? { body: data.content.body, name: data.content.signed_by } : { body: pick[0], name: pick[1] })
+      setReady(true)
+      if (data?.scan_id) {
+        const { data: n } = await supabase.rpc('data_scan_number', { p_scan: data.scan_id })
+        if (typeof n === 'number') setNum(n)
+      }
     })()
   }, [code])
-  if (!line) return <div className="mx-auto max-w-md px-4 py-16 text-center"><Spinner /><p className="muted mt-3">One moment…</p></div>
+  if (!ready) return <div className="mx-auto max-w-md px-4 py-16 text-center"><Spinner /><p className="muted mt-3">One moment…</p></div>
   return (
     <div className="mx-auto max-w-md px-4 py-8">
-      <div className="rounded-2xl bg-orange p-6 text-ink">
-        <p className="text-sm font-bold uppercase tracking-wide">A message for you</p>
-        <p className="mt-3 text-3xl font-extrabold leading-snug">{line.body}</p>
-        <p className="mt-4 font-bold">From {line.name || 'Us In It'}</p>
+      <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white text-ink dark:border-neutral-700 dark:bg-neutral-900 dark:text-white">
+        <SnowballScene />
+        {num !== null && (
+          <div className="flex justify-center pt-3">
+            <span className="rounded-full bg-neutral-100 px-4 py-1 text-sm font-bold dark:bg-neutral-800">You are scan number {num}</span>
+          </div>
+        )}
+        <p className="px-5 pb-5 pt-3 text-center text-base leading-relaxed">❤️ Your scan helps prove a concept that lets locals earn money through the scans they receive</p>
       </div>
-      <p className="mt-6 text-center text-2xl font-extrabold">Your scan helped someone earn money today.</p>
-      <p className="muted mt-8 text-center text-xs">Do not use your phone while driving.</p>
+      <p className="muted mt-6 text-center text-xs">Do not use your phone while driving.</p>
     </div>
   )
 }
