@@ -22,6 +22,7 @@ import AdminMessages from '../components/AdminMessages'
 import AdminPayoutQueue from '../components/AdminPayoutQueue'
 import { MessageCard, isReady } from '../components/SponsorMessage'
 import AdminAmbassadors from '../components/AdminAmbassadors'
+import AdminReport from '../components/AdminReport'
 import AdminTonight from '../components/AdminTonight'
 import TrialReport from '../components/TrialReport'
 import { Notice, Spinner } from '../components/Layout'
@@ -259,6 +260,7 @@ function Overview({ goTo }) {
       <TeamPin />
       <RepeatCrowders />
       <TeamLeads />
+      <AdminReport />
       <UpdateList />
       {!o ? <Spinner /> : <>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

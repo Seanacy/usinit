@@ -1,3 +1,4 @@
+import ReportSignup from '../components/ReportSignup'
 import { Link } from 'react-router-dom'
 import { money, useStats } from '../lib/supabase'
 import { getImpact } from '../lib/impact'
@@ -81,6 +82,7 @@ export default function Home() {
           <h2 className="h2">Just scanned a code?</h2>
           <p className="muted mt-1">Every scan is a small good deed. It costs you nothing, and the person holding the code gets paid.</p>
         </div>
+        <ReportSignup source="home" />
         <GoalTracker stats={stats} />
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="card">
