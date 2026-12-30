@@ -1,8 +1,8 @@
 {
   "rewrites": [
     {
-      "source": "/((?!assets/|api/|.*\\.(?:svg|png|ico|txt|webmanifest)$).*)",
-      "destination": "/index.html"
+      "source": "/((?!assets/|api/|.*\\.(?:svg|png|ico|txt|xml|webmanifest)$).*)",
+      "destination": "/_shell.html"
     }
   ],
   "headers": [

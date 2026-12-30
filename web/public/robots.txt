@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /dose/
+Sitemap: https://www.usinit.com/sitemap.xml
