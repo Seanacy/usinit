@@ -54,10 +54,23 @@ export default function Home() {
             <Step n="3" title="The holder gets paid for every scan." />
           </div>
           {s.launch_line_on !== false && <p className="mt-5 rounded-xl border border-orange/50 px-4 py-3 text-sm text-orange">{launch}</p>}
-          <div className="mt-6 grid gap-3 sm:grid-cols-3">
-            <Link to="/advertise" className="btn-orange">Sponsor kindness</Link>
-            <Link to="/support" className="btn bg-white text-ink hover:bg-neutral-200">Support the launch</Link>
-            <Link to="/holder" className="btn border-2 border-white text-white hover:bg-neutral-800">Start earning</Link>
+          <h2 className="mt-8 text-2xl font-extrabold">Which one are you?</h2>
+          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+            <Link to="/advertise" className="block rounded-2xl bg-white p-4 text-ink hover:bg-neutral-200">
+              <span className="block text-xl font-black">I'm a local business</span>
+              <span className="mt-1 block text-sm">Put your message in front of real people. You pay only for real scans.</span>
+              <span className="btn-orange mt-3 w-full">Sponsor kindness</span>
+            </Link>
+            <Link to="/holder" className="block rounded-2xl bg-white p-4 text-ink hover:bg-neutral-200">
+              <span className="block text-xl font-black">I want to earn</span>
+              <span className="mt-1 block text-sm">Get a free QR code. Get paid for every real scan.</span>
+              <span className="btn-orange mt-3 w-full">Start earning</span>
+            </Link>
+            <Link to="/support" className="block rounded-2xl bg-white p-4 text-ink hover:bg-neutral-200">
+              <span className="block text-xl font-black">I want to help</span>
+              <span className="mt-1 block text-sm">Fund scans so holders get paid while local businesses come on board.</span>
+              <span className="btn-orange mt-3 w-full">Support the launch</span>
+            </Link>
           </div>
           <Link to="/how" className="mt-4 inline-block font-bold text-white underline hover:text-orange">New here? See how it works →</Link>
         </div>
@@ -80,21 +93,6 @@ export default function Home() {
               </p>
             </>}
             <Link to="/fund" className="btn-black mt-4">Fund scans for everyone</Link>
-          </div>
-          <div className="card">
-            <h2 className="h2">Become a Founding Supporter</h2>
-            <p className="muted mt-1">$5 a week for 2 months keeps holders earning while we prove it works and bring businesses on board.</p>
-            <Link to="/support" className="btn-orange mt-4">Support the launch</Link>
-          </div>
-          <div className="card">
-            <h2 className="h2">Sponsor kindness</h2>
-            <p className="muted mt-1">Put a positive message out in your neighborhood. You pay only for real scans, and every scan pays a local.</p>
-            <Link to="/advertise" className="btn-black mt-4">Sponsor kindness</Link>
-          </div>
-          <div className="card">
-            <h2 className="h2">Earn with Us In It</h2>
-            <p className="muted mt-1">Go Online. Get Scans. Hold your Us In It code and get paid every time it's scanned. No boss. No set schedule.</p>
-            <Link to="/holder" className="btn-black mt-4">Start earning</Link>
           </div>
         </div>
       </section>
