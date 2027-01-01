@@ -224,6 +224,7 @@ function AdForm({ advertiser, existing, prefill, onDone }) {
 function fmtHour(h) { return h === 0 || h === 24 ? '12 AM' : h === 12 ? '12 PM' : h < 12 ? `${h} AM` : `${h - 12} PM` }
 
 const MONTHLY = [5000, 10000, 25000]
+const PACKAGE_NAME = { 5000: 'Starter', 10000: 'Standard', 25000: 'Full' }
 
 function AddFunds({ stats, adv }) {
   const [mode, setMode] = useState('once')
@@ -298,7 +299,7 @@ function AddFunds({ stats, adv }) {
         <div className="mt-3 space-y-2">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {MONTHLY.map((c) => (
-              <button key={c} type="button" onClick={() => setPick(c)} className={`rounded-xl px-3 py-2 font-bold ${pick === c ? 'bg-orange text-black' : 'border border-neutral-300'}`}>{money(c)}</button>
+              <button key={c} type="button" onClick={() => setPick(c)} className={`rounded-xl px-3 py-2 font-bold ${pick === c ? 'bg-orange text-black' : 'border border-neutral-300'}`}>{PACKAGE_NAME[c] && <span className="block text-xs font-normal">{PACKAGE_NAME[c]}</span>}{money(c)}</button>
             ))}
             <button type="button" onClick={() => setPick('other')} className={`rounded-xl px-3 py-2 font-bold ${pick === 'other' ? 'bg-orange text-black' : 'border border-neutral-300'}`}>Other</button>
           </div>
@@ -307,6 +308,7 @@ function AddFunds({ stats, adv }) {
               <input className="input" inputMode="numeric" maxLength={5} placeholder="Type an amount" value={other} onChange={(e) => setOther(e.target.value.replace(/[^0-9]/g, ''))} aria-label="Monthly amount in dollars" />
             </label>
           )}
+          <p className="muted text-sm">Starter, Standard and Full are monthly plans: the amount goes into your ad balance every month at the same 50¢ a scan, and you get the My results page to see what your ads did.</p>
           <p className="muted text-sm">Charged on this same day every month. Cancel anytime. Your balance never expires.</p>
         </div>
       )}
