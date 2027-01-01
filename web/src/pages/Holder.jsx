@@ -440,10 +440,11 @@ export default function Holder() {
 
   return (
     <div className="mx-auto max-w-xl px-4 py-8">
-      {session === undefined ? <Spinner /> : !session ? (
+      {/* When the page is pre-built for Google, show the signed-out view so the words can be read */}
+      {session === undefined && !import.meta.env.SSR ? <Spinner /> : !session ? (
         <>
           <h1 className="h1 mb-2">Earn with Us In It</h1>
-          <p className="muted mb-6">Carry your own QR code. Every verified scan pays you. Every holder makes their own account. You can sign up on your phone, a friend's phone, or a library or shelter computer.</p>
+          <p className="muted mb-6">Need extra money in the Twin Cities? Carry your own QR code. Every verified scan pays you. Every holder makes their own account. You can sign up on your phone, a friend's phone, or a library or shelter computer.</p>
           <AuthBox title="Holder account" intro="Use an email you can check. You'll use it to log in and see your earnings." redirectPath="/holder" role="holder" />
         </>
       ) : d === undefined ? <Spinner /> : d === null ? (

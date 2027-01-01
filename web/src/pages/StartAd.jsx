@@ -137,7 +137,7 @@ export default function StartAd({ fromAdvertise = false }) {
           <h1 className="h1">{invite ? `We made this ad for ${invite.group_name}` : fromAdvertise ? 'Spread a little love' : 'Make your ad'}</h1>
           {fromAdvertise && !invite && (<>
             <p className="text-lg font-bold">Sponsor a kind message in your name. Every scan helps an unsheltered person earn.</p>
-            <p className="muted">Opportunity Ads: your ad meets a person, not a feed.</p>
+            <p className="muted">Opportunity Ads: your ad meets a person, not a feed. Low cost local advertising for Minneapolis and Twin Cities businesses.</p>
           </>)}
           {invite && <Notice>Everything here is just a starting point. Tap any box to change it. Nothing goes live until you pay and we approve it.</Notice>}
           {!invite && (

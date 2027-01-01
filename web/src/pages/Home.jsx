@@ -58,12 +58,12 @@ export default function Home() {
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
             <Link to="/advertise" className="block rounded-2xl bg-white p-4 text-ink hover:bg-neutral-200">
               <span className="block text-xl font-black">I'm a local business</span>
-              <span className="mt-1 block text-sm">Put your message in front of real people. You pay only for real scans.</span>
+              <span className="mt-1 block text-sm">Low cost local advertising in Minneapolis. Put your message in front of real people. You pay only for real scans.</span>
               <span className="btn-orange mt-3 w-full">Sponsor kindness</span>
             </Link>
             <Link to="/holder" className="block rounded-2xl bg-white p-4 text-ink hover:bg-neutral-200">
               <span className="block text-xl font-black">I want to earn</span>
-              <span className="mt-1 block text-sm">Get a free QR code. Get paid for every real scan.</span>
+              <span className="mt-1 block text-sm">Get a free QR code. Get paid for every real scan. A simple way to earn extra money in the Twin Cities.</span>
               <span className="btn-orange mt-3 w-full">Start earning</span>
             </Link>
             <Link to="/support" className="block rounded-2xl bg-white p-4 text-ink hover:bg-neutral-200">
