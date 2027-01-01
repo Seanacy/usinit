@@ -1,0 +1,4 @@
+-- Safeguard: other advertisers are blocked in a sponsor zone only when the sponsor's ad could really show on that scan
+-- (right zone, day, hour, event window, not on free trial, champion rules, and within its daily budget).
+-- Otherwise the scan would fall to the Community Fund instead of a paying advertiser.
+-- Applied to production as migration "zone_sponsor_safeguard": an exact text edit of process_scan's sponsor clause.
