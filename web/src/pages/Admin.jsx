@@ -15,6 +15,7 @@ import { AdminSchools } from './Schools'
 import { AdminCreators } from './Digital'
 import Printables from '../components/Printables'
 import LocationData from '../components/LocationData'
+import AdminAssociations from '../components/AdminAssociations'
 import AdminPosts from '../components/AdminPosts'
 import AdminSpotlights from '../components/AdminSpotlights'
 import AdminGiftTree from '../components/AdminGiftTree'
@@ -902,6 +903,8 @@ function Settings() {
   )
 }
 
+function PartnersTab() { return <div className="space-y-4"><AdminPartners /><AdminAssociations /></div> }
+
 export default function Admin() {
   const session = useSession()
   const [isAdmin, setIsAdmin] = useState(undefined)
@@ -930,7 +933,7 @@ export default function Admin() {
       </div>
     </div>
   )
-  const C = { Overview, Messages: AdminMessages, Ambassadors: AdminAmbassadors, Holders, Starters: AdminStarters, 'Shop starters': AdminShopStarters, 'Kindness cards': AdminKindness, 'Daily Dose': AdminDose, Heroes: AdminChampions, Creators: AdminCreators, Posts: AdminPosts, Updates, Zones, Ads, Spotlights: AdminSpotlights, Tonight: AdminTonight, 'Gift Tree': AdminGiftTree, Nonprofits, Partners: AdminPartners, 'Ad emails': AdminAdEmails, Workplaces: AdminWorkplaces, Schools: AdminSchools, Fund, 'House messages': HouseMessages, Openers, Payouts, Scans, 'Location data': LocationData, Supporters, Settings }[tab]
+  const C = { Overview, Messages: AdminMessages, Ambassadors: AdminAmbassadors, Holders, Starters: AdminStarters, 'Shop starters': AdminShopStarters, 'Kindness cards': AdminKindness, 'Daily Dose': AdminDose, Heroes: AdminChampions, Creators: AdminCreators, Posts: AdminPosts, Updates, Zones, Ads, Spotlights: AdminSpotlights, Tonight: AdminTonight, 'Gift Tree': AdminGiftTree, Nonprofits, Partners: PartnersTab, 'Ad emails': AdminAdEmails, Workplaces: AdminWorkplaces, Schools: AdminSchools, Fund, 'House messages': HouseMessages, Openers, Payouts, Scans, 'Location data': LocationData, Supporters, Settings }[tab]
   return (
     <div className="mx-auto max-w-5xl px-4 py-6">
       <div className="no-print mb-5 flex gap-2 overflow-x-auto pb-1">

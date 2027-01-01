@@ -17,6 +17,7 @@ import { ReferralPanel } from '../components/Referrals'
 const SHOW_LATER = false
 import SpotlightPanel from '../components/SpotlightPanel'
 import { getRef } from '../lib/ref'
+import { getAssoc } from '../lib/assoc'
 import StartAd from './StartAd'
 import { MessageFields, MessageCard, checkMessage, messageFields, messageRow } from '../components/SponsorMessage'
 
@@ -386,6 +387,7 @@ export default function Advertise() {
   async function load() {
     const { data } = await supabase.from('advertisers').select('*').maybeSingle()
     setAdv(data ?? null)
+    if (data && !data.assoc_code && getAssoc()) supabase.rpc('claim_association', { p_code: getAssoc() }).then(() => {}, () => {})
     if (data) {
       const { data: a } = await supabase.from('ads').select('*').order('created_at', { ascending: false }); setAds(a || [])
       const { count } = await supabase.from('advertising_zones').select('id', { count: 'exact', head: true }); setZoneCount(count || 0)

@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { useEffect, useState } from 'react'
 import { homeFor, supabase, useSession } from '../lib/supabase'
 import { captureRef } from '../lib/ref'
+import { captureAssoc } from '../lib/assoc'
 
 export function Logo({ className = 'h-9', variant = 'black' }) {
   const src = variant === 'white' ? '/logo-on-white.svg' : variant === 'orange' ? '/logo-on-orange.svg' : '/logo-on-black.svg'
@@ -71,7 +72,7 @@ export default function Layout() {
   const session = useSession()
   const navTo = useNavigate()
   const where = useLocation()
-  useEffect(() => { captureRef(where.search) }, [where.search])
+  useEffect(() => { captureRef(where.search); captureAssoc(where.search) }, [where.search])
   // After logging out, go to the home page.
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') navTo('/', { replace: true }) })
