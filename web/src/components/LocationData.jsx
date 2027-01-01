@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, CircleMarker, Tooltip, useMap } from 'react-le
 import 'leaflet/dist/leaflet.css'
 import { supabase } from '../lib/supabase'
 import { Notice, Spinner } from './Layout'
+import AreaTrafficReport from './AreaTrafficReport'
 
 const MPLS = [44.9778, -93.265]
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
@@ -98,6 +99,7 @@ export default function LocationData() {
 
   return (
     <div className="space-y-4">
+      <AreaTrafficReport />
       <div className="card space-y-3">
         <h2 className="h2">Location data</h2>
         <p className="muted text-sm">All four sites combined: Us In It scans plus TentCity, BridgeWork, and OSAAT app opens. Exact spot, time, and the phone's GPS accuracy. The download never includes names, holder IDs, phones, or networks. Before selling any of this, have a lawyer review it (Minnesota treats exact location as sensitive data).</p>
