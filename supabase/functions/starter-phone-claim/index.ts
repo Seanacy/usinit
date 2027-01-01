@@ -3,6 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 // Claim a starter code with a phone number and no email.
 // Makes the login with a placeholder email (already confirmed), finishes the claim,
 // Nobody is logged in: the holder signs in later with a texted link or by adding an email.
+// Bot check: the page sends bc = { ms, hp } (time on the form, hidden box only bots fill).
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -16,6 +17,9 @@ Deno.serve(async (req) => {
   try {
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const b = await req.json();
+    const bc = b?.bc;
+    if (!bc || typeof bc !== "object") return json({ error: "Please refresh this page and try again." }, 400);
+    if (String(bc.hp ?? "") !== "" || !(Number(bc.ms) >= 1500)) return json({ error: "Something went wrong. Try again." }, 400);
     const code = String(b.code ?? "").trim();
     const password = String(b.password ?? "");
     if (!/^[0-9]{4}$/.test(code)) return json({ error: "This code was not found." }, 400);
@@ -26,7 +30,7 @@ Deno.serve(async (req) => {
 
     const email = `holder-${code}@noemail.usinit.com`;
     let userId: string | null = null;
-    const made = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { pw_set: true, no_email: true } });
+    const made = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { pw_set: true, no_email: true, bot_check: "passed" } });
     if (made.error) {
       // A login for this code may exist from an earlier try that did not finish: reuse it.
       const { data: list } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });

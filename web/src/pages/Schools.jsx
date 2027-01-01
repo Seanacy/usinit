@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { SITE_URL, money, supabase, startCheckout } from '../lib/supabase'
 import { Notice, Spinner } from '../components/Layout'
+import { Honeypot, useBotCheck } from '../lib/botcheck'
 
 const slugify = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40)
 const day = (iso) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
@@ -30,9 +31,12 @@ function CampaignForm({ election }) {
   const [done, setDone] = useState(null)
   const [pay, setPay] = useState(String(election.cap_cents / 100))
   const [busy, setBusy] = useState(false)
+  const bot = useBotCheck()
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
   async function send(e) {
     e.preventDefault(); setErr(null)
+    await bot.ready()
+    if (bot.isBot()) return setErr('Something went wrong. Try again.')
     const { data: id, error } = await supabase.rpc('submit_school_campaign', { p_election: election.id, p_name: f.name, p_slogan: f.slogan, p_photo: f.photo, p_photo_ok: f.photo_ok,
       p_parent_name: f.parent_name, p_parent_email: f.parent_email, p_parent_ok: f.parent_ok })
     if (error) return setErr(error.message)
@@ -57,6 +61,7 @@ function CampaignForm({ election }) {
   )
   return (
     <form onSubmit={send} className="space-y-3 rounded-xl border border-neutral-300 p-3 dark:border-neutral-600">
+      <Honeypot {...bot.field} />
       <p className="font-bold">Start a campaign (parent or guardian fills this out)</p>
       <input className="input" maxLength={32} placeholder="Student's first name and last initial, like Jordan M." value={f.name} onChange={set('name')} />
       <input className="input" maxLength={80} placeholder="Slogan, like Jordan for King!" value={f.slogan} onChange={set('slogan')} />

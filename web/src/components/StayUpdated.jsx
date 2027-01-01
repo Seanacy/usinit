@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { Honeypot, useBotCheck } from '../lib/botcheck'
 
 // "Stay updated": email only, no account. The email box uses the phone's autofill,
 // so saved emails show above the keyboard and the person taps one.
@@ -9,6 +10,7 @@ export default function StayUpdated({ source, holderCode, className = '' }) {
   const [state, setState] = useState('idle') // idle | saving | done
   const [err, setErr] = useState(null)
   const input = useRef(null)
+  const bot = useBotCheck()
 
   function openBox() {
     setOpen(true)
@@ -18,6 +20,8 @@ export default function StayUpdated({ source, holderCode, className = '' }) {
 
   async function save(e) {
     e.preventDefault(); setErr(null); setState('saving')
+    await bot.ready()
+    if (bot.isBot()) { setState('done'); return }
     const { data, error } = await supabase.rpc('subscribe_updates', { p_email: email, p_source: source || null, p_holder: holderCode || null })
     if (error || !data?.ok) { setErr(data?.error || 'Something went wrong. Try again.'); setState('idle'); return }
     setState('done')
@@ -36,6 +40,7 @@ export default function StayUpdated({ source, holderCode, className = '' }) {
         <button type="button" className="btn-outline w-full" onClick={openBox}>Stay updated</button>
       )}
       <form onSubmit={save} className="space-y-3" style={open ? undefined : { height: 0, overflow: 'hidden', margin: 0 }} aria-hidden={!open}>
+        <Honeypot {...bot.field} />
         <p className="font-extrabold">See where your help goes</p>
         <label className="sr-only" htmlFor="stay-updated-email">Your email</label>
         <input

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import QRCode from 'qrcode'
 import { money, supabase, useSession, SITE_URL, IS_FINAL_DOMAIN } from '../lib/supabase'
 import { Notice, Spinner } from './Layout'
+import { Honeypot, friendlyAuthError, useBotCheck } from '../lib/botcheck'
 import { GROUPS, fee, PlugMoneyBox } from './Referrals'
 
 // Starter business accounts: a pre-printed sheet. The shop owner scans it, signs up and sets up
@@ -36,6 +37,7 @@ export function ShopPage() {
   const [pinDone, setPinDone] = useState(false)
   const [pin, setPin] = useState({ a: '', b: '' })
   const [wait, setWait] = useState(0)
+  const bot = useBotCheck()
   const load = () => supabase.rpc('shop_counter', { p_code: code }).then(({ data }) => setS(data || { status: 'none' }))
   useEffect(() => { load() }, [code]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (wait <= 0) return; const t = setTimeout(() => setWait(wait - 1), 1000); return () => clearTimeout(t) }, [wait])
@@ -52,8 +54,10 @@ export function ShopPage() {
   }, [session, s]) // eslint-disable-line react-hooks/exhaustive-deps
 
   async function sendLink(email) {
-    const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: `${window.location.origin}/shop/${code}`, shouldCreateUser: true } })
+    const bc = await bot.ready()
+    const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: `${window.location.origin}/shop/${code}`, shouldCreateUser: true, data: { bc } } })
     if (error) {
+      if (/database error saving new user/i.test(error.message || '')) throw friendlyAuthError(error)
       const m = /after (\d+) seconds?/.exec(error.message || '')
       if (m) { setWait(Number(m[1])); throw new Error('We just sent you an email. Check your inbox (and your Spam folder) first.') }
       throw error
@@ -64,6 +68,7 @@ export function ShopPage() {
 
   async function claim(e) {
     e.preventDefault(); setErr(null); setBusy(true)
+    if (bot.isBot()) { await bot.ready(); setBusy(false); return setErr('Something went wrong. Try again.') }
     const email = f.email.trim().toLowerCase()
     const hasDeal = f.discount.trim().length > 0
     if (hasDeal && f.discount.trim().length < 3) { setBusy(false); return setErr('Write a little more about the deal, like "$6 off".') }
@@ -172,6 +177,7 @@ export function ShopPage() {
 
   return (
     <form onSubmit={claim} className="mx-auto max-w-md space-y-5 px-4 py-8">
+      <Honeypot {...bot.field} />
       <div>
         <h1 className="h1">Set up your shop</h1>
         <p className="text-lg">One page. Your business account and The Plug, done together.</p>

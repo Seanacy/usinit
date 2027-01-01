@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Notice } from '../components/Layout'
 import { supabase } from '../lib/supabase'
+import { Honeypot, useBotCheck } from '../lib/botcheck'
 
 // usinit.com/contact — one email for everything
 const EMAIL = 'team@usinit.com'
@@ -68,6 +69,7 @@ function ContactForm() {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState(null)
   const [sent, setSent] = useState(false)
+  const bot = useBotCheck()
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
 
   async function pick(e) {
@@ -88,6 +90,8 @@ function ContactForm() {
   async function send(e) {
     e.preventDefault()
     setErr(null); setBusy(true)
+    await bot.ready()
+    if (bot.isBot()) { setBusy(false); setSent(true); return }
     const { error } = await supabase.rpc('submit_contact', { p_business: f.business, p_name: f.name, p_phone: f.phone, p_email: f.email, p_message: f.message, p_photo: photo?.path ?? null })
     setBusy(false)
     if (error) return setErr(error.message)
@@ -106,6 +110,7 @@ function ContactForm() {
   const input = 'w-full rounded-xl border-2 border-neutral-300 bg-transparent px-4 py-3 text-lg dark:border-neutral-600'
   return (
     <form onSubmit={send} className="card space-y-4">
+      <Honeypot {...bot.field} />
       <p className="text-lg font-extrabold">Send us a message</p>
       <label className="block"><span className="label">Business <span className="muted font-normal">(optional)</span></span>
         <input className={input} value={f.business} onChange={set('business')} maxLength={120} autoComplete="organization" /></label>

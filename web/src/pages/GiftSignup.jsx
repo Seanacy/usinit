@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { money, supabase } from '../lib/supabase'
 import { Notice, Spinner } from '../components/Layout'
+import { Honeypot, useBotCheck } from '../lib/botcheck'
 
 const STORES = { walmart: 'Walmart', target: 'Target' }
 const blank = () => ({ name: '', note: '', url: '', price: '', image: '', uploading: false })
@@ -19,6 +20,7 @@ export default function GiftSignup() {
   const [err, setErr] = useState(null)
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState(null)
+  const bot = useBotCheck()
 
   useEffect(() => { supabase.rpc('gift_invite_check', { p_code: code }).then(({ data }) => setInfo(data || { ok: false })) }, [code])
 
@@ -39,6 +41,8 @@ export default function GiftSignup() {
     e.preventDefault(); setErr(null)
     if (!kid.age) return setErr("Add the child's age.")
     setBusy(true)
+    await bot.ready()
+    if (bot.isBot()) { setBusy(false); setDone({}); return }
     const { data, error } = await supabase.rpc('submit_gift_request', {
       p_code: code || null, p_parent_name: parent.name, p_parent_phone: parent.phone,
       p_child_label: `${kid.who}, ${kid.age}`, p_store: store,
@@ -70,6 +74,7 @@ export default function GiftSignup() {
 
   return (
     <form onSubmit={submit} className="mx-auto max-w-xl space-y-6 px-4 py-8">
+      <Honeypot {...bot.field} />
       <div className="text-center">
         <p className="text-5xl">🎄</p>
         <h1 className="h1">Gift Tree wish list</h1>

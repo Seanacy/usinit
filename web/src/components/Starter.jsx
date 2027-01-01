@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase, useSession, SITE_URL, SUPABASE_URL, KEY as ANON_KEY } from '../lib/supabase'
+import { Honeypot, friendlyAuthError, useBotCheck } from '../lib/botcheck'
 import { Notice, Spinner } from './Layout'
 import Printables from './Printables'
 import StripePayouts from './StripePayouts'
@@ -24,6 +25,7 @@ export function ClaimPage() {
   const [phoneDone, setPhoneDone] = useState(null)
   const [lost, setLost] = useState({ open: false, contact: '', pin: '', busy: false, err: null, done: null })
   const [isAdmin, setIsAdmin] = useState(false)
+  const bot = useBotCheck()
   useEffect(() => { if (session) supabase.rpc('is_admin').then(({ data }) => setIsAdmin(data === true)); else setIsAdmin(false) }, [session])
   async function replaceLost(e) {
     e.preventDefault()
@@ -63,8 +65,10 @@ export function ClaimPage() {
   // New claims: make the account with the password they picked; the email link then finishes the claim.
   // If the email already has an account, fall back to a one-time sign-in link (their old password stays).
   async function signUpWithPassword(email, password) {
-    const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/claim/${code}`, data: { pw_set: true } } })
+    const bc = await bot.ready()
+    const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/claim/${code}`, data: { pw_set: true, bc } } })
     if (error) {
+      if (/database error saving new user/i.test(error.message || '')) throw friendlyAuthError(error)
       const m = /after (\d+) seconds?/.exec(error.message || '')
       if (m) { setWait(Number(m[1])); throw new Error('We just sent you an email. Check your inbox (and your Spam folder) first.') }
       if (/already registered|already exists/i.test(error.message || '')) return sendLink(email)
@@ -75,8 +79,10 @@ export function ClaimPage() {
   }
 
   async function sendLink(email) {
-    const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: `${window.location.origin}/claim/${code}`, shouldCreateUser: true } })
+    const bc = await bot.ready()
+    const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: `${window.location.origin}/claim/${code}`, shouldCreateUser: true, data: { bc } } })
     if (error) {
+      if (/database error saving new user/i.test(error.message || '')) throw friendlyAuthError(error)
       const m = /after (\d+) seconds?/.exec(error.message || '')
       if (m) { setWait(Number(m[1])); throw new Error('We just sent you an email. Check your inbox (and your Spam folder) first.') }
       throw error
@@ -93,12 +99,14 @@ export function ClaimPage() {
     const phoneDigits = f.phone.replace(/[^0-9]/g, '')
     if (!email && phoneDigits.length < 10) return setErr('Type an email or a phone number. You need one of them to get back in later.')
     setBusy(true)
+    // Bots fill the hidden box: show nothing useful and send nothing.
+    if (bot.isBot()) { await bot.ready(); setBusy(false); return setErr('Something went wrong. Try again.') }
     if (!email) {
       // Phone only: the account is made on the spot and this phone is logged in right away.
       try {
         const res = await fetch(`${SUPABASE_URL}/functions/v1/starter-phone-claim`, {
           method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON_KEY },
-          body: JSON.stringify({ code, name: f.name, phone: f.phone, password: f.pw, pay: f.pay || null, handle: f.handle, agree: f.agree }),
+          body: JSON.stringify({ code, name: f.name, phone: f.phone, password: f.pw, pay: f.pay || null, handle: f.handle, agree: f.agree, bc: await bot.ready() }),
         })
         const out = await res.json().catch(() => ({}))
         if (!res.ok || !out.ok) throw new Error(out.error || 'Something went wrong. Try again.')
@@ -192,6 +200,7 @@ export function ClaimPage() {
 
   return (
     <form onSubmit={claim} className="mx-auto max-w-md space-y-4 px-4 py-8">
+      <Honeypot {...bot.field} />
       <h1 className="h1">Claim this code</h1>
       <p className="text-lg">Once it’s yours, every scan of this sign pays you.</p>
       <label className="block"><span className="label">Your first name *</span>

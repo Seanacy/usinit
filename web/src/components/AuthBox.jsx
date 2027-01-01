@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase, SUPABASE_URL, KEY as ANON_KEY } from '../lib/supabase'
 import { Notice } from './Layout'
+import { Honeypot, friendlyAuthError, useBotCheck } from '../lib/botcheck'
 
 export default function AuthBox({ title = 'Log in or sign up', intro, redirectPath, allowSignup = true, role, startMode, simple = false, noPhone = false }) {
   const [mode, setMode] = useState(startMode || (allowSignup ? 'signup' : 'login'))
@@ -8,6 +9,7 @@ export default function AuthBox({ title = 'Log in or sign up', intro, redirectPa
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState(null)
+  const bot = useBotCheck()
   const base = redirectPath || window.location.pathname
   const redirect = window.location.origin + base + (base.includes('?') ? '&' : '?') + 'confirmed=1'
 
@@ -58,15 +60,18 @@ export default function AuthBox({ title = 'Log in or sign up', intro, redirectPa
     setBusy(true)
     try {
       if (mode === 'signup') {
-        const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: redirect, data: role ? { role } : undefined } })
-        if (error) throw error
+        const okMsg = 'Almost done! Check your email (look in Spam too) and tap the link to confirm. It will bring you right back here, logged in.'
+        const bc = await bot.ready()
+        if (bot.isBot()) return setMsg({ kind: 'ok', text: okMsg })
+        const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: redirect, data: role ? { role, bc } : { bc } } })
+        if (error) throw friendlyAuthError(error)
         // Email already has an account: Supabase sends no email and returns a user with no identities.
         if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
           setPassword('')
           setMode('login')
           return setMsg({ kind: 'error', text: 'You already have an account with this email. No new email was sent. Type your password below and tap Log in. If you forgot it, tap "Forgot your password?".' })
         }
-        if (!data.session) setMsg({ kind: 'ok', text: 'Almost done! Check your email (look in Spam too) and tap the link to confirm. It will bring you right back here, logged in.' })
+        if (!data.session) setMsg({ kind: 'ok', text: okMsg })
       } else if (mode === 'login') {
         const { error } = await supabase.auth.signInWithPassword({ email, password })
         if (error) throw error
@@ -100,6 +105,7 @@ export default function AuthBox({ title = 'Log in or sign up', intro, redirectPa
         </div>
       )}
       <form onSubmit={submit} className="space-y-3">
+        <Honeypot {...bot.field} />
         {mode === 'text' ? (
           <div>
             <label className="label" htmlFor="phone">Phone number</label>
