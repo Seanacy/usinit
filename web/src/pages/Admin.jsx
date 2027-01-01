@@ -5,7 +5,7 @@ import { AdminStarters } from '../components/Starter'
 import { AdminPartners } from './Partner'
 import AdminAdEmails from '../components/AdminAdEmails'
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { homeFor, money, supabase, useSession, SUPABASE_URL, KEY as ANON_KEY } from '../lib/supabase'
 import AuthBox from '../components/AuthBox'
 import ZoneManager from '../components/ZoneManager'
@@ -28,7 +28,18 @@ import AdminTonight from '../components/AdminTonight'
 import TrialReport from '../components/TrialReport'
 import { Notice, Spinner } from '../components/Layout'
 
-const TABS = ['Overview', 'Messages', 'Ambassadors', 'Holders', 'Starters', 'Shop starters', 'Kindness cards', 'Daily Dose', 'Heroes', 'Creators', 'Posts', 'Updates', 'Zones', 'Ads', 'Spotlights', 'Tonight', 'Gift Tree', 'Nonprofits', 'Partners', 'Ad emails', 'Workplaces', 'Schools', 'Fund', 'House messages', 'Openers', 'Payouts', 'Scans', 'Location data', 'Supporters', 'Settings']
+// Tabs grouped so the top row is short. Every old tab is still here, once.
+const GROUPS = [
+  ['Home', '🏠', ['Overview', 'Messages']],
+  ['Money', '💵', ['Payouts', 'Fund', 'Supporters', 'Scans']],
+  ['People', '🧑‍🤝‍🧑', ['Holders', 'Starters', 'Shop starters', 'Ambassadors', 'Heroes', 'Creators']],
+  ['Businesses', '🏪', ['Ads', 'Zones', 'Ad emails', 'Tonight', 'Spotlights', 'Gift Tree']],
+  ['Partner groups', '🤝', ['Partners', 'Nonprofits', 'Workplaces', 'Schools']],
+  ['Content', '💬', ['Daily Dose', 'Kindness cards', 'House messages', 'Posts', 'Updates', 'Openers']],
+  ['Data and settings', '⚙️', ['Location data', 'Settings']],
+]
+const TABS = GROUPS.flatMap((g) => g[2])
+const groupOf = (t) => GROUPS.find((g) => g[2].includes(t)) || GROUPS[0]
 const when = (t) => new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
 
 function useTable(table, order = 'created_at', deps = []) {
@@ -909,7 +920,10 @@ function PartnersTab() { return <div className="space-y-4"><AdminPartners /><Adm
 export default function Admin() {
   const session = useSession()
   const [isAdmin, setIsAdmin] = useState(undefined)
-  const [tab, setTab] = useState('Overview')
+  const [params, setParams] = useSearchParams()
+  const startTab = TABS.includes(params.get('tab')) ? params.get('tab') : 'Overview'
+  const [tab, setTabState] = useState(startTab)
+  const setTab = (t) => { setTabState(t); setParams(t === 'Overview' ? {} : { tab: t }, { replace: true }) }
   const nav = useNavigate()
   useEffect(() => { if (session) supabase.rpc('is_admin').then(({ data }) => setIsAdmin(!!data)) }, [session])
   const [waitingCount, setWaitingCount] = useState(0)
@@ -937,9 +951,21 @@ export default function Admin() {
   const C = { Overview, Messages: AdminMessages, Ambassadors: AdminAmbassadors, Holders, Starters: AdminStarters, 'Shop starters': AdminShopStarters, 'Kindness cards': AdminKindness, 'Daily Dose': AdminDose, Heroes: AdminChampions, Creators: AdminCreators, Posts: AdminPosts, Updates, Zones, Ads, Spotlights: AdminSpotlights, Tonight: AdminTonight, 'Gift Tree': AdminGiftTree, Nonprofits, Partners: PartnersTab, 'Ad emails': AdminAdEmails, Workplaces: AdminWorkplaces, Schools: AdminSchools, Fund, 'House messages': HouseMessages, Openers, Payouts, Scans, 'Location data': LocationData, Supporters, Settings }[tab]
   return (
     <div className="mx-auto max-w-5xl px-4 py-6">
-      <div className="no-print mb-5 flex gap-2 overflow-x-auto pb-1">
-        {TABS.map((t) => <button key={t} onClick={() => setTab(t)} className={`shrink-0 rounded-lg px-3 py-2 text-sm font-bold ${tab === t ? 'bg-orange text-ink' : 'bg-neutral-100 dark:bg-neutral-800'}`}>{t}{t === 'Payouts' && waitingCount > 0 ? ` (${waitingCount})` : ''}</button>)}
+      <div className="no-print mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+        {GROUPS.map(([name, icon, tabs]) => {
+          const on = groupOf(tab)[0] === name
+          return (
+            <button key={name} onClick={() => setTab(tabs[0])} className={`rounded-xl px-3 py-3 text-left font-extrabold ${on ? 'bg-orange text-ink' : 'bg-neutral-100 dark:bg-neutral-800'}`}>
+              <span className="mr-1">{icon}</span>{name}{name === 'Money' && waitingCount > 0 ? ` (${waitingCount})` : ''}
+            </button>
+          )
+        })}
       </div>
+      {groupOf(tab)[2].length > 1 && (
+        <div className="no-print mb-5 flex gap-2 overflow-x-auto pb-1">
+          {groupOf(tab)[2].map((t) => <button key={t} onClick={() => setTab(t)} className={`shrink-0 rounded-lg px-3 py-2 text-sm font-bold ${tab === t ? 'bg-black text-white dark:bg-white dark:text-black' : 'bg-neutral-100 dark:bg-neutral-800'}`}>{t}{t === 'Payouts' && waitingCount > 0 ? ` (${waitingCount})` : ''}</button>)}
+        </div>
+      )}
       {waitingCount > 0 && tab !== 'Payouts' && tab !== 'Overview' && <button className="no-print mb-4 w-full rounded-xl bg-orange p-3 text-left font-bold text-black" onClick={() => setTab('Payouts')}>💸 {waitingCount} cash-out{waitingCount === 1 ? '' : 's'} waiting to be paid. Tap to open.</button>}
       <C goTo={(t) => { setTab(t); window.scrollTo(0, 0) }} />
     </div>
