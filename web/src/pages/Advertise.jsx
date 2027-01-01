@@ -11,6 +11,7 @@ import { describeRadius } from '../components/MapPicker'
 import { Notice, Spinner } from '../components/Layout'
 import TonightBiz from '../components/TonightBiz'
 import TrialReport from '../components/TrialReport'
+import AdvertiserReport from '../components/AdvertiserReport'
 import { ReferralPanel } from '../components/Referrals'
 // Tools hidden until Us In It has advertisers. Flip to true to show them again.
 const SHOW_LATER = false
@@ -484,6 +485,7 @@ export default function Advertise() {
                   <div className="grid grid-cols-2 gap-3">
                     <Tile icon="📢" title="My ads" sub="Make ads. Draw zones." onClick={() => openSec('ads')} />
                     <Tile icon="💵" title="My money" sub="Add money. Cash out." onClick={() => openSec('money')} />
+                    <Tile icon="📊" title="My results" sub="Scans, times, areas" onClick={() => openSec('results')} />
                     {SHOW_LATER && <Tile icon="🎟️" title="Coupons" sub="Deals + store PIN" onClick={() => openSec('coupons')} />}
                     {SHOW_LATER && <Tile icon="🔌" title="The Plug" sub="Carry other shops' codes. Get paid." to="/plug" />}
                     <Tile icon="🌙" title="Tonight listing" sub="Your specials page" onClick={() => openSec('tonight')} />
@@ -506,6 +508,7 @@ export default function Advertise() {
                         : <div className="card"><p className="muted text-sm">Earnings</p><p className="text-3xl font-extrabold">$0.00</p><p className="muted text-xs">Cash-outs open once Us In It approves your business.</p></div>}
                     </>
                   )}
+                  {sec === 'results' && <><h2 className="h2">📊 My results</h2><AdvertiserReport /></>}
                   {sec === 'coupons' && <><h2 className="h2">🎟️ Coupons</h2><CouponPanel adv={adv} /></>}
                   {sec === 'tonight' && <TonightBiz adv={adv} />}
                   {sec === 'spotlight' && <><h2 className="h2">⭐ Free Spotlight</h2><SpotlightPanel adv={adv} onBoost={(x) => { setBoosting(x); window.scrollTo({ top: 0, behavior: 'smooth' }) }} /></>}
