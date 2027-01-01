@@ -16,6 +16,7 @@ import { AdminCreators } from './Digital'
 import Printables from '../components/Printables'
 import LocationData from '../components/LocationData'
 import AdminAssociations from '../components/AdminAssociations'
+import AdminSponsors from '../components/AdminSponsors'
 import AdminPosts from '../components/AdminPosts'
 import AdminSpotlights from '../components/AdminSpotlights'
 import AdminGiftTree from '../components/AdminGiftTree'
@@ -903,7 +904,7 @@ function Settings() {
   )
 }
 
-function PartnersTab() { return <div className="space-y-4"><AdminPartners /><AdminAssociations /></div> }
+function PartnersTab() { return <div className="space-y-4"><AdminPartners /><AdminAssociations /><AdminSponsors /></div> }
 
 export default function Admin() {
   const session = useSession()
