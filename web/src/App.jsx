@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useState } from 'react'
 import { Link, Route, Routes, useNavigate, Navigate } from 'react-router-dom'
 import Layout, { Notice, Spinner } from './components/Layout'
 import Home from './pages/Home'
+import Honor from './pages/Honor'
 import GetApp from './pages/GetApp'
 import Scan from './pages/Scan'
 import Profile, { MyStars } from './pages/Profile'
@@ -82,6 +83,7 @@ export default function App() {
     <Routes>
         <Route path="/k/:code" element={<KindnessScan />} />
         <Route path="/dose/:code" element={<DailyDose />} />
+        <Route path="/honor/:code" element={<Honor />} />
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
           <Route path="/s/:code" element={<Scan />} />

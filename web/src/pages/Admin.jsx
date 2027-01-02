@@ -1,5 +1,6 @@
 import { AdminShopStarters } from '../components/ShopStarter'
 import AdminKindness from '../components/AdminKindness'
+import AdminTribute from '../components/AdminTribute'
 import AdminDose from '../components/AdminDose'
 import { AdminStarters } from '../components/Starter'
 import { AdminPartners } from './Partner'
@@ -35,7 +36,7 @@ const GROUPS = [
   ['People', '🧑‍🤝‍🧑', ['Holders', 'Starters', 'Shop starters', 'Ambassadors', 'Heroes', 'Creators']],
   ['Businesses', '🏪', ['Ads', 'Zones', 'Ad emails', 'Tonight', 'Spotlights', 'Gift Tree']],
   ['Partner groups', '🤝', ['Partners', 'Nonprofits', 'Workplaces', 'Schools']],
-  ['Content', '💬', ['Daily Dose', 'Kindness cards', 'House messages', 'Posts', 'Updates', 'Openers']],
+  ['Content', '💬', ['Daily Dose', 'Kindness cards', 'Tribute cards', 'House messages', 'Posts', 'Updates', 'Openers']],
   ['Data and settings', '⚙️', ['Location data', 'Settings']],
 ]
 const TABS = GROUPS.flatMap((g) => g[2])
@@ -948,7 +949,7 @@ export default function Admin() {
       </div>
     </div>
   )
-  const C = { Overview, Messages: AdminMessages, Ambassadors: AdminAmbassadors, Holders, Starters: AdminStarters, 'Shop starters': AdminShopStarters, 'Kindness cards': AdminKindness, 'Daily Dose': AdminDose, Heroes: AdminChampions, Creators: AdminCreators, Posts: AdminPosts, Updates, Zones, Ads, Spotlights: AdminSpotlights, Tonight: AdminTonight, 'Gift Tree': AdminGiftTree, Nonprofits, Partners: PartnersTab, 'Ad emails': AdminAdEmails, Workplaces: AdminWorkplaces, Schools: AdminSchools, Fund, 'House messages': HouseMessages, Openers, Payouts, Scans, 'Location data': LocationData, Supporters, Settings }[tab]
+  const C = { Overview, Messages: AdminMessages, Ambassadors: AdminAmbassadors, Holders, Starters: AdminStarters, 'Shop starters': AdminShopStarters, 'Kindness cards': AdminKindness, 'Tribute cards': AdminTribute, 'Daily Dose': AdminDose, Heroes: AdminChampions, Creators: AdminCreators, Posts: AdminPosts, Updates, Zones, Ads, Spotlights: AdminSpotlights, Tonight: AdminTonight, 'Gift Tree': AdminGiftTree, Nonprofits, Partners: PartnersTab, 'Ad emails': AdminAdEmails, Workplaces: AdminWorkplaces, Schools: AdminSchools, Fund, 'House messages': HouseMessages, Openers, Payouts, Scans, 'Location data': LocationData, Supporters, Settings }[tab]
   return (
     <div className="mx-auto max-w-5xl px-4 py-6">
       <div className="no-print mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
