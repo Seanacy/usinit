@@ -272,7 +272,7 @@ export default function CreatorPage() {
                 <p className="muted text-sm">Your earnings</p>
                 <p className="text-3xl font-extrabold">{money(d.balance_cents)}</p>
                 {d.pending_cashout ? <p className="text-sm font-bold">Cash-out of {money(d.pending_cashout)} requested.</p>
-                  : <button className="text-sm font-bold underline" disabled={d.balance_cents < d.min_cashout_cents} onClick={() => run('creator_request_cashout', {}, 'Cash-out requested.')}>No bank or debit card? Ask Us In It to pay you by hand (from {money(d.min_cashout_cents)})</button>}
+                  : d.status !== 'approved' ? null : <button className="text-sm font-bold underline" disabled={d.balance_cents < d.min_cashout_cents} onClick={() => run('creator_request_cashout', {}, 'Cash-out requested.')}>No bank or debit card? Ask Us In It to pay you by hand (from {money(d.min_cashout_cents)})</button>}
               </div>
               <StripePayouts kind="creator" title="Cash out to your debit card or bank" handNote="Ask Us In It to pay you by hand from the Creator page." />
             </>
