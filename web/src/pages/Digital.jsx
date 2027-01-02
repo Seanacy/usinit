@@ -80,12 +80,15 @@ export function HolderDigital() {
 
 // ================= Creator page: /creator =================
 function CreatorSignup({ onDone }) {
-  const [f, setF] = useState({ name: '', links: '' })
+  const [f, setF] = useState({ name: '', links: '', disclose: false })
   const [err, setErr] = useState(null)
   async function save(e) {
     e.preventDefault(); setErr(null)
+    if (!f.disclose) return setErr('Check the box to agree to tell followers when you get paid.')
     const { error } = await supabase.rpc('become_creator', { p_name: f.name, p_links: f.links })
     if (error) return setErr(error.message)
+    const { error: de } = await supabase.rpc('creator_set_card_disclosure', { p_agree: true })
+    if (de) return setErr(de.message)
     onDone()
   }
   return (
@@ -94,6 +97,10 @@ function CreatorSignup({ onDone }) {
       <p className="muted">Put a code on your videos, posts, or livestreams. Viewers scan it and see a short message from a business. You get paid for your own code, and you can also share holders' codes to help them. Once you're approved, you can also turn on a gift code: earn $1 every time a follower gives $3.</p>
       <input className="input" maxLength={60} placeholder="The name viewers know you by" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
       <input className="input" maxLength={300} placeholder="Your channel or profile links" value={f.links} onChange={(e) => setF({ ...f, links: e.target.value })} />
+      <label className="flex items-start gap-2 text-sm">
+        <input type="checkbox" className="mt-1" checked={f.disclose} onChange={(e) => setF({ ...f, disclose: e.target.checked })} />
+        <span>I agree to tell my followers when I get paid for a code I share, such as "this link supports a business that pays me." Once I'm approved, my card code turns on automatically.</span>
+      </label>
       {err && <Notice kind="error">{err}</Notice>}
       <button className="btn-orange w-full">Send for approval</button>
     </form>
