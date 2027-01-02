@@ -239,6 +239,40 @@ Deno.serve(async (req) => {
         success_url: `${site}/thanks?type=booking`,
         cancel_url: `${site}/b/${pg?.slug ?? ""}`,
       };
+    } else if (kind === "card") {
+      // "In honor of" tribute card. Price comes from the database (card_quote), never from the browser.
+      const scans = Number(body.scans);
+      const buyerEmail = String(body.email ?? "").trim().slice(0, 120);
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(buyerEmail)) return json({ error: "Enter a valid email so we can send your receipt." }, 400);
+      const honoree = String(body.honoree ?? "").trim().slice(0, 40);
+      const fromName = String(body.from_name ?? "").trim().slice(0, 40);
+      if (!honoree) return json({ error: "Enter the name this card honors." }, 400);
+      const occasions = ["birthday", "mothers_day", "christmas", "wedding", "baby", "anniversary", "fathers_day", "graduation", "thank_you", "funeral", "get_well"];
+      const occasion = occasions.includes(body.occasion) ? body.occasion : "";
+      if (!occasion) return json({ error: "Pick an occasion." }, 400);
+      const wording = body.wording === "good energy" ? "good energy" : "blessings";
+      const code = String(body.code ?? "").trim();
+      const { data: q, error: qe } = await admin.rpc("card_quote", { p_code: code, p_scans: scans });
+      if (qe || !q) return json({ error: "Pick 10 or 20 scans." }, 400);
+      if (!q.shop_on) return json({ error: "Cards are not on sale yet." }, 400);
+      if (code && !q.valid) return json({ error: "That code isn't valid." }, 400);
+      let creatorId = "";
+      if (q.valid) {
+        const { data: c } = await admin.from("creators").select("id,user_id").eq("card_code", code.toUpperCase()).maybeSingle();
+        if (!c) return json({ error: "That code isn't valid." }, 400);
+        const { data: cu } = await admin.auth.admin.getUserById(c.user_id);
+        if (cu?.user?.email && cu.user.email.toLowerCase() === buyerEmail.toLowerCase()) return json({ error: "You can't use your own code." }, 400);
+        creatorId = c.id;
+      }
+      session = {
+        mode: "payment",
+        customer_email: buyerEmail,
+        shipping_address_collection: { allowed_countries: ["US"] },
+        line_items: { 0: { quantity: 1, price_data: { currency: "usd", unit_amount: q.price_cents, product_data: { name: `In honor of card: ${scans} scans sent in ${honoree}'s name`, description: q.valid ? "Includes 15% off with a creator code. Printed 5x7 card, mailed to you." : "Printed 5x7 card, mailed to you." } } } },
+        metadata: { kind: "card", scans, occasion, wording, honoree, from_name: fromName, creator_id: creatorId },
+        success_url: `${site}/thanks?type=card`,
+        cancel_url: `${site}/cards`,
+      };
     } else {
       return json({ error: "Unknown payment type." }, 400);
     }
