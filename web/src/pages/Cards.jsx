@@ -28,6 +28,12 @@ function previewMessage(occasion, wording, name) {
   return `${lead.replace(/\.$/, '')}, so ${w}${occasion === 'funeral' ? 'everyone who loved you.' : 'you all year.'}`
 }
 
+// Corner color per occasion (same as the card maker). Base is always orange.
+const CORNER = {
+  birthday: '#e94078', mothers_day: '#a569c8', christmas: '#1f5c3e', wedding: '#fff4e6', baby: '#78b4e6',
+  anniversary: '#961e32', fathers_day: '#1e3a5f', graduation: '#fac846', thank_you: '#1e8c84', funeral: '#111111', get_well: '#78c896',
+}
+
 function useNoIndex() {
   useEffect(() => {
     const m = document.createElement('meta')
@@ -67,7 +73,7 @@ export default function Cards() {
     try { await startCheckout({ kind: 'card', ...f, honoree: f.honoree.trim(), from_name: f.from_name.trim(), email: f.email.trim(), code: f.code.trim() }) } catch (x) { setErr(x.message); setBusy(false) }
   }
 
-  const soft = ['funeral', 'baby', 'get_well'].includes(f.occasion)
+  const corner = CORNER[f.occasion] || '#111111'
   return (
     <div className="mx-auto max-w-xl px-4 py-8">
       <h1 className="h1">Send love into the world in someone's name</h1>
@@ -102,11 +108,18 @@ export default function Cards() {
           <input className="input mt-2 w-full" maxLength={40} placeholder="From (your name, optional)" value={f.from_name} onChange={set('from_name')} />
         </div>
 
-        <div className={`rounded-2xl p-5 text-center ${soft ? 'bg-[#f7f1e8] text-[#111]' : 'bg-[#F27022] text-[#111]'}`}>
-          <p className="text-xs font-extrabold uppercase tracking-widest">Your card will say</p>
-          <p className="mt-2 text-lg font-bold">In honor of {f.honoree.trim() || 'Name'}</p>
-          <p className="mt-2 leading-relaxed">{previewMessage(f.occasion, f.wording, f.honoree)}</p>
-          {f.from_name.trim() && <p className="mt-2 font-bold">From {f.from_name.trim()}</p>}
+        <div>
+          <p className="font-bold">Your card</p>
+          <div className="relative mx-auto mt-2 aspect-[5/7] w-full max-w-xs overflow-hidden rounded-xl shadow-lg" style={{ backgroundColor: '#F27022' }}>
+            <div className="absolute inset-0" style={{ background: `radial-gradient(circle at 100% 100%, ${corner} 0%, ${corner}00 62%)` }} />
+            <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-[#111]">
+              <p className="text-[11px] font-extrabold uppercase tracking-widest">In honor of</p>
+              <p className="mt-1 text-2xl font-extrabold leading-tight">{f.honoree.trim() || 'Name'}</p>
+              <p className="mt-4 text-xs leading-relaxed">{previewMessage(f.occasion, f.wording, f.honoree)}</p>
+              {f.from_name.trim() && <p className="mt-3 text-xs font-bold">From {f.from_name.trim()}</p>}
+            </div>
+          </div>
+          <p className="muted mt-2 text-center text-xs">Preview. The printed card matches this design.</p>
         </div>
 
         <div>
