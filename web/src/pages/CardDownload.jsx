@@ -48,6 +48,7 @@ export default function CardDownload() {
       <h1 className="text-2xl font-bold">Your card is ready</h1>
       <img src={art.front} alt="Card front" className="w-full rounded" />
       <img src={art.back} alt="Card back" className="w-full rounded" />
+      <p className="text-lg font-bold">{info.scans_delivered} of {info.scans_funded} scans used</p>
       <p className="muted text-sm">Downloads left: {info.downloads_left} of 3. One download saves the front and the back.</p>
       {err && <p className="text-sm text-red-600">{err}</p>}
       <button className="btn w-full" disabled={busy || info.downloads_left < 1} onClick={download}>
