@@ -102,7 +102,7 @@ function CreatorSignup({ onDone }) {
         <span>I agree to tell my followers when I get paid for a code I share, such as "this link supports a business that pays me." My card code turns on as soon as I sign up.</span>
       </label>
       {err && <Notice kind="error">{err}</Notice>}
-      <button className="btn-orange w-full">Send for approval</button>
+      <button className="btn-orange w-full">Get my creator code</button>
     </form>
   )
 }
