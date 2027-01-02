@@ -99,7 +99,7 @@ function CreatorSignup({ onDone }) {
       <input className="input" maxLength={300} placeholder="Your channel or profile links" value={f.links} onChange={(e) => setF({ ...f, links: e.target.value })} />
       <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" className="mt-1" checked={f.disclose} onChange={(e) => setF({ ...f, disclose: e.target.checked })} />
-        <span>I agree to tell my followers when I get paid for a code I share, such as "this link supports a business that pays me." Once I'm approved, my card code turns on automatically.</span>
+        <span>I agree to tell my followers when I get paid for a code I share, such as "this link supports a business that pays me." My card code turns on as soon as I sign up.</span>
       </label>
       {err && <Notice kind="error">{err}</Notice>}
       <button className="btn-orange w-full">Send for approval</button>
@@ -276,11 +276,12 @@ export default function CreatorPage() {
       <h1 className="h1">Creator</h1>
       {!d ? <CreatorSignup onDone={load} /> : (
         <>
-          {d.status === 'pending' && <Notice>Thanks, {d.name}! Us In It is checking your profile. Your codes turn on once you're approved.</Notice>}
+          {d.status === 'pending' && <Notice>Thanks, {d.name}! Your card code is ready below and works now. Payouts and gift codes turn on once you're approved.</Notice>}
           {d.status === 'rejected' && <Notice kind="error">Your creator profile wasn't approved. Contact Us In It with questions.</Notice>}
           {d.status === 'suspended' && <Notice kind="error">Your creator account is turned off. Contact Us In It for help.</Notice>}
           {err && <Notice kind="error">{err}</Notice>}
           {ok && <Notice kind="ok">{ok}</Notice>}
+          {(d.status === 'pending' || d.status === 'approved') && <CardCodeCard d={d} />}
           {d.status === 'approved' && (
             <>
               <div className="card space-y-2">
@@ -292,7 +293,6 @@ export default function CreatorPage() {
               <StripePayouts kind="creator" />
               <GiftCodeCard d={d} onDone={load} />
               <StripePayouts kind="creator" title="Get paid to a debit card or bank" handNote="Ask Us In It to pay you by hand from the Creator page." />
-              <CardCodeCard d={d} />
               <div className="card space-y-3">
                 <h2 className="h2">Your own code</h2>
                 <p className="muted text-sm">Put this on your screen. Viewers who scan it see a short business message, and you earn $0.04 per scan (one per phone per day, up to 2,000 paid scans a day). The page tells viewers: "This code supports {d.name}, the creator."</p>
