@@ -267,10 +267,9 @@ Deno.serve(async (req) => {
       session = {
         mode: "payment",
         customer_email: buyerEmail,
-        shipping_address_collection: { allowed_countries: ["US"] },
-        line_items: { 0: { quantity: 1, price_data: { currency: "usd", unit_amount: q.price_cents, product_data: { name: `In honor of card: ${scans} scans sent in ${honoree}'s name`, description: q.valid ? "Includes 15% off with a creator code. Printed 5x7 card, mailed to you." : "Printed 5x7 card, mailed to you." } } } },
+        line_items: { 0: { quantity: 1, price_data: { currency: "usd", unit_amount: q.price_cents, product_data: { name: `In honor of card: ${scans} scans sent in ${honoree}'s name`, description: q.valid ? "Includes 15% off with a creator code. Digital card to download and print." : "Digital card to download and print." } } } },
         metadata: { kind: "card", scans, occasion, wording, honoree, from_name: fromName, creator_id: creatorId },
-        success_url: `${site}/thanks?type=card`,
+        success_url: `${site}/thanks?type=card&sid={CHECKOUT_SESSION_ID}`,
         cancel_url: `${site}/cards`,
       };
     } else {
