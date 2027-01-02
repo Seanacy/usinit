@@ -187,23 +187,7 @@ function CardCodeCard({ d }) {
   }
   if (!c) return null
   const off = c.discount_pct, mine = c.creator_pct
-  if (!c.code) return (
-    <div className="card space-y-3 border-2 border-orange bg-orange/10">
-      <h2 className="h2">Earn {mine}% when followers buy an "In honor of" card</h2>
-      <p>Your followers get {off}% off a printed card that sends real paid scans to people on our streets. You get {mine}% of the price they pay.</p>
-      {!open ? <button className="btn-orange w-full" onClick={() => setOpen(true)}>Turn on my card code</button> : (
-        <div className="space-y-3">
-          <label className="flex items-start gap-2 text-sm">
-            <input type="checkbox" className="mt-1" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-            <span>I'll tell my followers I get paid when they use my code, in every post that shares it (like "#ad, I earn a commission when you use my code").</span>
-          </label>
-          <button className="btn-black w-full" disabled={!agree || busy} onClick={turnOn}>{busy ? 'Making your code…' : 'Get my code'}</button>
-          <p className="muted text-xs">The law (FTC) says followers must know when you get paid.</p>
-        </div>
-      )}
-      {err && <Notice kind="error">{err}</Notice>}
-    </div>
-  )
+  if (!c.code) return null
   const url = `${SITE_URL}/cards?code=${c.code}`
   return (
     <div className="card space-y-3 border-2 border-orange">
