@@ -161,6 +161,55 @@ function GiftQR({ code, name, give }) {
   )
 }
 
+// ================= Creator: tribute card code (opt-in) =================
+function CardCodeCard({ d }) {
+  const [c, setC] = useState(undefined)
+  const [open, setOpen] = useState(false)
+  const [agree, setAgree] = useState(false)
+  const [err, setErr] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const load = () => supabase.rpc('creator_card_stats').then(({ data }) => setC(data || null))
+  useEffect(() => { load() }, [])
+  async function turnOn() {
+    setErr(null); setBusy(true)
+    const { error } = await supabase.rpc('creator_turn_on_card_code', { p_agree: agree })
+    setBusy(false)
+    if (error) return setErr(error.message)
+    load()
+  }
+  if (!c) return null
+  const off = c.discount_pct, mine = c.creator_pct
+  if (!c.code) return (
+    <div className="card space-y-3 border-2 border-orange bg-orange/10">
+      <h2 className="h2">Earn {mine}% when followers buy an "In honor of" card</h2>
+      <p>Your followers get {off}% off a printed card that sends real paid scans to people on our streets. You get {mine}% of the price they pay.</p>
+      {!open ? <button className="btn-orange w-full" onClick={() => setOpen(true)}>Turn on my card code</button> : (
+        <div className="space-y-3">
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" className="mt-1" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+            <span>I'll tell my followers I get paid when they use my code, in every post that shares it (like "#ad, I earn a commission when you use my code").</span>
+          </label>
+          <button className="btn-black w-full" disabled={!agree || busy} onClick={turnOn}>{busy ? 'Making your code…' : 'Get my code'}</button>
+          <p className="muted text-xs">The law (FTC) says followers must know when you get paid.</p>
+        </div>
+      )}
+      {err && <Notice kind="error">{err}</Notice>}
+    </div>
+  )
+  const url = `${SITE_URL}/cards?code=${c.code}`
+  return (
+    <div className="card space-y-3 border-2 border-orange">
+      <h2 className="h2">Your card code</h2>
+      <p className="muted text-sm">Followers who use it get {off}% off an "In honor of" card. You earn {mine}% of what they pay, added to your earnings once the card ships. Always tell followers you get paid when they use it.</p>
+      <p className="text-2xl font-extrabold">{c.code}</p>
+      <p className="break-all text-xs">{url}</p>
+      <button className="btn-outline py-2" onClick={() => { navigator.clipboard?.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1500) }}>{copied ? 'Copied!' : 'Copy link'}</button>
+      <p className="font-bold">{c.sales} sale{c.sales === 1 ? '' : 's'} · earned {money(c.earned_cents)} · waiting for shipping {money(c.pending_cents)}</p>
+    </div>
+  )
+}
+
 // ================= Gift code page: /g/:code =================
 export function CreatorGive() {
   const { code } = useParams()
@@ -235,6 +284,7 @@ export default function CreatorPage() {
               </div>
               <StripePayouts kind="creator" />
               <GiftCodeCard d={d} onDone={load} />
+              <CardCodeCard d={d} />
               <div className="card space-y-3">
                 <h2 className="h2">Your own code</h2>
                 <p className="muted text-sm">Put this on your screen. Viewers who scan it see a short business message, and you earn $0.04 per scan (one per phone per day, up to 2,000 paid scans a day). The page tells viewers: "This code supports {d.name}, the creator."</p>

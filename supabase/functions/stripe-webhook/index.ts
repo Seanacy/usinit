@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
         const onTop = m.fee_on_top === "1";
         const base = onTop ? Number(m.base_cents) : gross;
         const fee = onTop ? gross - base : stripeFee(gross);
-        const platform = Math.round((base * Number(s.tip_platform_pct ?? 0)) / 100);
+        const platform = Math.round((base * Number(s.tip_platform_pct ?? 10)) / 100);
         const holder = Math.max(0, base - (onTop ? 0 : fee) - platform);
         const { data: tip, error } = await db.from("tips").insert({ holder_id: m.holder_id, scan_id: m.scan_id || null, amount_cents: gross, fee_cents: fee, platform_cents: platform, holder_cents: holder, stripe_session_id: obj.id, status: "paid" }).select("id").single();
         if (!dup(error) && tip) {
@@ -132,6 +132,11 @@ Deno.serve(async (req) => {
         const { data: mk } = await db.from("app_private_cfg").select("value").eq("key", "mailer_key").single();
         const r = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/starter-ad`, { method: "POST", headers: { "Content-Type": "application/json", "x-mailer-key": mk?.value ?? "" }, body: JSON.stringify({ action: "paid", starter_id: m.starter_id, email, credit_cents: Number(m.credit_cents), fee_cents: Number(m.fee_cents ?? 0), session: obj.id }) });
         if (!r.ok) throw new Error(`starter-ad paid ${r.status}`);
+      } else if (m.kind === "card") {
+        // Tribute card paid: the database makes the card page, the order, and puts the scan money in the Community Fund.
+        const ship = obj.collected_information?.shipping_details ?? obj.shipping_details ?? null;
+        const { error } = await db.rpc("stripe_card_paid", { p_session: obj.id, p_meta: m, p_gross: gross, p_email: email, p_name: obj.customer_details?.name ?? null, p_ship: ship });
+        if (error) throw error;
       } else if (m.kind === "ad_monthly") {
         // The money itself is credited on invoice.paid; here we just mark the plan live.
         await db.from("advertiser_plans").update({ status: "active", stripe_subscription_id: obj.subscription, stripe_customer_id: obj.customer }).eq("id", m.plan_id).in("status", ["pending", "active"]);
@@ -174,3 +179,4 @@ Deno.serve(async (req) => {
   }
   return new Response(JSON.stringify({ received: true }), { headers: { "Content-Type": "application/json" } });
 });
+

@@ -16,6 +16,7 @@ export default function Thanks() {
     : type === 'supporter' ? "You're in! 🎉 Thank you, Founding Supporter."
     : type === 'note' ? 'Thank you! 💛 Us In It reads every note, then posts it for the team.'
     : type === 'campaign' ? 'Paid! 🎉 The campaign starts once the school and Us In It approve it.'
+    : type === 'card' ? 'Thank you! 💌 Your card is paid for. We print it and mail it to you. Check your email for the receipt.'
     : type === 'gifttree' ? 'Thank you! 🎄 Your gift is on the Gift Tree. Watch the tags fill up.'
     : type === 'booking' ? 'Deposit paid! 🧡 Your booking request is in. They\'ll confirm with you by email or phone.'
     : 'Thank you! 🎉 Your gift is in the Community Fund.'
