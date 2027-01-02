@@ -291,6 +291,7 @@ export default function CreatorPage() {
               </div>
               <StripePayouts kind="creator" />
               <GiftCodeCard d={d} onDone={load} />
+              <StripePayouts kind="creator" title="Get paid to a debit card or bank" handNote="Ask Us In It to pay you by hand from the Creator page." />
               <CardCodeCard d={d} />
               <div className="card space-y-3">
                 <h2 className="h2">Your own code</h2>
