@@ -113,10 +113,10 @@ export default function Cards() {
           <div className="relative mx-auto mt-2 aspect-[5/7] w-full max-w-xs overflow-hidden rounded-xl shadow-lg" style={{ backgroundColor: '#F27022' }}>
             <div className="absolute inset-0" style={{ background: `radial-gradient(circle at 100% 100%, ${corner} 0%, ${corner}00 62%)` }} />
             <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-[#111]">
-              <p className="text-[11px] font-extrabold uppercase tracking-widest">In honor of</p>
-              <p className="mt-1 text-2xl font-extrabold leading-tight">{f.honoree.trim() || 'Name'}</p>
-              <p className="mt-4 text-xs leading-relaxed">{previewMessage(f.occasion, f.wording, f.honoree)}</p>
-              {f.from_name.trim() && <p className="mt-3 text-xs font-bold">From {f.from_name.trim()}</p>}
+              <p className="text-sm font-extrabold uppercase tracking-widest">In honor of</p>
+              <p className="mt-2 text-5xl font-extrabold leading-tight">{f.honoree.trim() || 'Name'}</p>
+              <p className="mt-6 text-xl leading-relaxed">{previewMessage(f.occasion, f.wording, f.honoree)}</p>
+              {f.from_name.trim() && <p className="mt-5 text-xl font-bold">From {f.from_name.trim()}</p>}
             </div>
           </div>
           <p className="muted mt-2 text-center text-xs">Preview. The printed card matches this design.</p>
