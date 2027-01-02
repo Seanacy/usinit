@@ -1,3 +1,4 @@
+import { previewMessage } from '../lib/cardMessages'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { money, startCheckout, supabase } from '../lib/supabase'
@@ -11,22 +12,6 @@ const OCCASIONS = [
 ]
 
 // Same words that are printed on the card and shown on its page.
-function previewMessage(occasion, wording, name) {
-  const n = name.trim() || 'Name'
-  const lead = {
-    birthday: `Happy birthday, ${n}. Love was sent into the world in your name today.`,
-    mothers_day: `Happy Mother's Day, ${n}. Love was sent into the world in your name.`,
-    christmas: 'This year, our gift is love sent into the world in your name.',
-    wedding: 'Love was sent into the world in your names today.',
-    baby: `Welcome, ${n}. Love was sent into the world in your name.`,
-    anniversary: 'Another year of love, and more sent into the world in your names.',
-    fathers_day: `${n}, thank you for everything you do. We sent love into the world in your name.`,
-    graduation: 'Love was sent into the world in your name.',
-    thank_you: `${n}, thank you. We sent love into the world in your name.`,
-  }[occasion] || 'Love was sent into the world in your name.'
-  const w = wording === 'good energy' ? 'good energy will find its way back to ' : 'blessings will find their way back to '
-  return `${lead.replace(/\.$/, '')}, so ${w}${occasion === 'funeral' ? 'everyone who loved you.' : 'you all year.'}`
-}
 
 // Corner color per occasion (same as the card maker). Base is always orange.
 const CORNER = {
@@ -77,7 +62,7 @@ export default function Cards() {
   return (
     <div className="mx-auto max-w-xl px-4 py-8">
       <h1 className="h1">Send love into the world in someone's name</h1>
-      <p className="muted mt-2">A printed 5x7 card that honors someone you care about. Each card pays real locals on our streets who hold Us In It codes. The card's own page shows the real count as scans happen.</p>
+      <p className="muted mt-2">A digital card you download and print that honors someone you care about. Each card pays real locals on our streets who hold Us In It codes. The card's own page shows the real count as scans happen.</p>
 
       <form onSubmit={pay} className="mt-6 space-y-5">
         <div>
@@ -119,7 +104,7 @@ export default function Cards() {
               {f.from_name.trim() && <p className="mt-5 text-xl font-bold">From {f.from_name.trim()}</p>}
             </div>
           </div>
-          <p className="muted mt-2 text-center text-xs">Preview. The printed card matches this design.</p>
+          <p className="muted mt-2 text-center text-xs">Preview. Your download matches this design.</p>
         </div>
 
         <div>
@@ -135,7 +120,7 @@ export default function Cards() {
           <p className="muted text-sm">Total</p>
           <p className="text-3xl font-extrabold">{money(price)}</p>
           {quote?.valid && <p className="muted text-sm line-through">{money(quote.list_cents)}</p>}
-          <p className="muted mt-2 text-xs">Printed 5x7 card, mailed to you in the US. You type your address on the next screen. Every dollar of scan money goes to the Community Fund first, then to holders as locals scan. Cards are filled oldest first, and your card's page shows the real count.</p>
+          <p className="muted mt-2 text-xs">Digital card. You get a download link after you pay. You can download it 3 times. Every dollar of scan money goes to the Community Fund first, then to holders as locals scan. Cards are filled oldest first, and your card's page shows the real count.</p>
         </div>
 
         {err && <Notice kind="error">{err}</Notice>}

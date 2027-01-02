@@ -3,6 +3,7 @@ import { Link, Route, Routes, useNavigate, Navigate } from 'react-router-dom'
 import Layout, { Notice, Spinner } from './components/Layout'
 import Home from './pages/Home'
 import Honor from './pages/Honor'
+import CardDownload from './pages/CardDownload'
 import Cards from './pages/Cards'
 import GetApp from './pages/GetApp'
 import Scan from './pages/Scan'
@@ -85,6 +86,7 @@ export default function App() {
         <Route path="/k/:code" element={<KindnessScan />} />
         <Route path="/dose/:code" element={<DailyDose />} />
         <Route path="/honor/:code" element={<Honor />} />
+        <Route path="/card/:session" element={<CardDownload />} />
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
           <Route path="/s/:code" element={<Scan />} />
