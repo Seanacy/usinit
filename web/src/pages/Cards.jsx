@@ -127,6 +127,7 @@ export default function Cards() {
         {quote && quote.shop_on === false
           ? <button type="button" disabled className="btn-orange w-full opacity-60">Cards open soon</button>
           : <button className="btn-orange w-full" disabled={busy}>{busy ? 'One moment…' : `Pay ${money(price)}`}</button>}
+        <p className="muted mt-2 text-center text-xs">All sales are final. Cards are digital, so there are no refunds.</p>
       </form>
     </div>
   )
