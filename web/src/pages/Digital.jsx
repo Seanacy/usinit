@@ -192,11 +192,11 @@ function CardCodeCard({ d }) {
   return (
     <div className="card space-y-3 border-2 border-orange">
       <h2 className="h2">Your card code</h2>
-      <p className="muted text-sm">Followers who use it get {off}% off an "In honor of" card. You earn {mine}% of what they pay, added to your earnings once the card ships. Always tell followers you get paid when they use it.</p>
+      <p className="muted text-sm">Followers who use it get {off}% off an "In honor of" card. You earn {mine}% of what they pay, added to your earnings as soon as they buy. Always tell followers you get paid when they use it.</p>
       <p className="text-2xl font-extrabold">{c.code}</p>
       <p className="break-all text-xs">{url}</p>
       <button className="btn-outline py-2" onClick={() => { navigator.clipboard?.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1500) }}>{copied ? 'Copied!' : 'Copy link'}</button>
-      <p className="font-bold">{c.sales} sale{c.sales === 1 ? '' : 's'} · earned {money(c.earned_cents)} · waiting for shipping {money(c.pending_cents)}</p>
+      <p className="font-bold">{c.sales} sale{c.sales === 1 ? '' : 's'} · earned {money(c.earned_cents)} · pending {money(c.pending_cents)}</p>
     </div>
   )
 }
@@ -266,7 +266,7 @@ export default function CreatorPage() {
           {err && <Notice kind="error">{err}</Notice>}
           {ok && <Notice kind="ok">{ok}</Notice>}
           {(d.status === 'pending' || d.status === 'approved') && <CardCodeCard d={d} />}
-          {d.status === 'approved' && (
+          {(d.status === 'pending' || d.status === 'approved') && (
             <>
               <div className="card space-y-2">
                 <p className="muted text-sm">Your earnings</p>
@@ -274,9 +274,12 @@ export default function CreatorPage() {
                 {d.pending_cashout ? <p className="text-sm font-bold">Cash-out of {money(d.pending_cashout)} requested.</p>
                   : <button className="text-sm font-bold underline" disabled={d.balance_cents < d.min_cashout_cents} onClick={() => run('creator_request_cashout', {}, 'Cash-out requested.')}>No bank or debit card? Ask Us In It to pay you by hand (from {money(d.min_cashout_cents)})</button>}
               </div>
-              <StripePayouts kind="creator" />
+              <StripePayouts kind="creator" title="Cash out to your debit card or bank" handNote="Ask Us In It to pay you by hand from the Creator page." />
+            </>
+          )}
+          {d.status === 'approved' && (
+            <>
               <GiftCodeCard d={d} onDone={load} />
-              <StripePayouts kind="creator" title="Get paid to a debit card or bank" handNote="Ask Us In It to pay you by hand from the Creator page." />
               <div className="card space-y-3">
                 <h2 className="h2">Your own code</h2>
                 <p className="muted text-sm">Put this on your screen. Viewers who scan it see a short business message, and you earn $0.04 per scan (one per phone per day, up to 2,000 paid scans a day). The page tells viewers: "This code supports {d.name}, the creator."</p>
