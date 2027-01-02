@@ -20,7 +20,7 @@ function previewMessage(occasion, wording, name) {
     wedding: 'Love was sent into the world in your names today.',
     baby: `Welcome, ${n}. Love was sent into the world in your name.`,
     anniversary: 'Another year of love, and more sent into the world in your names.',
-    fathers_day: `${n}, you gave so much. We sent love into the world in your name.`,
+    fathers_day: `${n}, thank you for everything you do. We sent love into the world in your name.`,
     graduation: 'Love was sent into the world in your name.',
     thank_you: `${n}, thank you. We sent love into the world in your name.`,
   }[occasion] || 'Love was sent into the world in your name.'
